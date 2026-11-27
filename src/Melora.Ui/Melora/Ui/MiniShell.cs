@@ -6690,7 +6690,7 @@ public sealed class MiniShell : UserControl
 	{
 		List<DisplayInfo> displays = App.State.Displays;
 		string value = ((displays != null) ? string.Join(",", displays.Select((DisplayInfo d) => $"{d.Id}:{d.Left},{d.Top},{d.Width}x{d.Height}@{d.Scale}{(d.Main ? "*" : "")}")) : "");
-		return $"{App.State.Wallpaper}|{value}";
+		return $"{App.State.Wallpaper}|{App.State.WallpaperSet?.Path}|{value}";
 	}
 
 	private string Song()

@@ -3327,6 +3327,22 @@ internal sealed class App
 			case "quit":
 				Quitting.Now("the mini app's Quit");
 				break;
+			case "wallpaper.set":
+			{
+				WallpaperSetRoute wallpaperSetRoute = WallpaperTargets.Route(m);
+				Log.Info("wallpaper: set from the gallery for " + WallpaperTargets.Key(wallpaperSetRoute.Target));
+				OwnWallpaperSet own = wallpaperSetRoute.Own;
+				if ((object)own != null)
+				{
+					ownWallpaperSet = own;
+					Melora.Platform.DesktopWallpaper.OwnSet = own;
+				}
+				if (wallpaperSetRoute.DesktopChanged)
+				{
+					WallpaperChanged();
+				}
+				break;
+			}
 			case "glow.preview":
 				desktop.PreviewGlow();
 				break;
