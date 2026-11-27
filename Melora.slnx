@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Melora.App/Melora.App.csproj" />
+    <Project Path="src/Melora.Core/Melora.Core.csproj" />
+    <Project Path="src/Melora.Platform/Melora.Platform.csproj" />
+    <Project Path="src/Melora.Rendering/Melora.Rendering.csproj" />
+    <Project Path="src/Melora.Ui/Melora.Ui.csproj" />
+  </Folder>
+</Solution>

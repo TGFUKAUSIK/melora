@@ -1,0 +1,24 @@
+{
+  "version": "1.0.11",
+  "build": 12,
+  "highlights": [
+    {
+      "symbol": "music.note",
+      "title": "Lyrics on More Networks",
+      "text": "When your network can't reach the lyrics library, Melora asks through Meloramac.com, so the words come through on more connections."
+    },
+    {
+      "symbol": "photo.fill",
+      "title": "The Cover, Always",
+      "text": "The open island always shows the song's cover beside its title. A click on the cover no longer shrinks it to a small record."
+    }
+  ],
+  "added": [],
+  "fixed": [
+    "Lyrics could say \"Can't reach lyrics right now\" for every song on some networks",
+    "The open island could get stuck with a tiny record under the page dots instead of the cover",
+    "The page dots stopped answering clicks once the output picker had been open"
+  ],
+  "date": "2026-11-21",
+  "minimumSystem": "10.0.19041"
+}

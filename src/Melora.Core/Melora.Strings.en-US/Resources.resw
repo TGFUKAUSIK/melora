@@ -1,0 +1,842 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Melora's interface text in English, as the Mac app says it (App.swift, NotchIsland.swift…).
+     Other languages: Strings/<culture>/Resources.resw with the same names. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="App.Name" xml:space="preserve"><value>Melora</value></data>
+
+  <!-- tray menu (App.swift menuNeedsUpdate) -->
+  <data name="Menu.NowPlaying" xml:space="preserve"><value>Now playing: {0} — {1} ({2})</value><comment>title, artist, player</comment></data>
+  <data name="Menu.NotPlaying" xml:space="preserve"><value>Not playing</value></data>
+  <data name="Menu.Wallpapers" xml:space="preserve"><value>Wallpapers…</value></data>
+  <data name="Menu.Mixer" xml:space="preserve"><value>Mixer…</value><comment>Windows only: the tray's mixer (spec 5.11, M4)</comment></data>
+  <data name="Menu.DesktopScene" xml:space="preserve"><value>Desktop Scene</value></data>
+  <data name="Menu.BigIsland" xml:space="preserve"><value>Big Island</value></data>
+  <data name="Menu.Preview" xml:space="preserve"><value>Preview for 10 Seconds</value></data>
+  <data name="Menu.LockWithMelora" xml:space="preserve"><value>Lock with Melora</value><comment>Windows only: Melora Lock (spec 5.5)</comment></data>
+  <data name="Menu.EnterCode" xml:space="preserve"><value>Enter Code…</value></data>
+  <data name="Menu.CheckForUpdates" xml:space="preserve"><value>Check for Updates…</value></data>
+  <data name="Menu.HowToUse" xml:space="preserve"><value>How to Use Melora…</value></data>
+  <data name="Menu.Quit" xml:space="preserve"><value>Quit Melora</value></data>
+
+  <!-- the open player (NotchIsland.swift) -->
+  <data name="Player.NotPlaying" xml:space="preserve"><value>Not Playing</value></data>
+  <data name="Island.BigIsland" xml:space="preserve"><value>Big Island</value></data>
+  <data name="Island.CompactIsland" xml:space="preserve"><value>Compact Island</value></data>
+  <data name="Island.NoOutput" xml:space="preserve"><value>No Output Device</value><comment>the island's output picker while Windows has no sound output at all (a Mac always has its speakers)</comment></data>
+  <data name="Caption.TimesUp" xml:space="preserve"><value>Time's up</value></data>
+  <data name="Caption.TimerLength" xml:space="preserve"><value>{0} timer</value></data>
+  <!-- the island's trial notices (Windows only, the owner, 16.11.2026: TrialNotices, App.TrialNotice.cs) -->
+  <data name="Notice.LastDay.Title" xml:space="preserve"><value>1 day left in your free trial</value><comment>the island's notice once a day or less of the free days is left; one line beside the close button</comment></data>
+  <data name="Notice.LastDay.Body" xml:space="preserve"><value>Buy Melora to keep everything after tomorrow.</value><comment>under the title, one line</comment></data>
+  <data name="Notice.Over.Title" xml:space="preserve"><value>Your free trial has ended</value><comment>the island's notice when the free days have run out (in place of the code window popping up by itself)</comment></data>
+  <data name="Notice.Over.Body" xml:space="preserve"><value>Buy Melora or enter your code to bring the music back.</value><comment>under the title, one line</comment></data>
+  <data name="Notice.Buy" xml:space="preserve"><value>Buy Now</value><comment>the notice's button that opens the store page (as Mini.Trial.Buy)</comment></data>
+  <data name="Notice.EnterCode" xml:space="preserve"><value>Enter Code</value><comment>the ended notice's button that opens the code window (as Mini.Code.Enter)</comment></data>
+
+  <!-- the mini app (MiniApp.swift, MiniStyle.swift) -->
+  <data name="Mini.Page.Home" xml:space="preserve"><value>Now Playing</value></data>
+  <data name="Mini.Page.Island" xml:space="preserve"><value>Island</value></data>
+  <data name="Mini.Page.LockScreen" xml:space="preserve"><value>Lock Screen</value></data>
+  <data name="Mini.Page.Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Mini.Page.Lyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Mini.Page.Sound" xml:space="preserve"><value>Sound</value></data>
+  <data name="Mini.Page.BeatGlow" xml:space="preserve"><value>Beat Glow</value></data>
+  <data name="Mini.Page.Keys" xml:space="preserve"><value>Keys</value></data>
+  <data name="Mini.Page.Displays" xml:space="preserve"><value>Displays</value><comment>Windows only: listed while two or more monitors are connected</comment></data>
+  <data name="Mini.Page.General" xml:space="preserve"><value>General</value></data>
+  <data name="Mini.Wallpapers" xml:space="preserve"><value>Wallpapers</value></data>
+  <data name="Mini.Off" xml:space="preserve"><value>Off</value></data>
+  <!-- the list's search (Mac 1.1.1, MiniAppView.searchField / searchResults, 15.11.2026) -->
+  <data name="Mini.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Mini.NoResults" xml:space="preserve"><value>No Results</value></data>
+  <data name="Mini.SearchClear" xml:space="preserve"><value>Clear</value><comment>the tooltip of the field's cross (the Mac's has none)</comment></data>
+  <data name="Mini.NotPlaying" xml:space="preserve"><value>Not Playing</value></data>
+  <data name="Mini.PlaySomething" xml:space="preserve"><value>Play something in Spotify or any player</value><comment>Mac: Play something in Spotify or Music — on Windows any player that shows in the media controls works</comment></data>
+  <data name="Mini.Tile.LockScreen" xml:space="preserve"><value>Lock Screen</value></data>
+  <data name="Mini.Tile.LockScreenDetail" xml:space="preserve"><value>Vinyl and player</value></data>
+  <data name="Mini.Tile.BeatGlow" xml:space="preserve"><value>Beat Glow</value></data>
+  <data name="Mini.Tile.BeatGlowDetail" xml:space="preserve"><value>Screen edges</value></data>
+  <data name="Mini.Tile.Island" xml:space="preserve"><value>Notch Island</value></data>
+  <data name="Mini.Tile.Desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Mini.Big" xml:space="preserve"><value>Big</value></data>
+  <data name="Mini.Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Mini.DesktopStyle.turntable" xml:space="preserve"><value>Turntable</value></data>
+  <data name="Mini.DesktopStyle.sleeve" xml:space="preserve"><value>Sleeve</value></data>
+  <data name="Mini.DesktopStyle.aura" xml:space="preserve"><value>Aura</value></data>
+  <data name="Mini.DesktopStyle.words" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Mini.DesktopStyle.live" xml:space="preserve"><value>Live</value><comment>16.11.2026: the fifth desktop style, the live wallpapers (the Mac calls it .voxels inside)</comment></data>
+  <data name="Mini.DesktopStyle.liveHint" xml:space="preserve"><value>Scenes that dance to the music</value><comment>the Live style tile's tooltip</comment></data>
+  <!-- the live wallpapers (16.11.2026): the picker under the Live style (LiveScenePicker.swift) and its two sliders -->
+  <data name="Mini.Live.Group" xml:space="preserve"><value>Live Wallpaper</value><comment>the group of scene cards under the Live style</comment></data>
+  <data name="Mini.Live.Caption" xml:space="preserve"><value>It moves all the time and dances to whatever plays. Hover over a scene to see it move.</value><comment>Windows wording: the Mac's picker has no caption</comment></data>
+  <data name="Mini.Live.Reaction" xml:space="preserve"><value>Reaction</value><comment>how strongly the scene reacts to the music (0.4…1.6, the Mac's liveReaction)</comment></data>
+  <data name="Mini.Live.Calm" xml:space="preserve"><value>Calm</value><comment>Reaction's low end</comment></data>
+  <data name="Mini.Live.Strong" xml:space="preserve"><value>Strong</value><comment>Reaction's high end</comment></data>
+  <data name="Mini.Live.Speed" xml:space="preserve"><value>Speed</value><comment>how fast the scene moves (0.5…1.6, the Mac's liveSpeed)</comment></data>
+  <data name="Mini.Live.Slower" xml:space="preserve"><value>Slower</value><comment>Speed's low end</comment></data>
+  <data name="Mini.Live.Faster" xml:space="preserve"><value>Faster</value><comment>Speed's high end</comment></data>
+  <data name="Mini.Live.Locked" xml:space="preserve"><value>Comes with your Melora code</value><comment>the lock on a paid scene during the free trial; a click opens the code window (with Buy)</comment></data>
+  <data name="Mini.Live.LockedPicked" xml:space="preserve"><value>Comes with your Melora code. Until then your desktop shows {0}.</value><comment>16.11.2026 (review): a paid scene picked during the free trial (from settings.json, the Mac's settings, or after the code was taken off); {0} is the scene drawn instead (Light Wall)</comment></data>
+  <data name="Mini.Live.TroubleSoftware" xml:space="preserve"><value>No graphics driver is working, so the processor draws your live wallpaper — lighter, and at 15 frames a second.</value><comment>16.11.2026 (review): Windows only; Melora.exe draws on Microsoft's Basic Render Driver (a virtual machine without a graphics card, a missing driver)</comment></data>
+  <data name="Mini.Live.TroubleUnsupported" xml:space="preserve"><value>This PC's graphics can't draw live wallpapers: they need Direct3D 11.</value><comment>16.11.2026 (review): Windows only; no feature level 11 here (the Live style is hidden unless it's already picked)</comment></data>
+  <data name="Mini.Live.TroubleFailing" xml:space="preserve"><value>The graphics driver kept failing, so your live wallpaper is off until Melora restarts.</value><comment>16.11.2026 (review): Windows only; the device was lost more than three times within an hour (CLAUDE.md rule 6)</comment></data>
+  <!-- each scene's name and hint, the Mac's words (LightWall.swift LiveSceneKind.name, .hint) -->
+  <data name="Live.Name.wall" xml:space="preserve"><value>Light Wall</value></data>
+  <data name="Live.Name.orb" xml:space="preserve"><value>Orb</value></data>
+  <data name="Live.Name.sea" xml:space="preserve"><value>Wire Sea</value></data>
+  <data name="Live.Name.dream" xml:space="preserve"><value>Daydream</value></data>
+  <data name="Live.Name.fall" xml:space="preserve"><value>Freefall</value></data>
+  <data name="Live.Name.silk" xml:space="preserve"><value>Silk</value></data>
+  <data name="Live.Name.aurora" xml:space="preserve"><value>Aurora</value></data>
+  <data name="Live.Name.shoal" xml:space="preserve"><value>Shoal</value></data>
+  <data name="Live.Name.veil" xml:space="preserve"><value>Veil</value></data>
+  <data name="Live.Name.lane" xml:space="preserve"><value>Hyperlane</value></data>
+  <data name="Live.Name.tide" xml:space="preserve"><value>Tide</value></data>
+  <data name="Live.Name.city" xml:space="preserve"><value>Neon City</value></data>
+  <data name="Live.Hint.wall" xml:space="preserve"><value>A glowing wall in a dark hall</value></data>
+  <data name="Live.Hint.orb" xml:space="preserve"><value>A sculpture of light that opens on the beat</value></data>
+  <data name="Live.Hint.sea" xml:space="preserve"><value>A night sea of lines, and a boat</value></data>
+  <data name="Live.Hint.dream" xml:space="preserve"><value>A pale head with colours swirling in its visor</value></data>
+  <data name="Live.Hint.fall" xml:space="preserve"><value>An astronaut falling down a vortex of light</value></data>
+  <data name="Live.Hint.silk" xml:space="preserve"><value>Threads of light pouring over an edge</value></data>
+  <data name="Live.Hint.aurora" xml:space="preserve"><value>Northern lights over a lake of silver lines</value></data>
+  <data name="Live.Hint.shoal" xml:space="preserve"><value>A school of silver fish under the waves</value></data>
+  <data name="Live.Hint.veil" xml:space="preserve"><value>Skulls pressing up through black satin</value></data>
+  <data name="Live.Hint.lane" xml:space="preserve"><value>A ship racing down a corridor of light</value></data>
+  <data name="Live.Hint.tide" xml:space="preserve"><value>A floating field of light shaped by the song</value></data>
+  <data name="Live.Hint.city" xml:space="preserve"><value>A flying car over a city of the future at night</value></data>
+  <data name="Mini.Island.Switch" xml:space="preserve"><value>Notch Island</value></data>
+  <data name="Mini.Island.SwitchDetail" xml:space="preserve"><value>The music, the weather and more around the notch</value></data>
+  <data name="Mini.Island.Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Mini.Island.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Mini.Island.SizeBig" xml:space="preserve"><value>With notes, calendar, files</value></data>
+  <data name="Mini.Island.SizeCompact" xml:space="preserve"><value>Just the music</value></data>
+  <data name="Mini.Island.Look" xml:space="preserve"><value>Look</value></data>
+  <data name="Mini.Island.LookBlack" xml:space="preserve"><value>Like the notch</value></data>
+  <data name="Mini.Island.LookGlass" xml:space="preserve"><value>See-through, bent at the edge</value><comment>Mac 1.1.1: the Glass tile's hint (was "smeared at the edge")</comment></data>
+  <data name="Mini.Look.Black" xml:space="preserve"><value>Black</value></data>
+  <data name="Mini.Look.Glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Mini.Island.Glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Mini.Glass.Clear" xml:space="preserve"><value>Clear glass</value></data>
+  <data name="Mini.Glass.Light" xml:space="preserve"><value>Lightly tinted</value></data>
+  <data name="Mini.Glass.Dark" xml:space="preserve"><value>Dark glass</value></data>
+  <data name="Mini.Glass.Tinted" xml:space="preserve"><value>Tinted</value></data>
+  <data name="Mini.Glass.ClearEnd" xml:space="preserve"><value>Clear</value></data>
+  <data name="Mini.Glass.DarkEnd" xml:space="preserve"><value>Dark</value></data>
+  <data name="Mini.Island.GlassGroup" xml:space="preserve"><value>Glass</value><comment>Mac 1.1.1: the Island page's card with the look and the glass slider</comment></data>
+  <data name="Mini.Island.Scale" xml:space="preserve"><value>Scale</value><comment>Mac 1.1.1: the compact island's size</comment></data>
+  <data name="Mini.Island.ScaleValue" xml:space="preserve"><value>{0}%</value><comment>the scale in percent, e.g. 100%</comment></data>
+  <data name="Mini.Island.ScaleSmaller" xml:space="preserve"><value>Smaller</value></data>
+  <data name="Mini.Island.ScaleLarger" xml:space="preserve"><value>Larger</value></data>
+  <data name="Mini.Island.Shape" xml:space="preserve"><value>Shape</value></data>
+  <data name="Mini.Shape.classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="Mini.Shape.classicAbout" xml:space="preserve"><value>Round the notch, from the top edge</value></data>
+  <data name="Mini.Shape.floating" xml:space="preserve"><value>Floating</value></data>
+  <data name="Mini.Shape.floatingAbout" xml:space="preserve"><value>An oval just under the top, like on iPhone</value></data>
+  <data name="Mini.Island.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Mini.Island.PagesCaption" xml:space="preserve"><value>Open the island and scroll sideways (two fingers on a touchpad, or Shift and the mouse wheel): past your music come these.</value><comment>The Mac says "swipe sideways with two fingers" (its trackpad); a PC may have only a mouse (DIFFERENCES, 13.11.2026)</comment></data>
+  <data name="Mini.Island.Weather" xml:space="preserve"><value>Weather</value></data>
+  <data name="Mini.Island.WeatherDetail" xml:space="preserve"><value>Now and the next six hours</value></data>
+  <data name="Mini.Island.Place" xml:space="preserve"><value>Place</value></data>
+  <data name="Mini.Island.PlaceHere" xml:space="preserve"><value>Current Location</value><comment>the city field's hint while it's empty: the weather is for where this PC is</comment></data>
+  <data name="Mini.Island.PlaceType" xml:space="preserve"><value>Type a city</value><comment>the city field's hint when this PC's location isn't known (Windows location off)</comment></data>
+  <data name="Mini.Island.PlaceClear" xml:space="preserve"><value>Clear</value><comment>Windows only: the small cross after the city typed in; the weather is then for where this PC is</comment></data>
+  <data name="Mini.Island.IdleWeather" xml:space="preserve"><value>When Nothing Plays</value></data>
+  <data name="Mini.Island.IdleWeatherDetail" xml:space="preserve"><value>The temperature beside the notch</value></data>
+  <data name="Mini.Island.Timer" xml:space="preserve"><value>Timer</value></data>
+  <data name="Mini.Island.TimerDetail" xml:space="preserve"><value>Roll the wheels, then start</value></data>
+  <data name="Mini.Island.Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Mini.Island.NotesDetail" xml:space="preserve"><value>A note to yourself, kept on this PC</value><comment>Mac: kept on this Mac</comment></data>
+  <data name="Mini.Island.Videos" xml:space="preserve"><value>Videos</value></data>
+  <data name="Mini.Island.VideosCaption" xml:space="preserve"><value>A video playing in your browser shows in the island like a song: its picture, the site, 15 seconds back or on. Paused, it steps away.</value></data>
+  <data name="Mini.Island.BrowserVideos" xml:space="preserve"><value>Videos in the Browser</value></data>
+  <data name="Mini.Island.BrowserVideosDetail" xml:space="preserve"><value>YouTube and the rest, in Chrome, Edge or Firefox</value><comment>Mac: in Safari or Chrome</comment></data>
+  <data name="Mini.Island.Moments" xml:space="preserve"><value>Moments</value></data>
+  <data name="Mini.Island.MomentsCaption" xml:space="preserve"><value>The island shows these for a moment, then gets out of the way.</value></data>
+  <data name="Mini.Island.Levels" xml:space="preserve"><value>Volume &amp; Brightness</value></data>
+  <data name="Mini.Island.LevelsDetail" xml:space="preserve"><value>Each change as a level</value></data>
+  <data name="Mini.Island.Charging" xml:space="preserve"><value>Charging</value></data>
+  <data name="Mini.Island.ChargingDetail" xml:space="preserve"><value>The battery filling up</value></data>
+  <data name="Mini.Island.Screen" xml:space="preserve"><value>Screen</value><comment>Windows only</comment></data>
+  <data name="Mini.Island.Monitor" xml:space="preserve"><value>Island On</value><comment>Windows only: which monitor</comment></data>
+  <data name="Mini.Island.MonitorMain" xml:space="preserve"><value>Main Display</value><comment>Windows only; "Display" as the Displays page and the Wallpapers menu (13.11.2026)</comment></data>
+  <data name="Mini.Island.MonitorMouse" xml:space="preserve"><value>With the Mouse</value><comment>Windows only</comment></data>
+  <data name="Mini.Island.FullScreen" xml:space="preserve"><value>Away in Full Screen</value><comment>Windows only</comment></data>
+  <data name="Mini.Island.FullScreenDetail" xml:space="preserve"><value>Out of the way of games and full-screen videos</value><comment>Windows only</comment></data>
+  <data name="Mini.LockScreen.Switch" xml:space="preserve"><value>Record and Player</value></data>
+  <data name="Mini.LockScreen.SwitchDetail" xml:space="preserve"><value>Melora Lock: your music over the whole screen</value><comment>Mac: On the lock screen, while music plays. Windows (16.11.2026): the switch governs Melora Lock as a whole, which comes with no music too</comment></data>
+  <data name="Mini.Desktop.Switch" xml:space="preserve"><value>Album on the Desktop</value></data>
+  <data name="Mini.Desktop.SwitchDetail" xml:space="preserve"><value>Drag the cover out of the open island to put it there</value></data>
+  <data name="Mini.BeatGlow.Switch" xml:space="preserve"><value>Beat Glow</value></data>
+  <data name="Mini.BeatGlow.SwitchDetail" xml:space="preserve"><value>Light on your screen, flaring to the beat</value></data>
+  <data name="Mini.Later" xml:space="preserve"><value>The rest of this page comes over from the Mac in a later step of the Windows version.</value><comment>shown only until the page is ported</comment></data>
+  <data name="Mini.General.Look" xml:space="preserve"><value>Look</value></data>
+  <data name="Mini.General.LookCaption" xml:space="preserve"><value>How this window looks.</value></data>
+  <data name="Mini.Theme.album" xml:space="preserve"><value>Album</value></data>
+  <data name="Mini.Theme.black" xml:space="preserve"><value>Black</value></data>
+  <data name="Mini.Theme.white" xml:space="preserve"><value>White</value></data>
+  <data name="Mini.Theme.glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Mini.General.Startup" xml:space="preserve"><value>Startup</value></data>
+  <data name="Mini.General.Login" xml:space="preserve"><value>Open at Login</value></data>
+  <data name="Mini.General.LoginDetail" xml:space="preserve"><value>Melora starts with Windows</value><comment>Mac: Melora starts with your Mac</comment></data>
+  <!-- Windows only (14.11.2026, the owner): General → Screen Saver, Melora Lock as the Windows screen saver -->
+  <data name="Mini.General.ScreenSaverGroup" xml:space="preserve"><value>Melora Lock</value><comment>Windows only: the group's title on General</comment></data>
+  <data name="Mini.General.ScreenSaver" xml:space="preserve"><value>Screen Saver</value><comment>Windows only: the switch that registers Melora Lock as the Windows screen saver</comment></data>
+  <data name="Mini.General.ScreenSaverDetail" xml:space="preserve"><value>Melora Lock comes on when you're away</value></data>
+  <data name="Mini.General.ScreenSaverAfter" xml:space="preserve"><value>Start After</value><comment>Windows only: minutes without the keyboard or mouse before Windows starts the screen saver</comment></data>
+  <data name="Mini.General.ScreenSaverPassword" xml:space="preserve"><value>Ask for Password</value><comment>Windows only: Windows' "On resume, display logon screen"</comment></data>
+  <data name="Mini.General.ScreenSaverPasswordDetail" xml:space="preserve"><value>Windows asks for your password when you're back</value></data>
+  <data name="Mini.General.ScreenSaverCaption" xml:space="preserve"><value>Windows starts Melora Lock and asks for your password itself. Melora never locks your PC.</value><comment>under the group: the honest caption</comment></data>
+  <data name="Mini.General.ScreenSaverPolicy" xml:space="preserve"><value>Your organization manages the screen saver on this PC</value><comment>a Group Policy sets the screen saver: the switch is greyed</comment></data>
+  <data name="Mini.General.ScreenSaverMissing" xml:space="preserve"><value>Not in this copy of Melora: Melora.scr is missing</value><comment>a build without the screen saver's launcher beside Melora.exe: the switch is greyed</comment></data>
+  <data name="Mini.General.ScreenSaverFuseStart" xml:space="preserve"><value>Turned off: Melora Lock couldn't come up twice. Turn it on to try again.</value><comment>the fuse turned the switch off</comment></data>
+  <data name="Mini.General.ScreenSaverFuseRegister" xml:space="preserve"><value>Turned off: Windows didn't take the screen saver twice. Turn it on to try again.</value><comment>the fuse turned the switch off</comment></data>
+  <data name="Mini.General.ScreenSaverChanged" xml:space="preserve"><value>Turned off: another screen saver was picked in Windows</value><comment>the person picked another screen saver in Windows' own settings while Melora's was in</comment></data>
+  <data name="Mini.Lock.IdleScreenSaver" xml:space="preserve"><value>Off: Melora Lock is the screen saver</value><comment>under Lock When Idle while General's Screen Saver is on (Windows starts Melora Lock then)</comment></data>
+  <!-- Windows only (M4): the tray mixer's shortcut, Windows' own volume indicator -->
+  <data name="Mini.General.Sound" xml:space="preserve"><value>Sound</value></data>
+  <data name="Mini.General.MixerHotkey" xml:space="preserve"><value>Mixer Shortcut</value></data>
+  <data name="Mini.General.MixerHotkeyDetail" xml:space="preserve"><value>Opens the mixer by the tray icon</value></data>
+  <data name="Mini.General.MixerHotkeyNone" xml:space="preserve"><value>None</value><comment>no shortcut set</comment></data>
+  <data name="Mini.General.MixerHotkeyType" xml:space="preserve"><value>Type Shortcut</value><comment>while the field listens for keys</comment></data>
+  <data name="Mini.General.HotkeyTaken" xml:space="preserve"><value>Another app already uses these keys. Click the shortcut to choose others.</value><comment>under a shortcut Windows wouldn't give Melora (Windows only)</comment></data>
+  <data name="Mini.General.HotkeyTypes" xml:space="preserve"><value>On your keyboard these keys type {0}. Click the shortcut to choose others.</value><comment>under a shortcut Melora leaves unregistered because a keyboard layout on this PC types a character with its keys (AltGr is Ctrl+Alt on Windows); {0} is that character, e.g. ł (Windows only)</comment></data>
+  <data name="Mini.General.HideSystemVolume" xml:space="preserve"><value>Hide Windows' Volume</value></data>
+  <data name="Mini.General.HideSystemVolumeDetail" xml:space="preserve"><value>Only Melora shows the level as it changes</value></data>
+  <data name="Mini.General.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Mini.General.HowToUse" xml:space="preserve"><value>How to Use</value></data>
+  <data name="Mini.General.HowToUseDetail" xml:space="preserve"><value>The welcome and its tour again</value></data>
+  <data name="Mini.General.Quit" xml:space="preserve"><value>Quit Melora</value></data>
+  <data name="Mini.General.Performance" xml:space="preserve"><value>Performance</value><comment>Windows only (General → Performance, 14.11.2026): the group's title</comment></data>
+  <data name="Mini.General.Effects" xml:space="preserve"><value>Effects</value><comment>Windows only: the row with the three-stop slider (Best, Balanced, Light)</comment></data>
+  <data name="Mini.Performance.best" xml:space="preserve"><value>Best</value><comment>Windows only: the slider's first stop (as before)</comment></data>
+  <data name="Mini.Performance.balanced" xml:space="preserve"><value>Balanced</value><comment>Windows only: the slider's middle stop</comment></data>
+  <data name="Mini.Performance.light" xml:space="preserve"><value>Light</value><comment>Windows only: the slider's last stop, for slower PCs</comment></data>
+  <data name="Mini.Performance.bestCaption" xml:space="preserve"><value>Every animation as smooth as it gets.</value><comment>Windows only: under the card while Best is picked</comment></data>
+  <data name="Mini.Performance.balancedCaption" xml:space="preserve"><value>Frames that wouldn't change aren't drawn again, Melora frees memory sooner, and live wallpapers draw fewer pixels.</value><comment>Windows only: under the card while Balanced is picked (16.11.2026: no longer "Looks the same", the live wallpaper draws 0.75 of the pixels each way)</comment></data>
+  <data name="Mini.Performance.lightCaption" xml:space="preserve"><value>For slower PCs: the glow, lyrics and live wallpapers move at 30 frames a second, and this window takes a moment longer to open.</value><comment>Windows only: under the card while Light is picked (16.11.2026: the live wallpaper too)</comment></data>
+  <!-- the licence (Licensing.swift, MiniApp.swift codeRow) -->
+  <data name="Mini.General.Melora" xml:space="preserve"><value>Melora</value></data>
+  <data name="Mini.About.Version" xml:space="preserve"><value>Version {0}</value><comment>Mac 1.1.1: under the name at the top of General</comment></data>
+  <data name="Mini.About.Licensed" xml:space="preserve"><value>Version {0} · Licensed</value></data>
+  <data name="Mini.About.TrialDays" xml:space="preserve"><value>Version {0} · Free trial, {1} days left</value></data>
+  <data name="Mini.About.TrialDay" xml:space="preserve"><value>Version {0} · Free trial, 1 day left</value></data>
+  <data name="Mini.About.TrialEnded" xml:space="preserve"><value>Version {0} · Free trial ended</value></data>
+  <data name="Mini.Code.Yours" xml:space="preserve"><value>Melora Is Yours</value></data>
+  <data name="Mini.Code.TurnOff" xml:space="preserve"><value>Turn Off on This PC</value><comment>Mac: Turn Off on This Mac</comment></data>
+  <data name="Mini.Code.TurningOff" xml:space="preserve"><value>Turning Off…</value></data>
+  <data name="Mini.Code.Trial" xml:space="preserve"><value>Free Trial</value></data>
+  <data name="Mini.Code.DayLeft" xml:space="preserve"><value>1 day left</value></data>
+  <data name="Mini.Code.DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="Mini.Code.Ended" xml:space="preserve"><value>Free Trial Ended</value></data>
+  <data name="Mini.Code.EndedDetail" xml:space="preserve"><value>Melora is paused until a code is in</value></data>
+  <data name="Mini.Code.Enter" xml:space="preserve"><value>Enter Code</value></data>
+  <!-- the trial banner on Now Playing (Windows only, 15.11.2026): the Mac's trial words, with a countdown -->
+  <data name="Mini.Trial.EndsIn" xml:space="preserve"><value>Free trial ends in</value><comment>over the countdown; the Mac says "N days left" in General</comment></data>
+  <data name="Mini.Trial.Day" xml:space="preserve"><value>1 day {0}</value><comment>{0}: the hours, minutes and seconds left, 23:59:12</comment></data>
+  <data name="Mini.Trial.Days" xml:space="preserve"><value>{0} days {1}</value><comment>{0}: whole days; {1}: the hours, minutes and seconds left, 03:00:00</comment></data>
+  <data name="Mini.Trial.Buy" xml:space="preserve"><value>Buy Now</value><comment>Mac: Buy Melora (the code sheet); the owner asked for Buy Now on this banner</comment></data>
+  <data name="Licence.Problem.WrongCode" xml:space="preserve"><value>This code isn't right. Check it in the email from Melora.</value></data>
+  <data name="Licence.Problem.TooManyDevices" xml:space="preserve"><value>This code is already on as many computers as it allows. Turn it off on one of them in Melora's settings.</value><comment>Mac: as many Macs — Windows says computers (spec 5.21). The helper's 409 {"error": "limit"}, or a 409 whose body can't be read; since 19.11.2026 a code is for one app, and a Mac code's 409 {"error": "product"} has its own words (Licence.Problem.MacCode)</comment></data>
+  <data name="Licence.Problem.Refunded" xml:space="preserve"><value>This purchase was refunded, so the code no longer works.</value></data>
+  <data name="Licence.Problem.Offline" xml:space="preserve"><value>Couldn't reach Melora. Check your internet and try again.</value></data>
+  <data name="Licence.Problem.Server" xml:space="preserve"><value>Something went wrong on Melora's side. Try again in a minute.</value></data>
+  <data name="Licence.Problem.MacCode" xml:space="preserve"><value>This code is for Melora for Mac. Melora for Windows needs its own code.</value><comment>Windows only (19.11.2026): since that day a code is for one app, and the helper refuses a Mac code typed here (409 {"error": "product"}); the Mac has no such words — it sends no "platform" and the helper takes it as the Mac</comment></data>
+  <!-- the code sheet (CodeSheet.swift) -->
+  <data name="Code.DayLeft" xml:space="preserve"><value>1 Day Left in Your Trial</value></data>
+  <data name="Code.DaysLeft" xml:space="preserve"><value>{0} Days Left in Your Trial</value></data>
+  <data name="Code.Ended" xml:space="preserve"><value>Your Free Trial Has Ended</value></data>
+  <data name="Code.Buy" xml:space="preserve"><value>Buy Melora</value></data>
+  <data name="Code.Once" xml:space="preserve"><value>Buy Melora once to keep it: no subscription, every update free.</value></data>
+  <data name="Code.Paused" xml:space="preserve"><value>Melora is paused until you enter your code.</value></data>
+  <data name="Code.Already" xml:space="preserve"><value>Already bought it? Enter the code from your email.</value></data>
+  <data name="Code.Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Code.Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="Code.BuyButton" xml:space="preserve"><value>Buy Melora</value></data>
+  <data name="Code.Yours" xml:space="preserve"><value>Melora Is Yours</value></data>
+  <data name="Code.Thanks" xml:space="preserve"><value>Thank you for buying Melora. It works on this PC now, with or without the internet.</value><comment>Mac: on this Mac</comment></data>
+  <data name="Code.Done" xml:space="preserve"><value>Done</value></data>
+  <!-- the welcome (Welcome.swift) -->
+  <data name="Welcome.Title" xml:space="preserve"><value>Welcome to Melora</value></data>
+  <data name="Welcome.Line" xml:space="preserve"><value>Your music, around the notch. Let's set it up and try it, it takes a minute.</value></data>
+  <data name="Welcome.GetStarted" xml:space="preserve"><value>Get Started</value></data>
+  <data name="Welcome.MusicTitle" xml:space="preserve"><value>Connect Your Music</value></data>
+  <data name="Welcome.MusicLine" xml:space="preserve"><value>Melora shows what's playing in Spotify, Apple Music, your browser and any player in Windows' media controls. Nothing to allow.</value><comment>Mac: reads Spotify or Music, macOS asks once for each</comment></data>
+  <data name="Welcome.Login" xml:space="preserve"><value>Open at Login</value></data>
+  <data name="Welcome.LoginLine" xml:space="preserve"><value>So the island is always there.</value></data>
+  <data name="Welcome.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Welcome.MoreTitle" xml:space="preserve"><value>And There's More</value></data>
+  <data name="Welcome.MoreLine" xml:space="preserve"><value>Turn on what you like now, or later in the mini app.</value></data>
+  <data name="Welcome.LockScreen" xml:space="preserve"><value>Lock Screen</value></data>
+  <data name="Welcome.LockScreenLine" xml:space="preserve"><value>Melora Lock: your music over the whole screen.</value><comment>Mac: Lock your Mac (⌃⌘Q) while music plays. Windows (16.11.2026): Win+L is Windows' own lock, which Melora doesn't cover; the switch is Melora Lock's</comment></data>
+  <data name="Welcome.LockTitle" xml:space="preserve"><value>Melora Lock</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the title of the welcome's Melora Lock page (no Mac twin)</comment></data>
+  <data name="Welcome.LockLine" xml:space="preserve"><value>Your music, the clock and the lyrics over the whole screen, for when you step away.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): under the Melora Lock page's title</comment></data>
+  <data name="Welcome.LockKeys" xml:space="preserve"><value>Press {0}</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the page's first row while Melora Lock's shortcut works here; {0} = the shortcut, e.g. Ctrl+Alt+L</comment></data>
+  <data name="Welcome.LockKeysLine" xml:space="preserve"><value>Or right-click the record in the taskbar's corner (or under ^): Lock with Melora.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): under Press {0}: the tray icon's menu item (Menu.LockWithMelora); "under ^": Windows 10 starts the icons there (Tray.KeepText10)</comment></data>
+  <data name="Welcome.LockKeysLineOff" xml:space="preserve"><value>Works once Lock Screen is on: its switch is two pages ahead.</value><comment>Windows only (16.11.2026): under Press {0} while Lock Screen is off (How to Use after it was turned off): the shortcut and the tray's item exist only while it's on. Two pages ahead (on And There's More) since Your Desktop came between, 18.11.2026</comment></data>
+  <data name="Welcome.LockTray" xml:space="preserve"><value>Lock with Melora</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the first row instead of Press {0}, when the shortcut is taken by another app, typed by a keyboard layout, or empty</comment></data>
+  <data name="Welcome.LockTrayLine" xml:space="preserve"><value>Right-click the record in the taskbar's corner (or under ^) and pick it there.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): under Lock with Melora; "under ^": Windows 10 starts the icons there (Tray.KeepText10)</comment></data>
+  <data name="Welcome.LockTrayLineOff" xml:space="preserve"><value>In the record's menu once Lock Screen is on: its switch is two pages ahead.</value><comment>Windows only (16.11.2026): under Lock with Melora while Lock Screen is off: the tray's item exists only while it's on. Two pages ahead (on And There's More) since Your Desktop came between, 18.11.2026</comment></data>
+  <data name="Welcome.LockSaver" xml:space="preserve"><value>Or as Your Screen Saver</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): General's Melora Lock › Screen Saver switch (hidden when a Group Policy has the screen saver or Melora.scr is missing)</comment></data>
+  <data name="Welcome.LockSaverLine" xml:space="preserve"><value>Turn it on in General. Windows can ask for your password after.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): under Or as Your Screen Saver: Ask for Password is Windows' own</comment></data>
+  <data name="Welcome.LockSwitch" xml:space="preserve"><value>Space or a Click</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): one press of Space, or a click away from the player's buttons, while Melora Lock is up</comment></data>
+  <data name="Welcome.LockSwitchLine" xml:space="preserve"><value>While music plays, the next view: the big cover, the lyrics, Turntable, Sleeve, Aura.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): what a single tap does (LockGesture): the next of Melora Lock's views (LockViews; Live isn't one). With nothing playing there's no next view and the tap leaves</comment></data>
+  <data name="Welcome.LockLeave" xml:space="preserve"><value>Twice, or Esc</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): a double press or double click, Esc or any other key: Melora Lock goes at once</comment></data>
+  <data name="Welcome.LockLeaveLine" xml:space="preserve"><value>Back to your desktop; Win+L locks the PC. PrtScn and Win+Shift+S take screenshots.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): what leaving does: the desktop is back, nothing was locked (Melora Lock never calls Windows' lock). 18.11.2026 (the owner: надо обновить обучалку и добавить новые функции): the screenshot keys go through to Windows and Melora Lock stays (MeloraLockPolicy, 1.0.6); screenshots said, as Mini.Lock.Honest does ("leave it up" read as "these keys leave", review); plural: the singular filled the second line to the last pixel</comment></data>
+  <data name="Welcome.LockLook" xml:space="preserve"><value>Make It Yours</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): the Melora Lock page's last row, no switch: Lock Screen settings' Background, Blur and the clock's face and Size, each with an example (1.0.6)</comment></data>
+  <data name="Welcome.LockLookLine" xml:space="preserve"><value>Background, blur, clock style and size: in Lock Screen settings, with examples.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under Make It Yours</comment></data>
+  <data name="Welcome.DesktopTitle" xml:space="preserve"><value>Your Desktop</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): the title of the welcome's page after Melora Lock's (no Mac twin)</comment></data>
+  <data name="Welcome.DesktopLine" xml:space="preserve"><value>A clock, the player and a wallpaper that moves. Turn on what you like.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under Your Desktop</comment></data>
+  <data name="Welcome.DesktopClockLine" xml:space="preserve"><value>The day, the date and the time on your wallpaper. Move it anywhere.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under Clock on the Desktop (Mini.Clock.Switch); Move… is on the Desktop page</comment></data>
+  <data name="Welcome.DesktopPlayerLine" xml:space="preserve"><value>The cover, the song and its buttons under the clock.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under Player on the Desktop (Mini.DesktopPlayer.Switch); under the clock is where it starts (Under the Clock)</comment></data>
+  <data name="Welcome.DesktopParallaxLine" xml:space="preserve"><value>Your wallpaper moves a little as the pointer does.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under Move with the Mouse (Mini.WallpaperFx.Parallax)</comment></data>
+  <data name="Welcome.DesktopWeatherLine" xml:space="preserve"><value>Falls on your wallpaper while it rains or snows where you are.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under Rain and Snow (Mini.WallpaperFx.Weather)</comment></data>
+  <data name="Welcome.Originals" xml:space="preserve"><value>{0} Melora Originals</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): the gallery's row on Your Desktop; {0} = how many paintings are shipped (27 on 18.11.2026)</comment></data>
+  <data name="Welcome.OriginalsLine" xml:space="preserve"><value>Wallpapers made for Melora.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): under {0} Melora Originals</comment></data>
+  <data name="Welcome.OpenGallery" xml:space="preserve"><value>Open Gallery</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): the button that opens the wallpaper gallery</comment></data>
+  <data name="Welcome.DesktopMore" xml:space="preserve"><value>More in the Desktop settings.</value><comment>Windows only (18.11.2026, the owner: надо обновить обучалку и добавить новые функции): the small line under Your Desktop's rows</comment></data>
+  <data name="Welcome.BeatGlow" xml:space="preserve"><value>Beat Glow</value></data>
+  <data name="Welcome.BeatGlowLine" xml:space="preserve"><value>The screen's edges glow to the beat.</value></data>
+  <data name="Welcome.KeySounds" xml:space="preserve"><value>Keyboard Sounds</value></data>
+  <data name="Welcome.KeySoundsLine" xml:space="preserve"><value>A real keyboard's sound as you type.</value></data>
+  <data name="Welcome.BuddyLine" xml:space="preserve"><value>A keycap buddy that counts your typing speed.</value></data>
+  <data name="Welcome.DoneTitle" xml:space="preserve"><value>You're All Set</value></data>
+  <data name="Welcome.SettingsUnder" xml:space="preserve"><value>Settings live under</value></data>
+  <data name="Welcome.InTheTray" xml:space="preserve"><value>in the taskbar's corner.</value><comment>Mac: in the menu bar</comment></data>
+  <data name="Welcome.TourThere" xml:space="preserve"><value>This tour is there too, under How to Use Melora.</value></data>
+  <data name="Welcome.Start" xml:space="preserve"><value>Start Listening</value></data>
+  <data name="Welcome.Step.Point" xml:space="preserve"><value>Point at the Notch</value></data>
+  <data name="Welcome.Step.Point.How" xml:space="preserve"><value>Move the pointer up to the island around your notch. It grows a little.</value></data>
+  <data name="Welcome.Step.Click" xml:space="preserve"><value>Click the Island</value></data>
+  <data name="Welcome.Step.Click.How" xml:space="preserve"><value>Click it, and it opens into a small player.</value></data>
+  <data name="Welcome.Step.Drag" xml:space="preserve"><value>Drag the Cover Out</value></data>
+  <data name="Welcome.Step.Drag.How" xml:space="preserve"><value>Pull the cover out of the open island and drop it on your desktop.</value></data>
+  <data name="Welcome.PlayFirst" xml:space="preserve"><value>Play a Song First</value></data>
+  <data name="Welcome.PlayFirstHow" xml:space="preserve"><value>The island shows what's playing. Start something in Spotify or any player.</value><comment>Mac: in Spotify or Music; no Play Something button (Windows can't start a player's music from outside)</comment></data>
+  <data name="Welcome.Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Welcome.SkipStep" xml:space="preserve"><value>Skip Step</value></data>
+  <!-- What's New (Updater.swift WhatsNewView) -->
+  <data name="WhatsNew.Title" xml:space="preserve"><value>What's New in Melora {0}</value></data>
+  <data name="WhatsNew.All" xml:space="preserve"><value>See All Changes</value></data>
+  <data name="WhatsNew.Continue" xml:space="preserve"><value>Continue</value></data>
+  <!-- Michael's tour of the mini app (MiniTour.swift) -->
+  <data name="Tour.Hi" xml:space="preserve"><value>Hi, I'm Michael! Let me show you round Melora's mini app. I'll ask you to try a few things as we go.</value></data>
+  <data name="Tour.Song" xml:space="preserve"><value>This is what's playing: the record peeks out while it spins.</value><comment>Mac: then "Tap the ♥ to keep this song in your Diary." — the diary and its heart went on Windows (owner, 14.11.2026)</comment></data>
+  <data name="Tour.SongIdle" xml:space="preserve"><value>This is where your music shows. Play a song in Spotify or any player and it's here.</value><comment>Mac: in Spotify or Music — on Windows any player that shows in the media controls works; Mac's ", with a ♥ to keep it in your Diary" left out (no diary on Windows, owner, 14.11.2026)</comment></data>
+  <data name="Tour.Tiles" xml:space="preserve"><value>These turn Melora's big things on and off: Melora Lock over your whole screen, Beat Glow on the screen's edges, the island and the desktop. Click one to try.</value><comment>Mac: the record on your lock screen. Windows (16.11.2026): that tile is Melora Lock's switch</comment></data>
+  <data name="Tour.TilesDone" xml:space="preserve"><value>Nice! Click it again any time to switch it back.</value></data>
+  <data name="Tour.Island" xml:space="preserve"><value>Each of them has its own page in this list. Click Island.</value></data>
+  <data name="Tour.IslandDone" xml:space="preserve"><value>Here are the island's settings.</value></data>
+  <data name="Tour.Look" xml:space="preserve"><value>Here's how the island looks: black like the notch, or glass you can see through. Try one, then glance at the island.</value><comment>Mac: glance at your notch</comment></data>
+  <data name="Tour.LookDone" xml:space="preserve"><value>See? The island changed too.</value></data>
+  <data name="Tour.IslandPages" xml:space="preserve"><value>One more trick: open the island and scroll sideways, with two fingers on a touchpad or Shift and the mouse wheel. The forecast, a timer and a note slide in; scroll back to get to your music.</value><comment>The Mac says "swipe left with two fingers" (its trackpad); a PC may have only a mouse (DIFFERENCES, 13.11.2026)</comment></data>
+  <data name="Tour.Desktop" xml:space="preserve"><value>Click Desktop to choose how your music sits on the desktop: Turntable, Sleeve, Aura or Lyrics. A clock and a see-through taskbar are there too.</value><comment>Mac: Click Desktop to choose how the cover sits on your desktop: Turntable, Sleeve or Aura. Windows (16.11.2026): Lyrics is a style here, and the page has the desktop clock and the taskbar</comment></data>
+  <data name="Tour.DesktopNoTaskbar" xml:space="preserve"><value>Click Desktop to choose how your music sits on the desktop: Turntable, Sleeve, Aura or Lyrics. A clock for your wallpaper is there too.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): Tour.Desktop where the see-through taskbar isn't offered on this Windows</comment></data>
+  <data name="Tour.DesktopDone" xml:space="preserve"><value>Pick the one you like. Dragging the cover out of the island puts it there.</value></data>
+  <data name="Tour.Live" xml:space="preserve"><value>Live turns your desktop into one of twelve scenes that dance to the music, and the desktop clock can stay over it. Click Live.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the tour's step on the Desktop page's Live tile (the live wallpapers); "can stay": the clock is off until it's turned on</comment></data>
+  <data name="Tour.LiveTrial" xml:space="preserve"><value>Live turns your desktop into one of twelve scenes that dance to the music, and the desktop clock can stay over it. Six are free in your trial, the rest come with your code. Click Live.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): Tour.Live during the free days — Light Wall, Daydream, Freefall, Orb, Silk and Tide are free, the other six wear a lock; at most ~195 characters</comment></data>
+  <data name="Tour.LiveDone" xml:space="preserve"><value>Live is on! Reaction and Speed set how it dances.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): Live picked; at most ~55 characters, the tour moves on 1.8 s later. No "below": the bubble sits under the tile, over the Live group</comment></data>
+  <data name="Tour.Sound" xml:space="preserve"><value>Sound is a mixer: every app gets its own volume, and you pick your speakers there. Click Sound.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the tour's step on the Sound row (the mixer, spec 5.19)</comment></data>
+  <data name="Tour.SoundDone" xml:space="preserve"><value>The music note in the taskbar's corner (or under ^) opens it too.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the mixer open, while its tray icon (the music note) is shown; "under ^": Windows 10 starts the icons there (Tray.KeepText10)</comment></data>
+  <data name="Tour.SoundDonePlain" xml:space="preserve"><value>Every app playing sound shows up here.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the mixer open, its tray icon hidden</comment></data>
+  <data name="Tour.Links" xml:space="preserve"><value>Down here: Wallpapers for your desktop, and General: Melora Lock as your screen saver, Performance for a slower PC, the tour again and Quit.</value><comment>Mac: "your Diary of every song (⌥⌘N opens it too), Face Unlock to open your Mac by looking at it, and General…" — the diary and Face Unlock went on Windows (owner, 14.11.2026)</comment></data>
+  <data name="Tour.LinksNoSaver" xml:space="preserve"><value>Down here: Wallpapers for your desktop, and General: Performance for a slower PC, the tour again and Quit.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): Tour.Links where the screen saver can't be set (a Group Policy, or Melora.scr missing)</comment></data>
+  <data name="Tour.End" xml:space="preserve"><value>That's it! Looking for a setting later? Type it in Search up here. Have fun with Melora!</value><comment>Mac: That's it! Click Now Playing to go back. Have fun with Melora! Windows (16.11.2026): the mini app closes at the end, and the step points at the search field</comment></data>
+  <data name="Tour.TryIt" xml:space="preserve"><value>Try it</value></data>
+  <data name="Tour.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Tour.Of" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Tour.SkipTour" xml:space="preserve"><value>Skip Tour</value></data>
+  <data name="Tour.LetsGo" xml:space="preserve"><value>Let's Go</value></data>
+  <data name="Tour.SkipStep" xml:space="preserve"><value>Skip Step</value></data>
+  <data name="Tour.Next" xml:space="preserve"><value>Next</value></data>
+  <!-- the lock invite (LockInvite.swift) -->
+  <data name="Invite.Title" xml:space="preserve"><value>One more thing!</value></data>
+  <data name="Invite.Music" xml:space="preserve"><value>Press these keys and your music takes over the screen. Space switches the view; Esc brings you back.</value><comment>Mac: Lock your Mac and watch your music take over the lock screen. Windows (16.11.2026): the keys shown are Melora Lock's shortcut, not Win+L</comment></data>
+  <data name="Invite.NoMusic" xml:space="preserve"><value>Play a song, then press these keys: your music takes over the screen. Esc brings you back.</value><comment>Mac: Play a song, then lock your Mac. Windows (16.11.2026): the keys shown are Melora Lock's shortcut</comment></data>
+  <data name="Invite.Tray" xml:space="preserve"><value>Right-click the record down here and pick Lock with Melora: your music takes over the screen. Esc brings you back.</value><comment>Windows only (16.11.2026, the owner: the onboarding explains Melora Lock and the new features): the invite when Melora Lock's shortcut doesn't work here (taken, typed by a layout, or empty): no keys, the tray's menu</comment></data>
+  <data name="Invite.TrayNoMusic" xml:space="preserve"><value>Play a song, then right-click the record down here and pick Lock with Melora. Esc brings you back.</value><comment>Windows only (16.11.2026): Invite.Tray with nothing playing (Melora Lock then shows only the wallpaper and the clock)</comment></data>
+  <data name="Invite.NotNow" xml:space="preserve"><value>Not Now</value></data>
+  <!-- updates in General (Updater.swift UpdateSettings) -->
+  <data name="Mini.Updates.Title" xml:space="preserve"><value>Updates</value></data>
+  <data name="Mini.Updates.Melora" xml:space="preserve"><value>Melora {0}</value></data>
+  <data name="Mini.Updates.Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Mini.Updates.Ready" xml:space="preserve"><value>Version {0} is ready to install</value></data>
+  <data name="Mini.Updates.Downloading" xml:space="preserve"><value>Downloading… {0}%</value></data>
+  <data name="Mini.Updates.DownloadingPlain" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="Mini.Updates.Installing" xml:space="preserve"><value>Installing…</value></data>
+  <data name="Mini.Updates.Newest" xml:space="preserve"><value>The newest version · checked {0}</value></data>
+  <data name="Mini.Updates.NotYet" xml:space="preserve"><value>Not checked yet</value></data>
+  <data name="Mini.Updates.NoFeed" xml:space="preserve"><value>No updates for Windows yet · checked {0}</value></data>
+  <data name="Mini.Updates.Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Mini.Updates.Check" xml:space="preserve"><value>Check</value></data>
+  <data name="Mini.Updates.Auto" xml:space="preserve"><value>Check Automatically</value></data>
+  <data name="Mini.Updates.AutoDetail" xml:space="preserve"><value>Once a day, quietly</value></data>
+  <data name="Mini.Updates.WhatsNew" xml:space="preserve"><value>What's New</value></data>
+  <data name="Mini.Updates.WhatsNewDetail" xml:space="preserve"><value>Everything new in Melora {0}</value></data>
+  <!-- the update window (Updater.swift UpdateSheetView) -->
+  <data name="Update.Title.checking" xml:space="preserve"><value>Checking for Updates…</value></data>
+  <data name="Update.Title.upToDate" xml:space="preserve"><value>Melora Is Up to Date</value></data>
+  <data name="Update.Title.idle" xml:space="preserve"><value>Melora Is Up to Date</value></data>
+  <data name="Update.Title.available" xml:space="preserve"><value>A New Melora Is Here</value></data>
+  <data name="Update.Title.downloading" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="Update.Title.installing" xml:space="preserve"><value>Installing…</value></data>
+  <data name="Update.Title.failed" xml:space="preserve"><value>Couldn't Update</value></data>
+  <data name="Update.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Update.Asking" xml:space="preserve"><value>Asking Meloramac.com about the newest Melora.</value></data>
+  <data name="Update.Newest" xml:space="preserve"><value>You have the newest Melora. New versions show up here by themselves.</value></data>
+  <data name="Update.FootInstall" xml:space="preserve"><value>Melora closes and opens again by itself once it's in. Your settings stay.</value></data>
+  <data name="Update.FootFrom" xml:space="preserve"><value>Updates come straight from Meloramac.com.</value></data>
+  <data name="Update.WhatsNewIn" xml:space="preserve"><value>What's new in {0}</value></data>
+  <data name="Update.OneMore" xml:space="preserve"><value>and 1 more</value></data>
+  <data name="Update.More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Update.Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Update.Install" xml:space="preserve"><value>Install Update</value></data>
+  <data name="Update.Of" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Update.Putting" xml:space="preserve"><value>Checking the package, putting it in place</value></data>
+  <data name="Update.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Update.TryAgain" xml:space="preserve"><value>Try Again</value></data>
+  <data name="Update.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Update.Unreachable" xml:space="preserve"><value>Couldn't reach Meloramac.com. Check the internet and try again.</value></data>
+  <data name="Update.NoFeed" xml:space="preserve"><value>There are no updates for Windows yet. Melora will look again by itself.</value></data>
+  <data name="Update.NotInstalled" xml:space="preserve"><value>Melora updates itself once it's installed. Run the installer from Meloramac.com.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>The update couldn't be put in place. Try again, or download it from Meloramac.com.</value></data>
+
+  <!-- the mixer (Windows only, spec 5.11, M4): the mini app's Sound page and the tray's popover -->
+  <data name="Mixer.Title" xml:space="preserve"><value>Mixer</value></data>
+  <data name="Mixer.Output" xml:space="preserve"><value>Output</value></data>
+  <data name="Mixer.Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Mixer.Muted" xml:space="preserve"><value>Muted</value></data>
+  <data name="Mixer.Percent" xml:space="preserve"><value>{0}%</value><comment>a level, 0–100</comment></data>
+  <data name="Mixer.Mute" xml:space="preserve"><value>Mute</value><comment>screen readers only</comment></data>
+  <data name="Mixer.Unmute" xml:space="preserve"><value>Unmute</value><comment>screen readers only</comment></data>
+  <data name="Mixer.Display" xml:space="preserve"><value>Display</value></data>
+  <data name="Mixer.Brightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Mixer.Apps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Mixer.AppsCaption" xml:space="preserve"><value>Each app's own volume. An app shows here while it has sound open.</value></data>
+  <data name="Mixer.NoApps" xml:space="preserve"><value>No apps are playing sound.</value></data>
+  <data name="Mixer.NoOutput" xml:space="preserve"><value>No output device. Connect speakers or headphones.</value><comment>Windows has no sound output at all: shown instead of the volume slider</comment></data>
+  <data name="Mixer.Default" xml:space="preserve"><value>Default</value><comment>an app plays on the default output</comment></data>
+  <data name="Mixer.DefaultOutput" xml:space="preserve"><value>Default Output</value></data>
+  <data name="Mixer.PlaysOn" xml:space="preserve"><value>Output for this app</value><comment>screen readers only</comment></data>
+  <data name="Mixer.SoundSettings" xml:space="preserve"><value>Sound Settings</value></data>
+  <data name="Mixer.SystemSounds" xml:space="preserve"><value>System Sounds</value><comment>Windows' own sounds session in the mixer</comment></data>
+  <data name="Mixer.Unavailable" xml:space="preserve"><value>Melora can't reach the sound right now.</value></data>
+
+  <!-- the transparent taskbar (Windows only, spec 5.12, M5): the mini app's Taskbar page and the fuse's notice -->
+  <data name="Mini.Page.Taskbar" xml:space="preserve"><value>Taskbar</value></data>
+  <data name="Taskbar.Switch" xml:space="preserve"><value>Transparent Taskbar</value></data>
+  <data name="Taskbar.SwitchDetail" xml:space="preserve"><value>Clear, blurred or tinted with the song's cover. Windows' own look comes back when it's off.</value></data>
+  <data name="Taskbar.Look" xml:space="preserve"><value>Look</value></data>
+  <data name="Taskbar.LookCaption" xml:space="preserve"><value>On an empty desktop.</value></data>
+  <data name="Taskbar.Mode.normal" xml:space="preserve"><value>Normal</value><comment>Windows' own taskbar</comment></data>
+  <data name="Taskbar.Mode.opaque" xml:space="preserve"><value>Opaque</value></data>
+  <data name="Taskbar.Mode.clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Taskbar.Mode.blur" xml:space="preserve"><value>Blur</value></data>
+  <data name="Taskbar.Mode.acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="Taskbar.Mode.album" xml:space="preserve"><value>Album</value><comment>tinted with the cover's colours</comment></data>
+  <data name="Taskbar.Mode.beat" xml:space="preserve"><value>Beat</value><comment>pulses lightly with the music</comment></data>
+  <data name="Taskbar.Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Taskbar.ColorDetail" xml:space="preserve"><value>Over the taskbar</value></data>
+  <data name="Taskbar.ColorAlbum" xml:space="preserve"><value>From the song's cover</value></data>
+  <data name="Taskbar.Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Taskbar.Percent" xml:space="preserve"><value>{0}%</value><comment>the tint's opacity, 0–100</comment></data>
+  <data name="Taskbar.HideLine" xml:space="preserve"><value>Hide the Line</value></data>
+  <data name="Taskbar.HideLineDetail" xml:space="preserve"><value>The thin line along the taskbar's top</value></data>
+  <data name="Taskbar.When" xml:space="preserve"><value>While Something's Open</value></data>
+  <data name="Taskbar.WhenCaption" xml:space="preserve"><value>Each can have a look of its own. When several are true, the lowest in the list wins.</value></data>
+  <data name="Taskbar.WhenCaptionOne" xml:space="preserve"><value>Each can have a look of its own. When several are true, the lowest in the list wins. On this Windows every taskbar shows the main screen's look.</value><comment>Windows 11 22H2+: one look for all taskbars</comment></data>
+  <data name="Taskbar.State.visibleWindow" xml:space="preserve"><value>A Window Is Open</value></data>
+  <data name="Taskbar.State.visibleWindowDetail" xml:space="preserve"><value>Any window on the taskbar's screen</value></data>
+  <data name="Taskbar.State.maximisedWindow" xml:space="preserve"><value>A Window Is Maximized</value></data>
+  <data name="Taskbar.State.maximisedWindowDetail" xml:space="preserve"><value>Or covers the whole screen</value></data>
+  <data name="Taskbar.State.start" xml:space="preserve"><value>Start Is Open</value></data>
+  <data name="Taskbar.State.startDetail" xml:space="preserve"><value>The Start menu</value></data>
+  <data name="Taskbar.State.search" xml:space="preserve"><value>Search Is Open</value></data>
+  <data name="Taskbar.State.searchDetail" xml:space="preserve"><value>Windows Search</value></data>
+  <data name="Taskbar.State.taskView" xml:space="preserve"><value>Task View Is Open</value></data>
+  <data name="Taskbar.State.taskViewDetail" xml:space="preserve"><value>Task View and Alt+Tab</value></data>
+  <data name="Taskbar.Safety" xml:space="preserve"><value>Safety</value></data>
+  <data name="Taskbar.Fuse" xml:space="preserve"><value>Turns Itself Off</value></data>
+  <data name="Taskbar.FuseDetail" xml:space="preserve"><value>If Explorer stops working twice while the taskbar has Melora's look</value></data>
+  <data name="Taskbar.FuseNote" xml:space="preserve"><value>Melora turned the taskbar off: Explorer stopped working twice while it had Melora's look. Turn it on to try again.</value></data>
+  <data name="Taskbar.DarkOnLight11" xml:space="preserve"><value>Windows is in light mode, so Melora turns the clock and Windows' own icons light for this look. Some apps draw their tray icons dark themselves, and those stay dark.</value><comment>a dark, mostly opaque taskbar look while Windows 11's taskbar is in light mode; Melora switches the tray's theme</comment></data>
+  <data name="Taskbar.DarkOnLight" xml:space="preserve"><value>Windows is in light mode, so it draws the taskbar's icons and clock dark, and this look hides them. Pick a lighter colour, or choose Dark under Settings › Personalization › Colors.</value><comment>a dark, mostly opaque taskbar look while Windows' taskbar is in light mode</comment></data>
+  <data name="Taskbar.CantChange" xml:space="preserve"><value>Melora couldn't reach the taskbar on this version of Windows, so it still looks as Windows draws it. Turn it off and on to try again.</value><comment>Windows 11's XAML taskbar couldn't be changed (the part didn't load or found nothing)</comment></data>
+  <data name="Lock.FuseTitle" xml:space="preserve"><value>Melora Lock is off for now</value><comment>notification</comment></data>
+  <data name="Lock.FuseText" xml:space="preserve"><value>Melora Lock ran into a problem twice, so it stays off until Melora starts again. Windows' own lock (Win+L) works as usual.</value><comment>notification</comment></data>
+  <!-- the tray's icons (14.11.2026): the mixer's own music-note icon, and the one-time tip on keeping the
+       icons on the taskbar where Melora can't put them there itself -->
+  <data name="Tray.MixerTip" xml:space="preserve"><value>Melora Mixer</value><comment>Windows only: the tooltip of the mixer's tray icon</comment></data>
+  <data name="Tray.HideMixerIcon" xml:space="preserve"><value>Hide This Icon</value><comment>Windows only: the mixer tray icon's menu</comment></data>
+  <data name="Menu.ShowMixerIcon" xml:space="preserve"><value>Show Mixer Icon</value><comment>Windows only: in the tray menu while the mixer's icon is hidden</comment></data>
+  <data name="Tray.KeepTitle" xml:space="preserve"><value>Keep Melora on the taskbar</value><comment>notification</comment></data>
+  <data name="Tray.KeepText10" xml:space="preserve"><value>Windows put Melora's icons under ^. Drag the record and the music note from there onto the taskbar, or turn them on in Settings › Personalization › Taskbar › Select which icons appear on the taskbar.</value><comment>notification, Windows 10 (at most 255 characters)</comment></data>
+  <data name="Tray.KeepText11" xml:space="preserve"><value>Windows put Melora's icons under ^. Drag the record and the music note from there onto the taskbar, or turn them on in Settings › Personalization › Taskbar › Other system tray icons.</value><comment>notification, Windows 11 (at most 255 characters)</comment></data>
+  <data name="Taskbar.FuseTitle" xml:space="preserve"><value>Taskbar back to normal</value><comment>notification</comment></data>
+  <data name="Taskbar.FuseText" xml:space="preserve"><value>Explorer stopped working twice while the taskbar had Melora's look, so Melora turned it off.</value><comment>notification</comment></data>
+  <data name="Taskbar.Conflict" xml:space="preserve"><value>{0} changes the taskbar too, so Melora leaves it alone to keep the two from fighting.</value><comment>{0}: ExplorerPatcher, StartAllBack, Windhawk or TranslucentTB</comment></data>
+  <data name="Taskbar.UseAnyway" xml:space="preserve"><value>Use Anyway</value></data>
+  <data name="Taskbar.UseAnywayDetail" xml:space="preserve"><value>The look may flicker or not stay</value></data>
+  <data name="Taskbar.NeedsNewerWindows" xml:space="preserve"><value>Needs Windows 10 version 1803 or later.</value></data>
+  <data name="Taskbar.UncheckedBuild" xml:space="preserve"><value>Not checked on this Windows build yet. It comes with an update of Melora.</value></data>
+  <data name="Taskbar.MissingPart" xml:space="preserve"><value>Melora's part for the Windows 11 taskbar is missing. Installing Melora again puts it back.</value></data>
+  <!-- lyrics (M6a: WordLyrics.swift, LyricsEngine.swift, LockScreenViews.swift LyricsView) -->
+  <data name="Lyrics.NotTimed" xml:space="preserve"><value>This song's lyrics aren't timed</value></data>
+  <data name="Lyrics.Instrumental" xml:space="preserve"><value>Instrumental</value></data>
+  <data name="Lyrics.NoLyrics" xml:space="preserve"><value>No lyrics for this song</value></data>
+  <data name="Lyrics.Unavailable" xml:space="preserve"><value>Can't reach lyrics right now</value></data>
+  <data name="Mini.Lyrics.Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Mini.Lyrics.StyleCaption" xml:space="preserve"><value>Click the cover twice on the lock screen to open the lyrics.</value></data>
+  <data name="Mini.Lyrics.Style.lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="Mini.Lyrics.Style.bigWords" xml:space="preserve"><value>Big Words</value></data>
+  <data name="Mini.Lyrics.Style.lens" xml:space="preserve"><value>Lens</value></data>
+  <data name="Mini.Lyrics.Style.stars" xml:space="preserve"><value>Stars</value></data>
+  <data name="Mini.Lyrics.Style.terminal" xml:space="preserve"><value>Terminal</value></data>
+  <data name="Mini.Lyrics.Background" xml:space="preserve"><value>Background</value></data>
+  <data name="Mini.Lyrics.Backdrop.black" xml:space="preserve"><value>Black</value></data>
+  <data name="Mini.Lyrics.Backdrop.white" xml:space="preserve"><value>White</value></data>
+  <data name="Mini.Lyrics.Backdrop.cover" xml:space="preserve"><value>Cover</value></data>
+  <data name="Mini.Lyrics.Backdrop.aura" xml:space="preserve"><value>Aura</value></data>
+  <data name="Mini.Lyrics.BackdropAbout.black" xml:space="preserve"><value>Plain black</value></data>
+  <data name="Mini.Lyrics.BackdropAbout.white" xml:space="preserve"><value>Plain white</value></data>
+  <data name="Mini.Lyrics.BackdropAbout.cover" xml:space="preserve"><value>The album's cover, still</value></data>
+  <data name="Mini.Lyrics.BackdropAbout.aura" xml:space="preserve"><value>Only its colours, as a soft moving light</value></data>
+  <data name="Mini.Lyrics.TextColor" xml:space="preserve"><value>Text Color</value></data>
+  <data name="Mini.Lyrics.FromAlbum" xml:space="preserve"><value>From the album</value></data>
+  <data name="Mini.Lyrics.YourColor" xml:space="preserve"><value>Your color</value></data>
+  <data name="Mini.Lyrics.Movement" xml:space="preserve"><value>Movement</value></data>
+  <data name="Mini.Lyrics.Scatter" xml:space="preserve"><value>Scatter</value></data>
+  <data name="Mini.Lyrics.ScatterDetail" xml:space="preserve"><value>How far words stray from the middle</value></data>
+  <data name="Mini.Lyrics.Tilt" xml:space="preserve"><value>Tilt</value></data>
+  <data name="Mini.Lyrics.TiltDetail" xml:space="preserve"><value>How much they lean</value></data>
+  <data name="Mini.Lyrics.Glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Mini.Lyrics.GlassDetail" xml:space="preserve"><value>How much the lens bends them</value></data>
+  <data name="Mini.Lyrics.Reset" xml:space="preserve"><value>Reset to Default</value></data>
+  <data name="Mini.Lyrics.Pictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="Mini.Lyrics.PicturesDetail" xml:space="preserve"><value>Little icons beside the words</value></data>
+  <data name="Mini.Lyrics.CoverInside" xml:space="preserve"><value>Cover Inside Words</value></data>
+  <data name="Mini.Lyrics.CoverInsideDetail" xml:space="preserve"><value>The letters become windows onto the album</value></data>
+  <data name="Mini.Lyrics.Where" xml:space="preserve"><value>Where</value></data>
+  <data name="Mini.Lyrics.OpenOnLock" xml:space="preserve"><value>Open When Locked</value></data>
+  <data name="Mini.Lyrics.OpenOnLockDetail" xml:space="preserve"><value>Your PC locks straight into the words</value><comment>Mac: Your Mac locks straight into the words</comment></data>
+  <data name="Mini.Lyrics.OnDesktop" xml:space="preserve"><value>On the Desktop</value></data>
+  <data name="Mini.Lyrics.OnDesktopDetail" xml:space="preserve"><value>The words behind your windows while music plays</value></data>
+  <data name="Mini.Lyrics.KeepScreenOn" xml:space="preserve"><value>Keep Screen On</value></data>
+  <data name="Mini.Lyrics.KeepScreenOnDetail" xml:space="preserve"><value>Your PC's screen won't dim while the music plays</value><comment>Mac: Your Mac's screen won't dim while the music plays</comment></data>
+  <!-- M6b: the desktop scene and Beat Glow (mini app pages) -->
+  <data name="Mini.Desktop.Style" xml:space="preserve"><value>Style</value></data>
+  <!-- Windows only (15.11.2026): the desktop clock, the Desktop page's Clock group -->
+  <data name="Mini.Clock.Group" xml:space="preserve"><value>Clock</value></data>
+  <data name="Mini.Clock.Caption" xml:space="preserve"><value>On your wallpaper, under the icons. It steps aside while the album or the lyrics are on the desktop, and stays over Live. The time is 12- or 24-hour as Windows' region settings say.</value><comment>Windows only (15.11.2026): the desktop clock, one look (the owner's pictures) since the presets went the same day</comment></data>
+  <data name="Mini.Clock.Switch" xml:space="preserve"><value>Clock on the Desktop</value></data>
+  <data name="Mini.Clock.SwitchDetail" xml:space="preserve"><value>The day, the date and the time on your wallpaper</value></data>
+  <data name="Mini.Clock.Position" xml:space="preserve"><value>Position</value><comment>where the clock is on the screen: the row with Move… (1.0.6; one of three positions from 15.11.2026 until then)</comment></data>
+  <data name="Mini.Clock.Move" xml:space="preserve"><value>Move…</value><comment>1.0.6 (18.11.2026): a button — shows the clock over the screen to drag it anywhere (Melora's arrange layer); it replaced the three positions</comment></data>
+  <data name="Mini.Clock.MoveDetail" xml:space="preserve"><value>Drag it anywhere on the screen</value></data>
+  <data name="Mini.Clock.ShowOn" xml:space="preserve"><value>Show On</value><comment>Windows only (15.11.2026): which monitor the desktop clock is on — each monitor by name, or All Displays; shown with two or more monitors</comment></data>
+  <data name="Mini.Clock.Date" xml:space="preserve"><value>Show Date</value></data>
+  <data name="Mini.Clock.Time" xml:space="preserve"><value>Show Time</value></data>
+  <data name="Mini.Clock.Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Mini.Clock.Colorwhite" xml:space="preserve"><value>White</value></data>
+  <data name="Mini.Clock.Colorblack" xml:space="preserve"><value>Black</value></data>
+  <data name="Mini.Clock.Colorcover" xml:space="preserve"><value>Album Color</value><comment>the colour of the playing song's cover</comment></data>
+  <data name="Mini.Clock.Colorcustom" xml:space="preserve"><value>Custom Color</value><comment>opens a colour picker</comment></data>
+  <data name="Mini.Clock.Colorwallpaper" xml:space="preserve"><value>Match Wallpaper</value><comment>1.0.6 (18.11.2026): the clock takes the wallpaper's own colour, made readable over the picture under it</comment></data>
+  <data name="Mini.Clock.Glow" xml:space="preserve"><value>Glow</value></data>
+  <data name="Mini.Clock.GlowDetail" xml:space="preserve"><value>A soft light around the letters</value></data>
+  <data name="Mini.Clock.Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Mini.Clock.Solid" xml:space="preserve"><value>Solid</value></data>
+  <data name="Mini.Clock.Transparent" xml:space="preserve"><value>Transparent</value></data>
+  <data name="Mini.Clock.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Mini.Clock.Smaller" xml:space="preserve"><value>Smaller</value></data>
+  <data name="Mini.Clock.Larger" xml:space="preserve"><value>Larger</value></data>
+  <!-- 1.0.6 (18.11.2026): the arrange layer Melora.exe shows over the screen for the desktop clock's and player's Move… -->
+  <data name="Arrange.ClockHint" xml:space="preserve"><value>Drag the clock where you want it</value></data>
+  <data name="Arrange.PlayerHint" xml:space="preserve"><value>Drag the player where you want it</value></data>
+  <data name="Arrange.Keys" xml:space="preserve"><value>Enter to keep it there · Esc to leave it as it was</value><comment>the keys the arrange layer answers</comment></data>
+  <data name="Arrange.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Arrange.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Mini.Page.WallpaperEffects" xml:space="preserve"><value>Wallpaper Effects</value><comment>1.0.5 (18.11.2026): a page of its own, opened from the Desktop page</comment></data>
+  <data name="Mini.Desktop.WallpaperFx" xml:space="preserve"><value>Wallpaper Effects</value><comment>the Desktop page's row that opens the Wallpaper Effects page</comment></data>
+  <data name="Mini.Desktop.WallpaperFxDetail" xml:space="preserve"><value>Parallax, rain and snow, one picture across displays</value></data>
+  <data name="Mini.BackTo" xml:space="preserve"><value>Back to {0}</value><comment>Windows only (1.0.6, 18.11.2026): the screen reader's name for a sub-page's way back in the title ("‹ Desktop" on Wallpaper Effects); {0} is the page it goes back to</comment></data>
+  <data name="Mini.WallpaperFx.Motion" xml:space="preserve"><value>Parallax</value><comment>the group's title</comment></data>
+  <data name="Mini.WallpaperFx.MotionCaption" xml:space="preserve"><value>Melora draws your wallpaper a little bigger and slides it against the pointer. Turned off, the desktop is Windows' own again.</value></data>
+  <data name="Mini.WallpaperFx.Parallax" xml:space="preserve"><value>Move with the Mouse</value></data>
+  <data name="Mini.WallpaperFx.ParallaxDetail" xml:space="preserve"><value>The wallpaper moves a little as the pointer does</value></data>
+  <data name="Mini.WallpaperFx.Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Mini.WallpaperFx.Subtle" xml:space="preserve"><value>Subtle</value></data>
+  <data name="Mini.WallpaperFx.Strong" xml:space="preserve"><value>Strong</value></data>
+  <data name="Mini.WallpaperFx.WeatherGroup" xml:space="preserve"><value>Weather</value><comment>the group's title</comment></data>
+  <data name="Mini.WallpaperFx.Weather" xml:space="preserve"><value>Rain and Snow</value></data>
+  <data name="Mini.WallpaperFx.WeatherDetail" xml:space="preserve"><value>Falls on your wallpaper and Melora Lock while it rains or snows where you are</value></data>
+  <data name="Mini.WallpaperFx.WeatherOff" xml:space="preserve"><value>It follows Melora's weather, which is off. Turn on Weather in the island.</value></data>
+  <data name="Mini.WallpaperFx.WeatherUnknown" xml:space="preserve"><value>Melora doesn't know the weather where you are yet. Type your city under the island's Weather.</value></data>
+  <data name="Mini.WallpaperFx.WeatherLink" xml:space="preserve"><value>Weather in the Island</value><comment>a row that opens the Island page at its Weather switch</comment></data>
+  <data name="Mini.WallpaperFx.Displays" xml:space="preserve"><value>Displays</value><comment>the group's title</comment></data>
+  <data name="Mini.WallpaperFx.Span" xml:space="preserve"><value>Span Across Displays</value></data>
+  <data name="Mini.WallpaperFx.SpanDetail" xml:space="preserve"><value>One picture across all your displays, as Windows' Span</value></data>
+  <data name="Mini.WallpaperFx.SpanFuse" xml:space="preserve"><value>Turned off: Windows didn't take Span twice. Turn it on to try again.</value><comment>the fuse turned the switch off (18.11.2026)</comment></data>
+  <data name="Mini.WallpaperFx.SpanChanged" xml:space="preserve"><value>Turned off: another fit was picked in Windows</value><comment>the person picked another fit (Fill, Fit…) in Windows' own settings while Melora's Span was on</comment></data>
+  <data name="Mini.WallpaperFx.ShowOn" xml:space="preserve"><value>Show On</value><comment>18.11.2026: which monitors the wallpaper effects are on (each monitor by name, then All Displays), as the desktop clock's Show On</comment></data>
+  <data name="Mini.WallpaperFx.ShowOnDetail" xml:space="preserve"><value>Where the effects show</value></data>
+  <data name="Mini.DesktopPlayer.Group" xml:space="preserve"><value>Player</value><comment>Windows only (1.0.5, 18.11.2026): the player on the desktop, under the clock (the owner's photo)</comment></data>
+  <data name="Mini.DesktopPlayer.Caption" xml:space="preserve"><value>Above the icons, so its buttons work. It steps aside while nothing plays, while a window fills the screen, and while the album or the lyrics are on the desktop.</value></data>
+  <data name="Mini.DesktopPlayer.Switch" xml:space="preserve"><value>Player on the Desktop</value></data>
+  <data name="Mini.DesktopPlayer.SwitchDetail" xml:space="preserve"><value>The cover, the song and its buttons on your wallpaper</value></data>
+  <data name="Mini.DesktopPlayer.ShowOn" xml:space="preserve"><value>Show On</value><comment>which monitor the desktop player is on — each monitor by name, or All Displays; shown with two or more monitors</comment></data>
+  <data name="Mini.DesktopPlayer.Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Mini.DesktopPlayer.UnderClock" xml:space="preserve"><value>Under the Clock</value><comment>1.0.6 (18.11.2026): a switch — the desktop player stands centred under the desktop clock and goes where it goes; Move… turns it off</comment></data>
+  <data name="Mini.DesktopPlayer.UnderClockDetail" xml:space="preserve"><value>Goes wherever the clock goes</value></data>
+  <data name="Mini.DesktopPlayer.Move" xml:space="preserve"><value>Move…</value><comment>a button: shows the player over the screen to drag it anywhere (Melora's arrange layer)</comment></data>
+  <data name="Mini.DesktopPlayer.MoveDetail" xml:space="preserve"><value>Drag it anywhere on the screen</value></data>
+  <data name="Mini.DesktopPlayer.Opacity" xml:space="preserve"><value>Opacity</value><comment>the player's card: 0 % is no card at all, the words and buttons on the picture</comment></data>
+  <data name="Mini.DesktopPlayer.NoCard" xml:space="preserve"><value>No Card</value></data>
+  <data name="Mini.DesktopPlayer.FullCard" xml:space="preserve"><value>Full Card</value></data>
+  <data name="Mini.DesktopPlayer.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Mini.BeatGlow.Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Mini.BeatGlow.StyleCaption" xml:space="preserve"><value>Pick one to see it flash on your screen.</value></data>
+  <data name="Mini.GlowStyle.rim" xml:space="preserve"><value>Rim</value></data>
+  <data name="Mini.GlowStyle.rimAbout" xml:space="preserve"><value>A line of light running round the screen</value></data>
+  <data name="Mini.GlowStyle.edges" xml:space="preserve"><value>Edges</value></data>
+  <data name="Mini.GlowStyle.edgesAbout" xml:space="preserve"><value>Light along every edge</value></data>
+  <data name="Mini.GlowStyle.corners" xml:space="preserve"><value>Corners</value></data>
+  <data name="Mini.GlowStyle.cornersAbout" xml:space="preserve"><value>Out of the four corners</value></data>
+  <data name="Mini.GlowStyle.sides" xml:space="preserve"><value>Sides</value></data>
+  <data name="Mini.GlowStyle.sidesAbout" xml:space="preserve"><value>Smooth lines down both sides</value></data>
+  <data name="Mini.BeatGlow.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Mini.BeatGlow.Thickness" xml:space="preserve"><value>Thickness</value></data>
+  <data name="Mini.BeatGlow.Brightness" xml:space="preserve"><value>Brightness</value></data>
+  <data name="Mini.BeatGlow.Motion" xml:space="preserve"><value>Motion</value></data>
+  <data name="Mini.GlowMotion.music" xml:space="preserve"><value>To the Beat</value></data>
+  <data name="Mini.GlowMotion.steady" xml:space="preserve"><value>Steady</value></data>
+  <data name="Mini.GlowMotion.musicAbout" xml:space="preserve"><value>The light reacts to every beat</value></data>
+  <data name="Mini.GlowMotion.steadyAbout" xml:space="preserve"><value>One calm glow. It doesn't need to hear your music</value></data>
+  <data name="Mini.BeatGlow.Colors" xml:space="preserve"><value>Colors</value></data>
+  <data name="Mini.BeatGlow.FromAlbum" xml:space="preserve"><value>From the Album</value></data>
+  <data name="Mini.BeatGlow.MyOwn" xml:space="preserve"><value>My Own</value></data>
+  <data name="Mini.BeatGlow.First" xml:space="preserve"><value>First</value></data>
+  <data name="Mini.BeatGlow.Second" xml:space="preserve"><value>Second</value></data>
+  <data name="Mini.BeatGlow.OnLock" xml:space="preserve"><value>On the Lock Screen</value></data>
+  <data name="Mini.BeatGlow.OnLockDetail" xml:space="preserve"><value>The light keeps going while your PC is locked</value><comment>Mac: while your Mac is locked; on Windows it is Melora Lock</comment></data>
+  <data name="Mini.BeatGlow.Listens" xml:space="preserve"><value>It listens to what plays on this PC, only for its loudness. Nothing is recorded.</value><comment>Mac: on this Mac</comment></data>
+  <data name="Mini.BeatGlow.Deaf" xml:space="preserve"><value>Beat Glow can't hear your music</value></data>
+  <data name="Mini.BeatGlow.DeafDetail" xml:space="preserve"><value>Is it playing on this PC, with the player's own volume up? If it is, switch Beat Glow off and on.</value><comment>Mac adds the System Audio Recording permission; Windows needs none</comment></data>
+  <!-- wallpapers (M6c, spec 5.10): Wallpapers.swift; the diary's strings went with the diary (owner, 14.11.2026) -->
+  <data name="Wallpapers.Title" xml:space="preserve"><value>Wallpapers</value></data>
+  <data name="Wallpapers.All" xml:space="preserve"><value>All</value><comment>the tab with every painting</comment></data>
+  <data name="Wallpapers.SeeWhole" xml:space="preserve"><value>See the whole painting</value></data>
+  <data name="Wallpapers.ShowPanel" xml:space="preserve"><value>Show the wallpapers</value></data>
+  <data name="Wallpapers.Set" xml:space="preserve"><value>Set Wallpaper</value></data>
+  <data name="Wallpapers.Getting" xml:space="preserve"><value>Getting It…</value></data>
+  <data name="Wallpapers.OnDesktop" xml:space="preserve"><value>On Your Desktop</value></data>
+  <data name="Wallpapers.Buy" xml:space="preserve"><value>Buy Melora</value></data>
+  <data name="Wallpapers.More" xml:space="preserve"><value>{0} more wallpapers</value></data>
+  <data name="Wallpapers.Unlock" xml:space="preserve"><value>Buy Melora to unlock</value></data>
+  <data name="Wallpapers.UnlockHelp" xml:space="preserve"><value>Buy Melora to unlock every wallpaper</value></data>
+  <data name="Wallpapers.Failed" xml:space="preserve"><value>Couldn't load the wallpapers. Check your internet.</value></data>
+  <data name="Wallpapers.TryAgain" xml:space="preserve"><value>Try Again</value></data>
+  <data name="Wallpapers.CouldntGet" xml:space="preserve"><value>Couldn't get this one. Check your internet and try again.</value></data>
+  <data name="Wallpapers.OneDisplay" xml:space="preserve"><value>Set on Display {0}</value><comment>Windows only: the Set menu's item for one monitor, numbered from 1</comment></data>
+  <!-- 1.0.5, Windows only (18.11.2026): the Set Wallpaper button's menu — the desktop, Melora Lock or both, one display, and Span Across Displays -->
+  <data name="Wallpapers.SetDesktop" xml:space="preserve"><value>Set for Desktop</value><comment>Windows only: the Set menu; every display, as the button's own click</comment></data>
+  <data name="Wallpapers.SetLock" xml:space="preserve"><value>Set for Lock Screen</value><comment>Windows only: the Set menu; Melora Lock's own picture</comment></data>
+  <data name="Wallpapers.SetBoth" xml:space="preserve"><value>Set for Both</value><comment>Windows only: the Set menu; the desktop and the lock screen</comment></data>
+  <data name="Wallpapers.Span" xml:space="preserve"><value>Span Across Displays</value><comment>Windows only: the Set menu's check item, one picture across every display</comment></data>
+  <data name="Wallpapers.MoreWays" xml:space="preserve"><value>More ways to set it</value><comment>Windows only: tooltip of the Set button's arrow</comment></data>
+  <data name="Wallpapers.OnLock" xml:space="preserve"><value>On Your Lock Screen</value><comment>Windows only: tooltip of a painting's lock mark</comment></data>
+  <data name="Wallpapers.SpanFuseTitle" xml:space="preserve"><value>Span Across Displays is off</value><comment>notification</comment></data>
+  <data name="Wallpapers.SpanFuseText" xml:space="preserve"><value>Windows didn't take one picture across your displays twice, so Melora turned it off and put your wallpaper back as it was.</value><comment>notification</comment></data>
+  <!-- M7 Melora Lock (spec 5.5): the lock screen, its clock-font card, the mini app's Lock Screen page -->
+  <data name="Lock.HintCover" xml:space="preserve"><value>Click the cover for more</value></data>
+  <data name="Lock.HintLyrics" xml:space="preserve"><value>Click the cover again for lyrics</value></data>
+  <data name="Lock.Instrumental" xml:space="preserve"><value>Instrumental</value></data>
+  <data name="Lock.NoLyrics" xml:space="preserve"><value>No lyrics for this song</value></data>
+  <data name="Lock.LyricsUnavailable" xml:space="preserve"><value>Can't reach lyrics right now</value></data>
+  <data name="Lock.ClockFont" xml:space="preserve"><value>Clock Font</value></data>
+  <data name="Lock.Font.Rounded" xml:space="preserve"><value>Rounded</value></data>
+  <data name="Lock.Font.Classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="Lock.Font.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Lock.Font.Serif" xml:space="preserve"><value>Serif</value></data>
+  <data name="Lock.Font.Mono" xml:space="preserve"><value>Mono</value></data>
+  <data name="Lock.Font.Tall" xml:space="preserve"><value>Tall</value></data>
+  <data name="Lock.Font.Mond" xml:space="preserve"><value>Weekday</value><comment>the clock-font card's seventh tile (Windows only): the day's name in the desktop clock's letters, the date and the time under it</comment></data>
+  <data name="Lock.Glass" xml:space="preserve"><value>Glass</value><comment>the clock-font card: see-through clock figures</comment></data>
+  <data name="Lock.GlassDetail" xml:space="preserve"><value>See-through clock</value></data>
+  <data name="Mini.Lock.Sounds" xml:space="preserve"><value>Sounds</value></data>
+  <data name="Mini.Lock.LockSound" xml:space="preserve"><value>Lock Sound</value></data>
+  <data name="Mini.Lock.LockSoundDetail" xml:space="preserve"><value>A click as your PC locks, like a phone</value><comment>Mac: your Mac</comment></data>
+  <data name="Mini.Lock.UnlockSound" xml:space="preserve"><value>Unlock Sound</value></data>
+  <data name="Mini.Lock.UnlockSoundDetail" xml:space="preserve"><value>Light clicks as it unlocks</value></data>
+  <data name="Mini.Lock.Play" xml:space="preserve"><value>Play</value><comment>tooltip of the sound rows' play button</comment></data>
+  <data name="Mini.Lock.Record" xml:space="preserve"><value>Record</value></data>
+  <data name="Mini.Lock.RecordOn" xml:space="preserve"><value>The vinyl above the card</value></data>
+  <data name="Mini.Lock.RecordOff" xml:space="preserve"><value>Off: a longer card on its own</value></data>
+  <data name="Mini.Lock.Glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Mini.Lock.Glass.liquid" xml:space="preserve"><value>Liquid</value></data>
+  <data name="Mini.Lock.Glass.frosted" xml:space="preserve"><value>Frosted</value></data>
+  <data name="Mini.Lock.Glass.dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Mini.Lock.Glass.liquidAbout" xml:space="preserve"><value>See-through, bent at the edges</value></data>
+  <data name="Mini.Lock.Glass.frostedAbout" xml:space="preserve"><value>The wallpaper blurred, light</value></data>
+  <data name="Mini.Lock.Glass.darkAbout" xml:space="preserve"><value>The wallpaper blurred, dark</value></data>
+  <data name="Mini.Lock.Player" xml:space="preserve"><value>Player</value><comment>group title: Melora Lock's player — its record, its card's glass, opacity and size (since 18.11.2026 the Mac's Card group, "Card", merged into Windows' own Player group of 1.0.5)</comment></data>
+  <data name="Mini.Lock.PlayerCaption" xml:space="preserve"><value>With no card, the cover, the song and the buttons sit on the picture with a soft shadow.</value><comment>1.0.6 (18.11.2026): "A new size shows the next time Melora Lock comes." went — a new size now shows at once (LockController.Rebuild)</comment></data>
+  <data name="Mini.Lock.PlayerOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Mini.Lock.PlayerSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Mini.Lock.Tips" xml:space="preserve"><value>Tips</value></data>
+  <data name="Mini.Lock.TipCover" xml:space="preserve"><value>Click the cover</value></data>
+  <data name="Mini.Lock.TipCoverDetail" xml:space="preserve"><value>The album becomes the wallpaper</value></data>
+  <data name="Mini.Lock.TipAgain" xml:space="preserve"><value>Click it again</value></data>
+  <data name="Mini.Lock.TipAgainDetail" xml:space="preserve"><value>The lyrics, line by line</value></data>
+  <data name="Mini.Lock.MeloraLock" xml:space="preserve"><value>Melora Lock</value><comment>Windows only (spec 5.5 A)</comment></data>
+  <data name="Mini.Lock.Shortcut" xml:space="preserve"><value>Lock with Melora</value><comment>Windows only: the shortcut that brings Melora Lock</comment></data>
+  <data name="Mini.Lock.ShortcutDetail" xml:space="preserve"><value>Melora Lock from anywhere</value></data>
+  <data name="Mini.Lock.Idle" xml:space="preserve"><value>Lock When Idle</value><comment>Windows only</comment></data>
+  <data name="Mini.Lock.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Mini.Lock.Minutes" xml:space="preserve"><value>{0} min</value><comment>minutes, a number</comment></data>
+  <data name="Mini.Lock.WindowsPicture" xml:space="preserve"><value>Windows Lock Screen</value><comment>Windows only (spec 5.5 C)</comment></data>
+  <data name="Mini.Lock.WindowsPictureDetail" xml:space="preserve"><value>The blurred cover as its picture while music plays</value></data>
+  <data name="Mini.Lock.WindowsPictureOwnDetail" xml:space="preserve"><value>Melora Lock's background as its picture</value><comment>Windows only (18.11.2026): the switch's line while the Background source isn't Cover — the picture, the desktop's wallpaper or a still of the live scene, blurred as picked</comment></data>
+  <!-- 1.0.5 (18.11.2026, Windows only): the Lock Screen page's Background group (LockScreenPage.Background.cs) -->
+  <data name="Mini.Lock.Background" xml:space="preserve"><value>Background</value><comment>group title: what Melora Lock shows behind its clock and player</comment></data>
+  <data name="Mini.Lock.BackgroundCaption" xml:space="preserve"><value>Behind the clock and the player. Your other displays show their own wallpaper, or the same picture or scene.</value></data>
+  <data name="Mini.Lock.Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Mini.Lock.Source.cover" xml:space="preserve"><value>Cover</value></data>
+  <data name="Mini.Lock.Source.coverAbout" xml:space="preserve"><value>The album, blurred, while music plays</value></data>
+  <data name="Mini.Lock.Source.desktop" xml:space="preserve"><value>Desktop</value><comment>the desktop's own wallpaper (four tiles side by side: "Desktop Wallpaper" didn't fit)</comment></data>
+  <data name="Mini.Lock.Source.desktopAbout" xml:space="preserve"><value>Your desktop wallpaper, and its Live scene while it plays</value></data>
+  <data name="Mini.Lock.Source.picture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Mini.Lock.Source.pictureAbout" xml:space="preserve"><value>A picture of its own, from the gallery</value></data>
+  <data name="Mini.Lock.Source.live" xml:space="preserve"><value>Live</value><comment>a live scene ("Live Scene" didn't fit the tile)</comment></data>
+  <data name="Mini.Lock.Source.liveAbout" xml:space="preserve"><value>A live scene, moving with the music</value></data>
+  <data name="Mini.Lock.Blur" xml:space="preserve"><value>Blur</value></data>
+  <data name="Mini.Lock.BlurSharp" xml:space="preserve"><value>Sharp</value><comment>the Blur slider's left end</comment></data>
+  <data name="Mini.Lock.BlurSoft" xml:space="preserve"><value>Soft</value><comment>the Blur slider's right end (100 %: as it always was)</comment></data>
+  <data name="Mini.Lock.Picture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Mini.Lock.PictureNone" xml:space="preserve"><value>None chosen yet: your desktop wallpaper meanwhile</value></data>
+  <data name="Mini.Lock.PictureMissing" xml:space="preserve"><value>{0} can't be found: your desktop wallpaper meanwhile</value><comment>{0}: the picture's file name</comment></data>
+  <data name="Mini.Lock.ChooseInGallery" xml:space="preserve"><value>Choose in Gallery…</value><comment>opens the wallpaper gallery, where Set › Lock Screen picks the picture</comment></data>
+  <data name="Mini.Lock.WindowsPictureRefused" xml:space="preserve"><value>Windows doesn't let Melora change the lock-screen picture on this PC. Melora tries again after the next Windows or Melora update.</value><comment>under the Melora Lock group, the Windows Lock Screen switch greyed: Windows refused the picture twice on this Windows build with this Melora version, and never took it there (16.11.2026, LockPictureRefusal)</comment></data>
+  <data name="Mini.Lock.Honest" xml:space="preserve"><value>Melora Lock covers your screen with your music. Space or a click switches the view; press twice, or Esc, to take it away. PrtScn and Win+Shift+S take a screenshot of it. It doesn't lock your PC: Windows' own lock is Win+L.</value><comment>the honest caption (14.11.2026, the owner's decisions: Melora Lock no longer hands over to Windows' lock; Space or a click once switches the view, twice leaves, Esc and other keys leave at once; 1.0.6, 18.11.2026: the screenshot keys go through, and Win, Shift, Ctrl and Alt alone don't take it away)</comment></data>
+  <!-- 1.0.6 (18.11.2026, Windows only): the Lock Screen page's Clock group (LockScreenPage.Clock.cs) -->
+  <data name="Mini.Lock.Clock" xml:space="preserve"><value>Clock</value><comment>group title: Melora Lock's date and time — its style (the "Aa" card's seven faces), glass and size</comment></data>
+  <data name="Mini.Lock.ClockCaption" xml:space="preserve"><value>Also picked on Melora Lock itself, with the Aa button in its corner. The player under the clock moves with its size.</value></data>
+  <data name="Mini.Lock.ClockStyle" xml:space="preserve"><value>Style</value><comment>the clock's typeface: seven tiles, the time in each (Weekday: the day's name)</comment></data>
+  <data name="Mini.Lock.ClockGlass" xml:space="preserve"><value>Glass</value><comment>the clock's figures see-through (lockClockGlass), as the "Aa" card's Glass switch</comment></data>
+  <data name="Mini.Lock.ClockGlassDetail" xml:space="preserve"><value>See-through figures with lit edges</value></data>
+  <data name="Mini.Lock.ClockSize" xml:space="preserve"><value>Size</value><comment>50 … 150 % (lockClockSize)</comment></data>
+  <!-- Face Unlock (spec 5.6, M8): the setup sheet out of the notch (FaceUnlockWindow.swift), its Windows
+       steps (the Windows Hello warning, the consent prompt in place of the Mac's Accessibility), and the
+       Lock Screen page's Unlock group -->
+  <!-- M9: weather, timer, notes, headphones, big island, Keys and Headphones pages, Michael's Keys steps -->
+  <data name="M9.Weather.Credit" xml:space="preserve"><value>Weather: MET Norway</value></data>
+  <data name="M9.Weather.Title" xml:space="preserve"><value>Weather</value></data>
+  <data name="M9.Weather.Finding" xml:space="preserve"><value>Finding the forecast…</value></data>
+  <data name="M9.Weather.NoLocation" xml:space="preserve"><value>Allow location for desktop apps in Windows Settings, or type a city in the mini app's island settings.</value><comment>Mac: Allow Location for Melora, or type a city…</comment></data>
+  <data name="M9.Weather.Off" xml:space="preserve"><value>Turn on Weather in the mini app's island settings.</value><comment>Windows only: the big island's Weather page while the weather is switched off</comment></data>
+  <data name="M9.Weather.Failed" xml:space="preserve"><value>Couldn't get the forecast. It tries again in a few minutes.</value></data>
+  <data name="M9.Timer.Preset" xml:space="preserve"><value>{0}m</value><comment>the timer's quick lengths, 1m and 5m</comment></data>
+  <data name="M9.Alarm.Title" xml:space="preserve"><value>Alarm</value><comment>behind the timer's gear: the alarm's sound and volume (the Mac's AlarmSettings)</comment></data>
+  <data name="M9.Alarm.Family.Alarm" xml:space="preserve"><value>Alarm</value><comment>Windows' Alarm01–Alarm10 sounds</comment></data>
+  <data name="M9.Alarm.Family.Ring" xml:space="preserve"><value>Ring</value><comment>Windows' Ring01–Ring10 sounds</comment></data>
+  <data name="M9.Notes.Placeholder" xml:space="preserve"><value>Write a note…</value></data>
+  <data name="M9.Notes.Sample" xml:space="preserve"><value>Notes for me.&#10;Notes for you.</value><comment>the note in still pictures</comment></data>
+  <data name="M9.Headphones.Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="M9.Headphones.PlayingHere" xml:space="preserve"><value>Connected · Playing sound here</value></data>
+  <data name="M9.Headphones.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="M9.Headphones.Right" xml:space="preserve"><value>Right</value></data>
+  <data name="M9.Headphones.Case" xml:space="preserve"><value>Case</value></data>
+  <data name="M9.Big.Need" xml:space="preserve"><value>Need</value><comment>the big island's first tab</comment></data>
+  <data name="M9.Big.Ley" xml:space="preserve"><value>Ley</value><comment>the big island's files tab</comment></data>
+  <data name="M9.Big.Mirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="M9.Big.NoAccess" xml:space="preserve"><value>No Access</value></data>
+  <data name="M9.Big.MirrorDenied" xml:space="preserve"><value>Allow camera access for desktop apps in Windows Settings › Privacy &amp; security › Camera.</value><comment>the Mirror's tooltip while "No Access" shows. Mac: Allow camera access for Melora in System Settings › Privacy &amp; Security</comment></data>
+  <data name="M9.Big.MirrorNoCamera" xml:space="preserve"><value>No camera found.</value><comment>Windows only: the Mirror's tooltip while "No Access" shows because this PC has no camera</comment></data>
+  <data name="M9.Big.MirrorBusy" xml:space="preserve"><value>The camera is in use by another app.</value><comment>Windows only: the Mirror's tooltip while "No Access" shows because another app holds the camera</comment></data>
+  <data name="Hw.Cpu" xml:space="preserve"><value>CPU</value><comment>Windows only: the big island's hardware face (15.11.2026), the processor's ring and readout</comment></data>
+  <data name="Hw.Gpu" xml:space="preserve"><value>GPU</value><comment>Windows only: the hardware face, the graphics card</comment></data>
+  <data name="Hw.Ram" xml:space="preserve"><value>RAM</value><comment>Windows only: the hardware face, memory</comment></data>
+  <data name="Hw.Disk" xml:space="preserve"><value>Disk</value><comment>Windows only: the hardware face, how busy the disks are</comment></data>
+  <data name="Hw.Network" xml:space="preserve"><value>Network</value><comment>Windows only: the hardware face, download and upload speed</comment></data>
+  <data name="Hw.KBs" xml:space="preserve"><value>KB/s</value></data>
+  <data name="Hw.MBs" xml:space="preserve"><value>MB/s</value></data>
+  <data name="Hw.GBs" xml:space="preserve"><value>GB/s</value></data>
+  <data name="Hw.Memory" xml:space="preserve"><value>{0}/{1} GB</value><comment>memory in use / all of it, gigabytes</comment></data>
+  <data name="Hw.Down" xml:space="preserve"><value>↓ {0}</value><comment>download speed, e.g. "↓ 1.2 MB/s"</comment></data>
+  <data name="Hw.Up" xml:space="preserve"><value>↑ {0}</value><comment>upload speed</comment></data>
+  <data name="Hw.NetworkSpoken" xml:space="preserve"><value>down {0}, up {1}</value><comment>the network speeds as a screen reader says them</comment></data>
+  <data name="Hw.Accessible" xml:space="preserve"><value>Hardware monitor, {0}: {1}</value><comment>the circle's name for a screen reader, e.g. "Hardware monitor, CPU: 23%"</comment></data>
+  <data name="Hw.Flip" xml:space="preserve"><value>Double-click to flip</value><comment>the circle's tooltip: a double click turns it between Mirror and the hardware monitor</comment></data>
+  <data name="M9.Calendar.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="M9.Calendar.Show" xml:space="preserve"><value>Show my calendar</value></data>
+  <data name="M9.Calendar.Denied" xml:space="preserve"><value>Allow calendar access in Windows Settings › Privacy &amp; security › Calendar.</value><comment>Mac: … in System Settings › Privacy &amp; Security</comment></data>
+  <data name="M9.Calendar.NothingToday" xml:space="preserve"><value>Nothing for today</value></data>
+  <data name="M9.Calendar.NothingPlanned" xml:space="preserve"><value>Nothing planned</value></data>
+  <data name="M9.Calendar.AllDay" xml:space="preserve"><value>All day</value></data>
+  <data name="M9.Calendar.More" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="M9.Tasks.New" xml:space="preserve"><value>New task</value></data>
+  <data name="M9.Tasks.Nothing" xml:space="preserve"><value>Nothing to do</value></data>
+  <data name="M9.Ley.Empty" xml:space="preserve"><value>Drag files to the notch to keep them close</value></data>
+  <data name="M9.Ley.Share" xml:space="preserve"><value>Share</value><comment>the drop zone that opens Windows' Share window; AirDrop on the Mac</comment></data>
+  <data name="M9.Ley.Keep" xml:space="preserve"><value>Keep Here</value><comment>the drop zone that keeps the file in Ley</comment></data>
+  <data name="M9.Ley.ShareAll" xml:space="preserve"><value>Share All</value><comment>AirDrop All on the Mac</comment></data>
+  <data name="M9.Ley.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="M9.Ley.OneFile" xml:space="preserve"><value>1 file</value></data>
+  <data name="M9.Ley.Files" xml:space="preserve"><value>{0} files</value></data>
+  <data name="M9.Ley.Gone" xml:space="preserve"><value>These files aren't there any more.</value><comment>Windows' Share window, when the kept files were moved or deleted meanwhile</comment></data>
+  <data name="M9.Menu.Headphones" xml:space="preserve"><value>{0} — Battery {1}</value><comment>tray menu line for connected headphones</comment></data>
+  <data name="M9.Menu.ShowHeadphones" xml:space="preserve"><value>Headphones in the Island</value></data>
+  <data name="Mini.Keys.Sounds" xml:space="preserve"><value>Keyboard Sounds</value></data>
+  <data name="Mini.Keys.SoundsDetail" xml:space="preserve"><value>A soft sound for every key you press</value></data>
+  <data name="Mini.Keys.SoundsOn" xml:space="preserve"><value>On · {0}</value></data>
+  <data name="Mini.Keys.Sound" xml:space="preserve"><value>Sound</value><comment>group title</comment></data>
+  <data name="Mini.Keys.Release" xml:space="preserve"><value>Sound on Release</value></data>
+  <data name="Mini.Keys.Michael" xml:space="preserve"><value>Michael</value></data>
+  <data name="Mini.Keys.MichaelDetail" xml:space="preserve"><value>A keycap that types along with you</value></data>
+  <data name="Mini.Keys.MichaelOn" xml:space="preserve"><value>On · {0} wpm best</value><comment>{0}: the record, words a minute</comment></data>
+  <data name="Mini.Keys.TryOff" xml:space="preserve"><value>Turn on Keyboard Sounds to try them here</value></data>
+  <data name="Mini.Keys.Try" xml:space="preserve"><value>Type here to try</value></data>
+  <data name="Mini.Keys.Privacy" xml:space="preserve"><value>Melora only notices which key you press. Nothing is recorded or sent anywhere.</value></data>
+  <data name="Mini.Keys.Elevated" xml:space="preserve"><value>Keys typed into apps running as administrator aren't heard, and the keys go quiet while a full-screen game is in front.</value><comment>Windows only: the low-level hook can't see elevated windows; it lets go in full-screen games</comment></data>
+  <data name="Mini.Keys.Credits" xml:space="preserve"><value>Sounds — {0}</value></data>
+  <data name="Tour.Keys" xml:space="preserve"><value>Now click Keys.</value></data>
+  <data name="Tour.KeysDone" xml:space="preserve"><value>Welcome to Keys!</value></data>
+  <data name="Tour.KeySounds" xml:space="preserve"><value>Switch on Keyboard Sounds, then type a little in the field below: every key sounds like a real keyboard.</value></data>
+  <data name="Tour.KeySoundsDone" xml:space="preserve"><value>Hear that? Pick another sound in the list if you like.</value></data>
+  <data name="Tour.Buddy" xml:space="preserve"><value>And this is me! Switch me on: I'll sit on your screen and count how fast you type. Hold me to move me anywhere.</value></data>
+  <data name="Tour.BuddyDone" xml:space="preserve"><value>Hi again, I'm on your screen now!</value></data>
+  <data name="Mini.Keys.Record" xml:space="preserve"><value>Record: {0} words a minute</value></data>
+  <data name="Mini.Keys.NoRecord" xml:space="preserve"><value>Type for a while to set a record</value></data>
+  <data name="Mini.Keys.Move" xml:space="preserve"><value>Hold and drag {0} anywhere.</value></data>
+  <data name="Mini.Keys.ResetRecord" xml:space="preserve"><value>Reset Record</value></data>
+  <data name="Mini.Keys.Confirm" xml:space="preserve"><value>Click to Confirm</value></data>
+  <data name="Mini.Displays.Connected" xml:space="preserve"><value>Connected</value><comment>Windows only (the Displays page); the group with the picture of the monitors and a line for each</comment></data>
+  <data name="Mini.Displays.BuiltIn" xml:space="preserve"><value>Built-in Display</value><comment>Windows only (the Displays page); a laptop's own screen whose EDID gives no name</comment></data>
+  <data name="Mini.Displays.Numbered" xml:space="preserve"><value>Display {0}</value><comment>Windows only (the Displays page); a monitor whose EDID gives no name; {0} is its place from the left, as in the picture</comment></data>
+  <data name="Mini.Displays.Size" xml:space="preserve"><value>{0} × {1} · {2}%</value><comment>Windows only (the Displays page); a monitor's size in pixels and its scale</comment></data>
+  <data name="Mini.Displays.MainBadge" xml:space="preserve"><value>MAIN</value><comment>Windows only (the Displays page); the main display, as Windows calls it</comment></data>
+  <data name="Mini.Displays.All" xml:space="preserve"><value>All Displays</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.WithIsland" xml:space="preserve"><value>With the Island</value><comment>Windows only (the Displays page); Beat Glow: wherever the island is</comment></data>
+  <data name="Mini.Displays.Away" xml:space="preserve"><value>Not Connected</value><comment>Windows only (the Displays page); a monitor picked by name and unplugged: still the choice</comment></data>
+  <data name="Mini.Displays.ShowOn" xml:space="preserve"><value>Show On</value><comment>Windows only (the Displays page); the group of where each part shows</comment></data>
+  <data name="Mini.Displays.ShowOnCaption" xml:space="preserve"><value>A display picked and then unplugged hands its part to the main one until it's plugged in again.</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.IslandMain" xml:space="preserve"><value>At the top of the main display</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.IslandMouse" xml:space="preserve"><value>On the display the pointer is on</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.IslandOne" xml:space="preserve"><value>At the top of {0}</value><comment>Windows only (the Displays page); {0}: the monitor's name</comment></data>
+  <data name="Mini.Displays.IslandAll" xml:space="preserve"><value>One on each; the one you point at opens</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.DesktopMain" xml:space="preserve"><value>Behind the icons on the main display</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.DesktopOne" xml:space="preserve"><value>Behind the icons on {0}</value><comment>Windows only (the Displays page); {0}: the monitor's name</comment></data>
+  <data name="Mini.Displays.DesktopAll" xml:space="preserve"><value>Behind the icons on every display</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.GlowIsland" xml:space="preserve"><value>Round the display the island is on</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.GlowMain" xml:space="preserve"><value>Round the main display</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.GlowOne" xml:space="preserve"><value>Round {0}</value><comment>Windows only (the Displays page); {0}: the monitor's name</comment></data>
+  <data name="Mini.Displays.GlowAll" xml:space="preserve"><value>Round every display</value><comment>Windows only (the Displays page)</comment></data>
+  <data name="Mini.Displays.Unplugged" xml:space="preserve"><value>On the main display until it's back</value><comment>Windows only (the Displays page); the line under a part whose monitor is unplugged</comment></data>
+  <data name="Mini.Displays.LockDetail" xml:space="preserve"><value>Always covers every display</value><comment>Windows only (the Displays page); Melora Lock: no choice</comment></data>
+  <data name="Mini.Displays.LockCaption" xml:space="preserve"><value>Melora Lock covers every display, so nothing on another one shows while it's up.</value><comment>Windows only (the Displays page)</comment></data>
+</root>
