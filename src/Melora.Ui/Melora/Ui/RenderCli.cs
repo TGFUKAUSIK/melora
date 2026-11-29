@@ -793,7 +793,7 @@ internal static class RenderCli
 			Settings = Settings(),
 			Login = true,
 			Licence = (licence ?? new LicenceState("free", 0, null, null)),
-			Update = (update ?? new UpdateState("upToDate", "1.0.1", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
+			Update = (update ?? new UpdateState("upToDate", "1.0.2", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
 			Mixer = PosedMixer()
 		};
 	}
@@ -1347,17 +1347,17 @@ internal static class RenderCli
 	{
 		MeloraRelease release = new MeloraRelease
 		{
-			Version = "1.0.1",
-			Build = 10,
-			Size = 6300000L,
-			Added = new List<string>(6) { "**Updates in the notch**: new versions come to you, one click to install", "**What's New**: after each update, what changed shows in the notch", "**Lyrics**: Stars draws its lines more smoothly", "**Lock screen**: the clock fits the cover's colours", "Repeat One repeats just the current song", "A Check for Updates item in the menu" },
-			Fixed = new List<string>(1) { "The cover could stay from the last song" }
+			Version = "1.0.2",
+			Build = 3,
+			Size = 149155840L,
+			Added = new List<string>(4) { "**GitHub updates**: Melora now checks GitHub for new versions and shows each release's notes", "**One-click install**: the setup downloads from the release and is checked against GitHub's SHA-256", "**Every version, visible**: each release's What's new section is what users see", "**No more placeholder feed**: the old melora.app update feed is gone" },
+			Fixed = new List<string>(1) { "Checking for updates could say Melora wasn't installed" }
 		};
 		(string, UpdateState)[] array = new(string, UpdateState)[5]
 		{
 			("available", new UpdateState("available", "1.0.1", release, 0L, 0L, null, null, AutoCheck: true)),
 			("downloading", new UpdateState("downloading", "1.0.1", release, 2400000L, 6300000L, null, null, AutoCheck: true)),
-			("failed", new UpdateState("failed", "1.0.1", release, 0L, 0L, "The update isn't signed by Melora's maker, so it wasn't installed.", null, AutoCheck: true)),
+			("failed", new UpdateState("failed", "1.0.1", release, 0L, 0L, "The download didn't match the release. Try again.", null, AutoCheck: true)),
 			("current", new UpdateState("upToDate", "1.0.1", null, 0L, 0L, null, null, AutoCheck: true)),
 			("nofeed", new UpdateState("upToDate", "1.0.1", null, 0L, 0L, Strings.Get("Update.NoFeed"), null, AutoCheck: true))
 		};

@@ -45,7 +45,7 @@ public sealed record MeloraRelease
 	[JsonIgnore]
 	public IEnumerable<string> Changes => Added.Concat((Fixed ?? new List<string>()).Select((string f) => "Fixed: " + f));
 
-	public const string Changelog = "https://melora.app";
+	public const string Changelog = "https://github.com/TGFUKAUSIK/melora/releases";
 
 	public static MeloraRelease? Parse(string json)
 	{

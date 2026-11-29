@@ -389,10 +389,10 @@
   <data name="Update.Title.installing" xml:space="preserve"><value>Installing…</value></data>
   <data name="Update.Title.failed" xml:space="preserve"><value>Couldn't Update</value></data>
   <data name="Update.Version" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="Update.Asking" xml:space="preserve"><value>Asking melora.app about the newest Melora.</value></data>
+  <data name="Update.Asking" xml:space="preserve"><value>Asking GitHub about the newest Melora.</value></data>
   <data name="Update.Newest" xml:space="preserve"><value>You have the newest Melora. New versions show up here by themselves.</value></data>
   <data name="Update.FootInstall" xml:space="preserve"><value>Melora closes and opens again by itself once it's in. Your settings stay.</value></data>
-  <data name="Update.FootFrom" xml:space="preserve"><value>Updates come straight from melora.app.</value></data>
+  <data name="Update.FootFrom" xml:space="preserve"><value>Updates come straight from GitHub.</value></data>
   <data name="Update.WhatsNewIn" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="Update.OneMore" xml:space="preserve"><value>and 1 more</value></data>
   <data name="Update.More" xml:space="preserve"><value>and {0} more</value></data>
@@ -403,10 +403,11 @@
   <data name="Update.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Update.TryAgain" xml:space="preserve"><value>Try Again</value></data>
   <data name="Update.Done" xml:space="preserve"><value>Done</value></data>
-  <data name="Update.Unreachable" xml:space="preserve"><value>Couldn't reach melora.app. Check the internet and try again.</value></data>
+  <data name="Update.Unreachable" xml:space="preserve"><value>Couldn't reach GitHub. Check the internet and try again.</value></data>
   <data name="Update.NoFeed" xml:space="preserve"><value>There are no updates for Windows yet. Melora will look again by itself.</value></data>
-  <data name="Update.NotInstalled" xml:space="preserve"><value>Melora updates itself once it's installed. Run the installer from melora.app.</value></data>
-  <data name="Update.Failed" xml:space="preserve"><value>The update couldn't be put in place. Try again, or download it from melora.app.</value></data>
+  <data name="Update.NotInstalled" xml:space="preserve"><value>Melora updates itself once it's installed. Run the installer from github.com/TGFUKAUSIK/melora/releases.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>The update couldn't be put in place. Try again, or download it from github.com/TGFUKAUSIK/melora/releases.</value></data>
+  <data name="Update.SeeNotes" xml:space="preserve"><value>See the full notes on GitHub.</value></data>
 
   <!-- the mixer (Windows only, spec 5.11, M4): the mini app's Sound page and the tray's popover -->
   <data name="Mixer.Title" xml:space="preserve"><value>Mixer</value></data>

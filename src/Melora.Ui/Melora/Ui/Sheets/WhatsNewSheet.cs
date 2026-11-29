@@ -153,7 +153,12 @@ public sealed class WhatsNewSheet
 			HorizontalAlignment = HorizontalAlignment.Left
 		}, ShapedWindow.Guarded("what's new: all changes", delegate
 		{
-			Launcher.LaunchUriAsync(new Uri("https://melora.app" + release.Version));
+			Uri target;
+			if (!Uri.TryCreate(release.Url, UriKind.Absolute, out target))
+			{
+				target = new Uri(MeloraRelease.Changelog + "/tag/v" + release.Version);
+			}
+			Launcher.LaunchUriAsync(target);
 		})));
 		TextBlock textBlock2 = Kit.Text(Strings.Get("WhatsNew.Continue"), 13.5, Kit.Semibold, Look.Brush(Colors.Black));
 		textBlock2.VerticalAlignment = VerticalAlignment.Center;

@@ -1,37 +1,33 @@
 {
-  "version": "1.0.1",
-  "build": 2,
+  "version": "1.0.2",
+  "build": 3,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.2",
   "highlights": [
     {
+      "symbol": "arrow.down.circle.fill",
+      "title": "Updates From GitHub",
+      "text": "Melora checks the GitHub releases page for new versions and shows each release's notes in the update sheet."
+    },
+    {
+      "symbol": "checkmark.seal",
+      "title": "Checked Before It Installs",
+      "text": "The setup downloads from the release and is checked against GitHub's SHA-256 before it runs."
+    },
+    {
       "symbol": "sparkles",
-      "title": "A Steadier Live Wallpaper",
-      "text": "Switching scenes quickly no longer restarts the graphics driver, and leaving Live with nothing playing no longer flashes an empty turntable."
-    },
-    {
-      "symbol": "music.note",
-      "title": "Lyrics That Keep Up",
-      "text": "Better lyric lookup, seek-hold, and Apple Music scrubbing, with YouTube Music recognized beside the other players."
-    },
-    {
-      "symbol": "lock.fill",
-      "title": "A Cleaner Lock Screen",
-      "text": "The words stage is built without the black flash when Melora Lock first appears."
+      "title": "Every Version, Visible",
+      "text": "Each release's What's new section is what you see, straight from the release page."
     }
   ],
   "added": [
-    "Use as Wallpaper: keep the Live scene on the desktop even when nothing is playing",
-    "YouTube Music is recognized in Now Playing",
-    "Apple Music scrubbing and seek hold"
+    "Updates now come from the GitHub releases page",
+    "The update sheet shows the release's What's new notes",
+    "The setup is checked against the release's SHA-256 before installing"
   ],
   "fixed": [
-    "Switching Live scenes quickly in the settings could make the graphics driver restart",
-    "Switching away from the Live style with nothing playing flashed an empty turntable",
-    "The lock screen could flash black before the lyrics words appeared",
-    "The What's New sheet could clip its last lines on small windows",
-    "Lyrics could say \"Can't reach lyrics right now\" for every song on some networks",
-    "The open island could get stuck with a tiny record under the page dots instead of the cover",
-    "The page dots stopped answering clicks once the output picker had been open"
+    "Checking for updates could say Melora wasn't installed",
+    "The update feed pointed at a placeholder site"
   ],
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "minimumSystem": "10.0.19041"
 }

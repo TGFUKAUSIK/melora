@@ -1,10 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
-using System.Net.Http;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Melora.Diagnostics;
@@ -12,21 +17,35 @@ using Melora.Ipc;
 using Melora.Localization;
 using Melora.Platform;
 using Melora.Updates;
-using Velopack;
-using Velopack.Locators;
 using Windows.System;
 
 namespace Melora.App;
 
 internal sealed class Updater
 {
-	public const string Feed = "https://melora.app";
+	public const string Owner = "TGFUKAUSIK";
+
+	public const string Repo = "melora";
+
+	public const string Feed = "https://github.com/TGFUKAUSIK/melora/releases";
 
 	public static readonly TimeSpan Every = TimeSpan.FromHours(6);
 
 	public static readonly TimeSpan AtMostEvery = TimeSpan.FromHours(20);
 
 	public static readonly TimeSpan Later = TimeSpan.FromDays(1);
+
+	private static readonly Uri Latest = new Uri("https://api.github.com/repos/TGFUKAUSIK/melora/releases/latest");
+
+	private static Uri LatestNow()
+	{
+		string text = Environment.GetEnvironmentVariable("MELORA_UPDATE_API");
+		if (Uri.TryCreate(text, UriKind.Absolute, out Uri result) && (result.Scheme == Uri.UriSchemeHttp || result.Scheme == Uri.UriSchemeHttps))
+		{
+			return result;
+		}
+		return Latest;
+	}
 
 	private readonly Func<string, string?> setting;
 
@@ -38,20 +57,22 @@ internal sealed class Updater
 
 	private static readonly HttpClient http = new HttpClient
 	{
-		Timeout = TimeSpan.FromSeconds(20L)
+		Timeout = TimeSpan.FromSeconds(60L)
 	};
 
-	private UpdateManager? manager;
+	private string? downloadUrl;
 
-	private UpdateInfo? info;
+	private string? downloadName;
+
+	private string? downloadSha;
+
+	private long downloadSize;
 
 	private CancellationTokenSource? download;
 
 	public Action? Found;
 
 	public Action? Changed;
-
-	private bool toldFeedIgnored;
 
 	private bool toldNoFeed;
 
@@ -79,6 +100,12 @@ internal sealed class Updater
 			}
 			return $"{version.Major}.{version.Minor}.{version.Build}";
 		}
+	}
+
+	static Updater()
+	{
+		http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Melora", Current));
+		http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 	}
 
 	public bool AutoCheck
@@ -110,19 +137,6 @@ internal sealed class Updater
 				return null;
 			}
 			return DateTimeOffset.FromUnixTimeMilliseconds(result);
-		}
-	}
-
-	private string FeedNow
-	{
-		get
-		{
-			string value = setting("updatesFeed");
-			if (string.IsNullOrWhiteSpace(value))
-			{
-				value = "https://melora.app";
-			}
-			return value;
 		}
 	}
 
@@ -226,68 +240,101 @@ internal sealed class Updater
 		}
 		try
 		{
-			if (manager == null)
+			using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, LatestNow());
+			using HttpResponseMessage response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+			if (response.StatusCode == HttpStatusCode.NotFound || response.StatusCode == HttpStatusCode.Gone)
 			{
-				manager = new UpdateManager(FeedNow);
-			}
-			if (!manager.IsInstalled)
-			{
-				Set(State with
-				{
-					Phase = (asked ? "failed" : "idle"),
-					Problem = (asked ? Strings.Get("Update.NotInstalled") : null)
-				});
+				toldNoFeed = false;
+				MarkChecked();
 				return;
 			}
-			UpdateInfo found = await manager.CheckForUpdatesAsync();
+			response.EnsureSuccessStatusCode();
+			await using Stream stream = await response.Content.ReadAsStreamAsync();
+			using JsonDocument document = await JsonDocument.ParseAsync(stream);
+			JsonElement root = document.RootElement;
+			if (root.TryGetProperty("draft", out JsonElement draft) && draft.GetBoolean())
+			{
+				MarkChecked();
+				return;
+			}
+			if (root.TryGetProperty("prerelease", out JsonElement prerelease) && prerelease.GetBoolean())
+			{
+				MarkChecked();
+				return;
+			}
+			string tag = root.TryGetProperty("tag_name", out JsonElement tagElement) ? (tagElement.GetString() ?? "") : "";
+			string version = tag.TrimStart('v', 'V');
+			if (version.Length == 0 || MeloraRelease.Compare(version, Current) <= 0)
+			{
+				MarkChecked();
+				return;
+			}
+			string? setupUrl = null;
+			string? setupName = null;
+			string? digest = null;
+			long size = 0L;
+			if (root.TryGetProperty("assets", out JsonElement assets) && assets.ValueKind == JsonValueKind.Array)
+			{
+				foreach (JsonElement asset in assets.EnumerateArray())
+				{
+					string name = asset.TryGetProperty("name", out JsonElement nameElement) ? (nameElement.GetString() ?? "") : "";
+					if (!name.StartsWith("Melora-", StringComparison.OrdinalIgnoreCase) || !name.EndsWith("-Setup.exe", StringComparison.OrdinalIgnoreCase))
+					{
+						continue;
+					}
+					setupUrl = asset.TryGetProperty("browser_download_url", out JsonElement urlElement) ? urlElement.GetString() : null;
+					setupName = name;
+					digest = asset.TryGetProperty("digest", out JsonElement digestElement) ? digestElement.GetString() : null;
+					size = asset.TryGetProperty("size", out JsonElement sizeElement) ? sizeElement.GetInt64() : 0L;
+					break;
+				}
+			}
+			if (string.IsNullOrWhiteSpace(setupUrl))
+			{
+				Log.Warn("update: " + version + " has no setup for Windows");
+				MarkChecked();
+				return;
+			}
+			string? sha = null;
+			if (!string.IsNullOrWhiteSpace(digest) && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+			{
+				sha = digest.Substring("sha256:".Length).Trim();
+			}
+			MeloraRelease found = new MeloraRelease
+			{
+				Version = version,
+				Date = root.TryGetProperty("published_at", out JsonElement published) ? published.GetString() : null,
+				Url = root.TryGetProperty("html_url", out JsonElement html) ? html.GetString() : Feed,
+				Size = size,
+				Added = Notes(root.TryGetProperty("body", out JsonElement body) ? body.GetString() : null)
+			};
 			if (Installing)
 			{
+				return;
+			}
+			if (!found.RunsOn(Environment.OSVersion.Version))
+			{
+				Log.Info("update: " + found.Version + " needs Windows " + found.MinimumSystem);
+				MarkChecked();
 				return;
 			}
 			DateTimeOffset now = DateTimeOffset.Now;
 			keep("updatesLastChecked", now.ToUnixTimeMilliseconds().ToString());
 			toldNoFeed = false;
-			if (found == null)
-			{
-				info = null;
-				Set(State with
-				{
-					Phase = "upToDate",
-					Release = null,
-					LastCheckedMs = now.ToUnixTimeMilliseconds(),
-					Problem = null
-				});
-				return;
-			}
-			MeloraRelease MeloraRelease = await Describe(found);
-			if (Installing)
-			{
-				return;
-			}
-			if (!MeloraRelease.RunsOn(Environment.OSVersion.Version))
-			{
-				Log.Info("update: " + MeloraRelease.Version + " needs Windows " + MeloraRelease.MinimumSystem);
-				info = null;
-				Set(State with
-				{
-					Phase = "upToDate",
-					Release = null,
-					LastCheckedMs = now.ToUnixTimeMilliseconds(),
-					Problem = null
-				});
-				return;
-			}
-			info = found;
+			downloadUrl = setupUrl;
+			downloadName = setupName;
+			downloadSha = sha;
+			downloadSize = size;
 			Set(State with
 			{
 				Phase = "available",
-				Release = MeloraRelease,
+				Release = found,
 				LastCheckedMs = now.ToUnixTimeMilliseconds(),
 				Problem = null
 			});
 			long result;
-			bool flag = setting("updatesLaterVersion") == MeloraRelease.Version && long.TryParse(setting("updatesLaterUntil"), out result) && DateTimeOffset.FromUnixTimeMilliseconds(result) > now;
-			Log.Info("update: " + MeloraRelease.Version + " is out" + (flag ? " (put off)" : ""));
+			bool flag = setting("updatesLaterVersion") == found.Version && long.TryParse(setting("updatesLaterUntil"), out result) && DateTimeOffset.FromUnixTimeMilliseconds(result) > now;
+			Log.Info("update: " + found.Version + " is out" + (flag ? " (put off)" : ""));
 			if (!asked && !flag)
 			{
 				Found?.Invoke();
@@ -297,14 +344,13 @@ internal sealed class Updater
 		{
 			if (!toldNoFeed)
 			{
-				Log.Info("update: the update feed has none for Windows yet for Windows yet (" + ex.Message + "): nothing to install (not said again until a check finds one)");
+				Log.Info("update: the releases page has none for Windows yet (" + ex.Message + "): nothing to install (not said again until a check finds one)");
 			}
 			toldNoFeed = true;
 			if (!Installing)
 			{
 				DateTimeOffset now2 = DateTimeOffset.Now;
 				keep("updatesLastChecked", now2.ToUnixTimeMilliseconds().ToString());
-				info = null;
 				Set(State with
 				{
 					Phase = "upToDate",
@@ -328,44 +374,62 @@ internal sealed class Updater
 		}
 	}
 
-	private async Task<MeloraRelease> Describe(UpdateInfo found)
+	private void MarkChecked()
 	{
-		string version = found.TargetFullRelease.Version.ToString();
-		string feedNow = FeedNow;
-		try
+		DateTimeOffset now = DateTimeOffset.Now;
+		keep("updatesLastChecked", now.ToUnixTimeMilliseconds().ToString());
+		downloadUrl = null;
+		downloadName = null;
+		downloadSha = null;
+		downloadSize = 0L;
+		Set(State with
 		{
-			Uri result;
-			bool flag = Uri.TryCreate(feedNow, UriKind.Absolute, out result);
-			if (flag)
+			Phase = "upToDate",
+			Release = null,
+			LastCheckedMs = now.ToUnixTimeMilliseconds(),
+			Problem = null
+		});
+	}
+
+	private static List<string> Notes(string? markdown)
+	{
+		List<string> list = new List<string>();
+		if (string.IsNullOrWhiteSpace(markdown))
+		{
+			return list;
+		}
+		bool wanted = true;
+		foreach (string raw in markdown.Split('\n'))
+		{
+			string line = raw.Trim();
+			if (line.StartsWith("#", StringComparison.Ordinal))
 			{
-				string scheme = result.Scheme;
-				bool flag2 = ((scheme == "http" || scheme == "https") ? true : false);
-				flag = flag2;
+				string heading = line.TrimStart('#').Trim().ToLowerInvariant();
+				wanted = !(heading.StartsWith("requirements", StringComparison.Ordinal) || heading.StartsWith("install", StringComparison.Ordinal) || heading.StartsWith("download", StringComparison.Ordinal) || heading.StartsWith("notes", StringComparison.Ordinal));
+				continue;
 			}
-			string json = ((!flag) ? (await File.ReadAllTextAsync(Path.Combine(feedNow, "update.json"))) : (await http.GetStringAsync(new Uri(result, "update.json"))));
-			MeloraRelease MeloraRelease = MeloraRelease.Parse(json);
-			if ((object)MeloraRelease != null && MeloraRelease.Version == version)
+			if (!wanted || !(line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal)))
 			{
-				return MeloraRelease with
-				{
-					Size = found.TargetFullRelease.Size
-				};
+				continue;
+			}
+			string text = Clean(line.Substring(2));
+			if (text.Length > 0)
+			{
+				list.Add(text);
 			}
 		}
-		catch (Exception ex)
+		if (list.Count == 0)
 		{
-			Log.Warn("update: no update.json: " + ex.Message);
+			list.Add(Strings.Get("Update.SeeNotes"));
 		}
-		List<string> added = (from l in (found.TargetFullRelease.NotesMarkdown ?? "").Split('\n')
-			select l.Trim().TrimStart('-', '*', ' ') into l
-			where l.Length > 0
-			select l).ToList();
-		return new MeloraRelease
-		{
-			Version = version,
-			Added = added,
-			Size = found.TargetFullRelease.Size
-		};
+		return list;
+	}
+
+	private static string Clean(string text)
+	{
+		string value = Regex.Replace(text, "\\[([^\\]]+)\\]\\([^)]*\\)", "$1");
+		value = value.Replace("**", "").Replace("`", "");
+		return value.Trim().TrimEnd('.');
 	}
 
 	public void PutOff()
@@ -380,12 +444,12 @@ internal sealed class Updater
 
 	public async Task Install()
 	{
-		if (Busy || info == null || manager == null || State.Release == null)
+		if (Busy || State.Release == null || string.IsNullOrWhiteSpace(downloadUrl))
 		{
 			return;
 		}
-		UpdateInfo target = info;
-		long total = target.TargetFullRelease.Size;
+		MeloraRelease release = State.Release;
+		string path = Path.Combine(Path.GetTempPath(), string.IsNullOrWhiteSpace(downloadName) ? "Melora-" + release.Version + "-Setup.exe" : downloadName);
 		CancellationTokenSource cts = new CancellationTokenSource();
 		try
 		{
@@ -394,30 +458,56 @@ internal sealed class Updater
 			{
 				Phase = "downloading",
 				Received = 0L,
-				Total = total,
+				Total = downloadSize,
 				Problem = null
 			});
 			try
 			{
-				await manager.DownloadUpdatesAsync(target, delegate(int percent)
+				if (File.Exists(path))
 				{
-					queue.TryEnqueue(delegate
+					File.Delete(path);
+				}
+				using HttpResponseMessage response = await http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+				response.EnsureSuccessStatusCode();
+				long total = response.Content.Headers.ContentLength ?? downloadSize;
+				using (Stream input = await response.Content.ReadAsStreamAsync(cts.Token))
+				{
+					using FileStream output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+					byte[] buffer = new byte[81920];
+					long received = 0L;
+					long reported = 0L;
+					int read;
+					while ((read = await input.ReadAsync(buffer, cts.Token)) > 0)
 					{
-						Guard.Run("update: progress", delegate
+						await output.WriteAsync(buffer.AsMemory(0, read), cts.Token);
+						received += read;
+						long now = Environment.TickCount64;
+						if (now - reported >= 100)
 						{
-							if (!cts.IsCancellationRequested && download == cts && State.Phase == "downloading")
+							reported = now;
+							long soFar = received;
+							queue.TryEnqueue(delegate
 							{
-								Set(State with
+								Guard.Run("update: progress", delegate
 								{
-									Received = total * percent / 100
+									if (!cts.IsCancellationRequested && download == cts && State.Phase == "downloading")
+									{
+										Set(State with
+										{
+											Received = soFar,
+											Total = total
+										});
+									}
 								});
-							}
-						});
-					});
-				}, cts.Token);
+							});
+						}
+					}
+				}
 				cts.Token.ThrowIfCancellationRequested();
-				if (!(await PackageTrusted(target.TargetFullRelease)))
+				if (!(await Trusted(path, downloadSha, downloadSize, cts.Token)))
 				{
+					Log.Warn("update: the download does not match the release");
+					TryDelete(path);
 					Set(State with
 					{
 						Phase = "failed",
@@ -427,15 +517,18 @@ internal sealed class Updater
 				}
 				Set(State with
 				{
-					Phase = "installing"
+					Phase = "installing",
+					Received = downloadSize,
+					Total = downloadSize
 				});
-				Log.Info("update: installing " + State.Release.Version);
-				manager.WaitExitThenApplyUpdates(target.TargetFullRelease, silent: false, restart: true, new string[1] { "--updated" });
-				Quitting.Now("update to " + State.Release.Version);
+				Log.Info("update: installing " + release.Version);
+				Launch(path);
+				Quitting.Now("update to " + release.Version);
 			}
 			catch (Exception) when (cts.IsCancellationRequested)
 			{
 				Log.Info("update: download cancelled");
+				TryDelete(path);
 				Set(State with
 				{
 					Phase = "available",
@@ -446,6 +539,7 @@ internal sealed class Updater
 			catch (Exception e)
 			{
 				Log.Error("update: install", e);
+				TryDelete(path);
 				Set(State with
 				{
 					Phase = "failed",
@@ -469,9 +563,53 @@ internal sealed class Updater
 		}
 	}
 
-	private static async Task<bool> PackageTrusted(VelopackAsset asset)
+	private static async Task<bool> Trusted(string path, string? sha, long size, CancellationToken token)
 	{
-		return true;
+		FileInfo file = new FileInfo(path);
+		if (!file.Exists || (size > 0 && file.Length != size))
+		{
+			return false;
+		}
+		if (string.IsNullOrWhiteSpace(sha))
+		{
+			return true;
+		}
+		using FileStream stream = File.OpenRead(path);
+		byte[] hash = await SHA256.HashDataAsync(stream, token);
+		return string.Equals(Convert.ToHexString(hash), sha, StringComparison.OrdinalIgnoreCase);
+	}
+
+	private static void Launch(string setup)
+	{
+		string script = "Wait-Process -Id " + Environment.ProcessId + " -Timeout 180 -ErrorAction SilentlyContinue; Start-Process -FilePath '" + setup.Replace("'", "''") + "'";
+		string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+		try
+		{
+			Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " + encoded)
+			{
+				UseShellExecute = false,
+				CreateNoWindow = true
+			});
+		}
+		catch (Exception ex)
+		{
+			Log.Warn("update: could not start the setup: " + ex.Message);
+		}
+	}
+
+	private static void TryDelete(string path)
+	{
+		try
+		{
+			if (File.Exists(path))
+			{
+				File.Delete(path);
+			}
+		}
+		catch (Exception ex)
+		{
+			Log.Warn("update: could not remove the download: " + ex.Message);
+		}
 	}
 
 	public void Cancel()

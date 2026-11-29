@@ -334,7 +334,7 @@ public sealed class UpdateWindow : Window
 			Margin = new Thickness(0.0, 16.0, 0.0, 0.0)
 		};
 		stackPanel.Children.Add(Kit.Text(string.Format(L("WhatsNewIn"), release.Version), 12.0, Kit.Semibold, Look.Brush(Look.White(0.5))));
-		foreach (string item in list.Take(4))
+		foreach (string item in list.Take(6))
 		{
 			Grid grid = new Grid
 			{
@@ -358,9 +358,9 @@ public sealed class UpdateWindow : Window
 			grid.Children.Add(textBlock);
 			stackPanel.Children.Add(grid);
 		}
-		if (list.Count > 4)
+		if (list.Count > 6)
 		{
-			TextBlock textBlock2 = Kit.Text((list.Count - 4 == 1) ? L("OneMore") : string.Format(L("More"), list.Count - 4), 12.0, Kit.Regular, Look.Brush(Look.White(0.4)));
+			TextBlock textBlock2 = Kit.Text((list.Count - 6 == 1) ? L("OneMore") : string.Format(L("More"), list.Count - 6), 12.0, Kit.Regular, Look.Brush(Look.White(0.4)));
 			textBlock2.Margin = new Thickness(15.0, 0.0, 0.0, 0.0);
 			stackPanel.Children.Add(textBlock2);
 		}
