@@ -12,7 +12,7 @@ namespace Melora.Wallpapers;
 
 public sealed class WallpaperFiles : IWallpaperFiles
 {
-	public static readonly Uri DefaultServer = new Uri("https://needlemac.com/wallpapers/");
+	public static readonly Uri DefaultServer = new Uri("https://melora.app/wallpapers/");
 
 	private readonly Uri server;
 

@@ -31,6 +31,10 @@ public abstract class LiveScene : IDisposable
 	{
 	}
 
+	public virtual void SetCover(Artwork? cover, bool sameSong = false)
+	{
+	}
+
 	public abstract void Step(LiveLevels levels, float dt);
 
 	public abstract void Draw(in LiveDraw d);

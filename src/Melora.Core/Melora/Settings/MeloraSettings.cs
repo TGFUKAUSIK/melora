@@ -279,6 +279,9 @@ public sealed class MeloraSettings
 	[JsonPropertyName("liveSpeed")]
 	public double LiveSpeed { get; set; } = 1.0;
 
+	[JsonPropertyName("liveAlways")]
+	public bool LiveAlways { get; set; }
+
 	[JsonPropertyName("lockClockSize")]
 	public double LockClockSize { get; set; } = 1.0;
 

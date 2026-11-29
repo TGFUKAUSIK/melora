@@ -22,6 +22,10 @@ public sealed class LiveStage : IDisposable
 
 	private readonly Action<LiveStage, LiveStageEnd> ended;
 
+	private readonly Action<LiveStage>? pictured;
+
+	private readonly string? name;
+
 	private readonly Thread thread;
 
 	private readonly AutoResetEvent poke = new AutoResetEvent(initialState: false);
@@ -42,13 +46,23 @@ public sealed class LiveStage : IDisposable
 
 	private bool paletteNew;
 
+	private bool coverNew;
+
 	private LiveSceneKind wantedKind;
+
+	private readonly long startedAt = Stopwatch.GetTimestamp();
+
+	private long switchedAt;
 
 	private float reaction = 1f;
 
 	private float speed = 1f;
 
 	private LivePalette palette = LivePalette.Plain;
+
+	private Artwork? cover;
+
+	private bool coverSameSong;
 
 	private bool gone;
 
@@ -83,6 +97,12 @@ public sealed class LiveStage : IDisposable
 	private bool trimmed = true;
 
 	private bool software;
+
+	private bool madeOne;
+
+	private LiveSwitchTiming? timing;
+
+	private (string Scene, bool First, long Asked)? making;
 
 	private int presented;
 
@@ -141,11 +161,13 @@ public sealed class LiveStage : IDisposable
 		}
 	}
 
-	public LiveStage(Func<LiveLevels> levels, int monitorWidth, int monitorHeight, Action<LiveStage> ready, Action<LiveStage, LiveStageEnd> ended)
+	public LiveStage(Func<LiveLevels> levels, int monitorWidth, int monitorHeight, Action<LiveStage> ready, Action<LiveStage, LiveStageEnd> ended, Action<LiveStage>? pictured = null, string? name = null)
 	{
 		this.levels = levels;
 		this.ready = ready;
 		this.ended = ended;
+		this.pictured = pictured;
+		this.name = name;
 		(int, int) tuple = Performance.LiveCapped(monitorWidth, monitorHeight);
 		wantedWidth = tuple.Item1;
 		wantedHeight = tuple.Item2;
@@ -239,6 +261,10 @@ public sealed class LiveStage : IDisposable
 	{
 		lock (gate)
 		{
+			if (kind != wantedKind)
+			{
+				switchedAt = Stopwatch.GetTimestamp();
+			}
 			wantedKind = kind;
 			this.reaction = (float)LiveCatalog.Reaction(reaction);
 			this.speed = (float)LiveCatalog.Speed(speed);
@@ -252,6 +278,19 @@ public sealed class LiveStage : IDisposable
 		{
 			palette = p;
 			paletteNew = true;
+		}
+	}
+
+	public void SetCover(Artwork? art, bool sameSong = false)
+	{
+		lock (gate)
+		{
+			if (cover != art)
+			{
+				coverSameSong = LiveCoverSong.Merged(coverNew, coverSameSong, sameSong);
+				cover = art;
+				coverNew = true;
+			}
 		}
 	}
 
@@ -423,13 +462,18 @@ public sealed class LiveStage : IDisposable
 				poke.WaitOne();
 			}
 			LivePalette? livePalette = null;
-			bool flag3;
+			bool flag3 = false;
+			bool sameSong = false;
+			Artwork artwork = null;
+			bool flag4;
 			bool onBattery;
 			int num4;
 			int num5;
 			LiveSceneKind liveSceneKind;
-			float num6;
+			long num6;
 			float num7;
+			float num8;
+			bool flag5;
 			lock (gate)
 			{
 				if (closing)
@@ -440,20 +484,42 @@ public sealed class LiveStage : IDisposable
 				{
 					return LiveStageEnd.AdaptersChanged;
 				}
-				flag3 = visible;
+				flag4 = visible;
 				onBattery = lowPower;
 				num4 = wantedWidth;
 				num5 = wantedHeight;
 				liveSceneKind = wantedKind;
-				num6 = reaction;
-				num7 = speed;
-				if (paletteNew)
+				num6 = switchedAt;
+				num7 = reaction;
+				num8 = speed;
+				int num9;
+				if (num2.HasValue)
 				{
-					livePalette = palette;
-					paletteNew = false;
+					long valueOrDefault2 = num2.GetValueOrDefault();
+					num9 = ((Stopwatch.GetTimestamp() < valueOrDefault2 - frequency / 2000) ? 1 : 0);
+				}
+				else
+				{
+					num9 = 0;
+				}
+				flag5 = (byte)num9 != 0;
+				if (flag4 && !flag5)
+				{
+					if (paletteNew)
+					{
+						livePalette = palette;
+						paletteNew = false;
+					}
+					if (coverNew)
+					{
+						artwork = cover;
+						sameSong = coverSameSong;
+						flag3 = true;
+						coverNew = false;
+					}
 				}
 			}
-			if (!flag3)
+			if (!flag4)
 			{
 				if (!trimmed)
 				{
@@ -465,123 +531,159 @@ public sealed class LiveStage : IDisposable
 				num = 0L;
 				ideal = 0L;
 				num2 = null;
-				continue;
 			}
-			if (num2.HasValue)
+			else
 			{
-				long valueOrDefault2 = num2.GetValueOrDefault();
-				if (Stopwatch.GetTimestamp() < valueOrDefault2 - frequency / 2000)
+				if (flag5)
 				{
-					if (!livePalette.HasValue)
-					{
-						continue;
-					}
-					LivePalette valueOrDefault3 = livePalette.GetValueOrDefault();
-					lock (gate)
-					{
-						if (!paletteNew)
-						{
-							palette = valueOrDefault3;
-							paletteNew = true;
-						}
-					}
 					continue;
 				}
-			}
-			if (!flag || Stopwatch.GetTimestamp() - num3 > frequency)
-			{
-				refresh = DisplayClock.Read();
-				num3 = Stopwatch.GetTimestamp();
-				flag = true;
-			}
-			long num8 = (long)Math.Round((refresh?.Period ?? (1.0 / 60.0)) * (double)frequency);
-			try
-			{
-				if (num4 != width || num5 != height)
+				if (!flag || Stopwatch.GetTimestamp() - num3 > frequency)
 				{
-					iDXGISwapChain.ResizeBuffers(2u, (uint)num4, (uint)num5, Format.B8G8R8A8_UNorm, SwapChainFlags.FrameLatencyWaitableObject).CheckError();
-					width = num4;
-					height = num5;
+					refresh = DisplayClock.Read();
+					num3 = Stopwatch.GetTimestamp();
+					flag = true;
 				}
-				if (scene == null || liveSceneKind != kind)
+				long num10 = (long)Math.Round((refresh?.Period ?? (1.0 / 60.0)) * (double)frequency);
+				try
 				{
-					scene?.Dispose();
-					scene = null;
-					LiveScene liveScene = (scene = LiveScenes.Make(liveSceneKind, liveGpu));
-					kind = liveSceneKind;
+					if (num4 != width || num5 != height)
+					{
+						iDXGISwapChain.ResizeBuffers(2u, (uint)num4, (uint)num5, Format.B8G8R8A8_UNorm, SwapChainFlags.FrameLatencyWaitableObject).CheckError();
+						width = num4;
+						height = num5;
+					}
+					if (scene == null || liveSceneKind != kind)
+					{
+						long timestamp = Stopwatch.GetTimestamp();
+						long shaderTicks = liveGpu.ShaderTicks;
+						timing = null;
+						making = (LiveCatalog.Raw(liveSceneKind), !madeOne, madeOne ? num6 : startedAt);
+						scene?.Dispose();
+						scene = null;
+						LiveScene liveScene = LiveScenes.Make(liveSceneKind, liveGpu);
+						making = null;
+						scene = liveScene;
+						kind = liveSceneKind;
+						if (Closing)
+						{
+							return null;
+						}
+						liveScene.SetPalette(livePalette ?? CurrentPalette());
+						liveScene.SetCover(flag3 ? artwork : CurrentCover());
+						livePalette = null;
+						flag3 = false;
+						timing = new LiveSwitchTiming(LiveCatalog.Raw(liveSceneKind), name, !madeOne, madeOne ? num6 : startedAt, timestamp, Stopwatch.GetTimestamp(), liveGpu.ShaderTicks - shaderTicks);
+						madeOne = true;
+					}
+					if (livePalette.HasValue)
+					{
+						LivePalette valueOrDefault3 = livePalette.GetValueOrDefault();
+						scene.SetPalette(valueOrDefault3);
+					}
+					if (flag3)
+					{
+						scene.SetCover(artwork, sameSong);
+					}
+					PerformanceBudget performanceBudget = (software ? Performance.LiveSoftware : Performance.Current);
+					int num11 = performanceBudget.LiveFrameRate(onBattery);
+					if (frameReady != 0 && !flag2)
+					{
+						flag2 = WaitForSingleObject(frameReady, 100) == 0;
+					}
+					long timestamp2 = Stopwatch.GetTimestamp();
+					long num12 = refresh?.NextAfter(timestamp2) ?? timestamp2;
+					float dt = ((num == 0L) ? (1f / (float)num11) : ((float)Math.Clamp((double)(num12 - num) / (double)frequency, 0.0, 0.1)));
+					num = num12;
+					scene.Reaction = num7;
+					scene.Speed = num8;
+					scene.Step(levels(), dt);
+					var (drawWidth, drawHeight) = performanceBudget.LiveDrawSize(width, height, scene.Look.RenderScale);
+					using (ID3D11Texture2D resource = iDXGISwapChain.GetBuffer<ID3D11Texture2D>(0u))
+					{
+						using ID3D11RenderTargetView target = liveGpu.Device.CreateRenderTargetView(resource);
+						liveFilm.Frame(scene, target, width, height, drawWidth, drawHeight, performanceBudget.LiveSamples);
+					}
+					trimmed = false;
 					if (Closing)
 					{
 						return null;
 					}
-					liveScene.SetPalette(livePalette ?? CurrentPalette());
-					livePalette = null;
+					Result hr = iDXGISwapChain.Present(1u, PresentFlags.None);
+					long num13 = (timing.HasValue ? Stopwatch.GetTimestamp() : 0);
+					flag2 = false;
+					LiveSwitchTiming? liveSwitchTiming;
+					if (Lost(hr))
+					{
+						liveSwitchTiming = timing;
+						if (liveSwitchTiming.HasValue)
+						{
+							Log.Info(liveSwitchTiming.GetValueOrDefault().Line(num13, frequency, lost: true));
+						}
+						return LiveStageEnd.Lost;
+					}
+					if (Interlocked.Increment(ref presented) == 1 && pictured != null)
+					{
+						try
+						{
+							pictured(this);
+						}
+						catch (Exception e)
+						{
+							Log.Error("live wallpaper: pictured", e);
+						}
+					}
+					liveSwitchTiming = timing;
+					if (liveSwitchTiming.HasValue)
+					{
+						LiveSwitchTiming valueOrDefault4 = liveSwitchTiming.GetValueOrDefault();
+						timing = null;
+						Log.Info(valueOrDefault4.Line(num13, frequency));
+					}
+					if (GetThreadTimes(GetCurrentThread(), out var _, out var _, out var kernel, out var user))
+					{
+						Volatile.Write(ref cpuTicks, kernel + user);
+					}
+					failing = false;
+					long num14 = frequency / num11;
+					if (refresh.HasValue)
+					{
+						(long Refreshes, long NextIdeal) tuple2 = LivePacing.Next(num12, ideal, num10, num14);
+						long item = tuple2.Refreshes;
+						ideal = tuple2.NextIdeal;
+						num2 = num12 + (item - 1) * num10 + num10 / 8;
+					}
+					else
+					{
+						num2 = timestamp2 + num14;
+					}
 				}
-				if (livePalette.HasValue)
+				catch (Exception ex)
 				{
-					LivePalette valueOrDefault4 = livePalette.GetValueOrDefault();
-					scene.SetPalette(valueOrDefault4);
+					num2 = null;
+					long lost = ((timing.HasValue || making.HasValue) ? Stopwatch.GetTimestamp() : 0);
+					(string, bool, long)? tuple3 = making;
+					making = null;
+					if (Lost((ex is SharpGenException ex2) ? ex2.ResultCode : default(Result)))
+					{
+						LiveSwitchTiming? liveSwitchTiming = timing;
+						if (liveSwitchTiming.HasValue)
+						{
+							Log.Info(liveSwitchTiming.GetValueOrDefault().LostLine(lost, frequency));
+						}
+						else if (tuple3.HasValue)
+						{
+							(string, bool, long) valueOrDefault5 = tuple3.GetValueOrDefault();
+							Log.Info(LiveSwitchTiming.LostMaking(valueOrDefault5.Item1, name, valueOrDefault5.Item2, valueOrDefault5.Item3, lost, frequency));
+						}
+						return LiveStageEnd.Lost;
+					}
+					if (!failing)
+					{
+						Log.Error("live wallpaper frame", ex);
+					}
+					failing = true;
 				}
-				PerformanceBudget performanceBudget = (software ? Performance.LiveSoftware : Performance.Current);
-				int num9 = performanceBudget.LiveFrameRate(onBattery);
-				if (frameReady != 0 && !flag2)
-				{
-					flag2 = WaitForSingleObject(frameReady, 100) == 0;
-				}
-				long timestamp = Stopwatch.GetTimestamp();
-				long num10 = refresh?.NextAfter(timestamp) ?? timestamp;
-				float dt = ((num == 0L) ? (1f / (float)num9) : ((float)Math.Clamp((double)(num10 - num) / (double)frequency, 0.0, 0.1)));
-				num = num10;
-				scene.Reaction = num6;
-				scene.Speed = num7;
-				scene.Step(levels(), dt);
-				var (drawWidth, drawHeight) = performanceBudget.LiveDrawSize(width, height, scene.Look.RenderScale);
-				using (ID3D11Texture2D resource = iDXGISwapChain.GetBuffer<ID3D11Texture2D>(0u))
-				{
-					using ID3D11RenderTargetView target = liveGpu.Device.CreateRenderTargetView(resource);
-					liveFilm.Frame(scene, target, width, height, drawWidth, drawHeight, performanceBudget.LiveSamples);
-				}
-				trimmed = false;
-				if (Closing)
-				{
-					return null;
-				}
-				Result hr = iDXGISwapChain.Present(1u, PresentFlags.None);
-				flag2 = false;
-				if (Lost(hr))
-				{
-					return LiveStageEnd.Lost;
-				}
-				Interlocked.Increment(ref presented);
-				if (GetThreadTimes(GetCurrentThread(), out var _, out var _, out var kernel, out var user))
-				{
-					Volatile.Write(ref cpuTicks, kernel + user);
-				}
-				failing = false;
-				long num11 = frequency / num9;
-				if (refresh.HasValue)
-				{
-					(long Refreshes, long NextIdeal) tuple2 = LivePacing.Next(num10, ideal, num8, num11);
-					long item = tuple2.Refreshes;
-					ideal = tuple2.NextIdeal;
-					num2 = num10 + (item - 1) * num8 + num8 / 8;
-				}
-				else
-				{
-					num2 = timestamp + num11;
-				}
-			}
-			catch (Exception ex)
-			{
-				num2 = null;
-				if (Lost((ex is SharpGenException ex2) ? ex2.ResultCode : default(Result)))
-				{
-					return LiveStageEnd.Lost;
-				}
-				if (!failing)
-				{
-					Log.Error("live wallpaper frame", ex);
-				}
-				failing = true;
 			}
 		}
 	}
@@ -591,6 +693,14 @@ public sealed class LiveStage : IDisposable
 		lock (gate)
 		{
 			return palette;
+		}
+	}
+
+	private Artwork? CurrentCover()
+	{
+		lock (gate)
+		{
+			return cover;
 		}
 	}
 

@@ -305,7 +305,7 @@ internal sealed class LockController : IDisposable
 			{
 				HostStyle = DesktopStyle.Live
 			};
-			value2.SetArtwork(art);
+			value2.SetArtwork(art, track);
 			lives[window] = value2;
 			Log.Info($"Melora lock: a live background on {m.Device} ({LiveCatalog.Raw(backdrop.Scene)})");
 		}
@@ -924,7 +924,7 @@ internal sealed class LockController : IDisposable
 				desktopViews?.SetArtwork(picture);
 				foreach (DesktopSceneController value2 in lives.Values)
 				{
-					value2.SetArtwork(picture);
+					value2.SetArtwork(picture, track);
 				}
 				(LockBackdrop, Artwork, bool, double) value;
 				if (!scene.Quiet)

@@ -37,6 +37,7 @@ public sealed class Graphics : IDisposable
 		Compositor = compositor;
 		D3D11.D3D11CreateDevice(null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, null, out ID3D11Device device).CheckError();
 		D3D = device;
+		GpuBlock.Saw(D3D);
 		using IDXGIDevice dxgiDevice = D3D.QueryInterface<IDXGIDevice>();
 		using ID2D1Factory1 iD2D1Factory = D2D1.D2D1CreateFactory<ID2D1Factory1>();
 		D2D = iD2D1Factory.CreateDevice(dxgiDevice);

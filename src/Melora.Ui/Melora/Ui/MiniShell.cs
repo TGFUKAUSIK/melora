@@ -1875,7 +1875,16 @@ public sealed class MiniShell : UserControl
 				x.LiveSpeed = Math.Round(0.5 + t * 1.1, 2);
 			});
 		}, L("Live.Slower"), L("Live.Faster"));
-		StackPanel group = Kit.Group(look, L("Live.Group"), L("Live.Caption"), LiveTroubleLine(), grid, Kit.Divider(look), stackPanel, Kit.Divider(look), stackPanel2);
+		Grid grid2 = SwitchRow(L("Desktop.LiveAlways"), L("Desktop.LiveAlwaysDetail"), "photo.fill", () => s.LiveAlways, delegate(bool v)
+		{
+			s.LiveAlways = v;
+			if (v)
+			{
+				s.DesktopTurntable = true;
+			}
+		});
+		grid2.Padding = new Thickness(12.0, 5.0, 12.0, 5.0);
+		StackPanel group = Kit.Group(look, L("Live.Group"), L("Live.Caption"), grid2, Kit.Divider(look), LiveTroubleLine(), grid, Kit.Divider(look), stackPanel, Kit.Divider(look), stackPanel2);
 		spots["livePicker"] = group;
 		group.Unloaded += delegate
 		{
@@ -3244,44 +3253,14 @@ public sealed class MiniShell : UserControl
 		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 18.0, Kit.Bold, look.Label);
 		textBlock.HorizontalAlignment = HorizontalAlignment.Center;
 		obj.Children.Add(textBlock);
-		StackPanel stackPanel = new StackPanel
-		{
-			Orientation = Orientation.Horizontal,
-			Spacing = 5.0,
-			HorizontalAlignment = HorizontalAlignment.Center
-		};
-		FrameworkElement seal = Kit.Icon("checkmark.seal.fill", 11.0, Look.Brush(Look.Blue));
-		stackPanel.Children.Add(seal);
 		TextBlock words = Kit.Text("", 12.0, Kit.Regular, look.Secondary);
-		stackPanel.Children.Add(words);
-		obj.Children.Add(stackPanel);
+		words.HorizontalAlignment = HorizontalAlignment.Center;
+		obj.Children.Add(words);
 		binds.Add(delegate
 		{
-			seal.Visibility = ((!(App.State.Licence?.Status == "activated")) ? Visibility.Collapsed : Visibility.Visible);
-			words.Text = AboutLine();
+			words.Text = Strings.Format("Mini.About.Version", App.State.Update?.Current ?? "1.0.0");
 		});
 		return obj;
-	}
-
-	private static string AboutLine()
-	{
-		string text = App.State.Update?.Current ?? "1.0.0";
-		LicenceState licence = App.State.Licence;
-		switch (licence?.Status)
-		{
-		case "activated":
-			return Strings.Format("Mini.About.Licensed", text);
-		case "trial":
-			if (licence.DaysLeft == 1)
-			{
-				return Strings.Format("Mini.About.TrialDay", text);
-			}
-			return Strings.Format("Mini.About.TrialDays", text, licence.DaysLeft);
-		case "trialOver":
-			return Strings.Format("Mini.About.TrialEnded", text);
-		default:
-			return Strings.Format("Mini.About.Version", text);
-		}
 	}
 
 	private void ShowAboutRecord()
@@ -4326,28 +4305,6 @@ public sealed class MiniShell : UserControl
 			Spacing = 14.0
 		};
 		stackPanel.Children.Add(AboutHeader());
-		Border code = new Border();
-		StackPanel item = ShownWhen(Kit.Group(look, L("General.Melora"), null, code), delegate
-		{
-			LicenceState licence = App.State.Licence;
-			return (object)licence != null && !(licence.Status == "free");
-		});
-		string shownKey = "";
-		binds.Add(delegate
-		{
-			LicenceState licence = App.State.Licence;
-			if ((object)licence != null)
-			{
-				string text = $"{licence.Status}|{licence.DaysLeft}|{licence.Code}|{licence.Problem}|{licence.Working}";
-				if (!(text == shownKey))
-				{
-					shownKey = text;
-					code.Child = CodeRow(licence);
-				}
-			}
-		});
-		stackPanel.Children.Add(item);
-		stackPanel.Children.Add(UpdateGroup());
 		Grid grid = new Grid
 		{
 			ColumnSpacing = 8.0,
@@ -4384,6 +4341,7 @@ public sealed class MiniShell : UserControl
 		{
 			Command("open", null, "welcome");
 		})));
+		stackPanel.Children.Add(UpdateGroup());
 		StackPanel stackPanel3 = new StackPanel
 		{
 			Orientation = Orientation.Horizontal,
@@ -4527,44 +4485,6 @@ public sealed class MiniShell : UserControl
 		Grid grid = Kit.Spinner(!look.Dark);
 		grid.Tag = "spinner";
 		return grid;
-	}
-
-	private StackPanel CodeRow(LicenceState lic)
-	{
-		StackPanel stackPanel = new StackPanel();
-		string status = lic.Status;
-		if (!(status == "activated"))
-		{
-			if (status == "trial")
-			{
-				stackPanel.Children.Add(Kit.Row(look, L("Code.Trial"), (lic.DaysLeft == 1) ? L("Code.DayLeft") : string.Format(L("Code.DaysLeft"), lic.DaysLeft), "gift.fill", Kit.Button(look, L("Code.Enter"), delegate
-				{
-					Command("open", null, "code");
-				})));
-			}
-			else
-			{
-				stackPanel.Children.Add(Kit.Row(look, L("Code.Ended"), L("Code.EndedDetail"), "pause.circle.fill", Kit.Button(look, L("Code.Enter"), delegate
-				{
-					Command("open", null, "code");
-				})));
-			}
-		}
-		else
-		{
-			stackPanel.Children.Add(Kit.Row(look, L("Code.Yours"), lic.Code, "checkmark.seal.fill", Kit.Button(look, lic.Working ? L("Code.TurningOff") : L("Code.TurnOff"), delegate
-			{
-				Command("deactivate");
-			}, !lic.Working)));
-			string problem = lic.Problem;
-			if (problem != null)
-			{
-				TextBlock textBlock = Kit.Text(Strings.Get("Licence.Problem." + problem), 10.5, Kit.Regular, Look.Brush(Look.Red), wrap: true);
-				textBlock.Margin = new Thickness(12.0, 0.0, 12.0, 8.0);
-				stackPanel.Children.Add(textBlock);
-			}
-		}
-		return stackPanel;
 	}
 
 	private StackPanel ThemeChoice(string name)

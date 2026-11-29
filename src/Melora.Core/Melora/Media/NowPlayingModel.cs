@@ -20,7 +20,7 @@ public sealed class NowPlayingModel
 
 	private (bool value, DateTimeOffset until)? expectedShuffle;
 
-	private DateTimeOffset? expectedSeek;
+	private (DateTimeOffset Until, bool Sticky)? expectedSeek;
 
 	private (double duration, DateTimeOffset until)? carried;
 
@@ -69,15 +69,16 @@ public sealed class NowPlayingModel
 		}
 		Track track = Track;
 		double num = PositionAt(now);
-		DateTimeOffset? dateTimeOffset = expectedSeek;
-		if (dateTimeOffset.HasValue)
+		(DateTimeOffset, bool)? tuple2 = expectedSeek;
+		if (tuple2.HasValue)
 		{
-			DateTimeOffset valueOrDefault3 = dateTimeOffset.GetValueOrDefault();
-			if (chosen == null || now > valueOrDefault3 || !SameSong(chosen, track) || Math.Abs(chosen.Position - num) <= 2.0)
+			(DateTimeOffset, bool) valueOrDefault3 = tuple2.GetValueOrDefault();
+			bool flag = chosen != null && Math.Abs(chosen.Position - num) <= 2.0;
+			if (chosen == null || now > valueOrDefault3.Item1 || !SameSong(chosen, track) || (flag && !valueOrDefault3.Item2))
 			{
 				expectedSeek = null;
 			}
-			else
+			else if (!flag)
 			{
 				chosen = chosen with
 				{
@@ -85,10 +86,10 @@ public sealed class NowPlayingModel
 				};
 			}
 		}
-		(double, DateTimeOffset)? tuple2 = carried;
-		if (tuple2.HasValue)
+		(double, DateTimeOffset)? tuple3 = carried;
+		if (tuple3.HasValue)
 		{
-			(double, DateTimeOffset) valueOrDefault4 = tuple2.GetValueOrDefault();
+			(double, DateTimeOffset) valueOrDefault4 = tuple3.GetValueOrDefault();
 			if (chosen == null || now > valueOrDefault4.Item2 || !SameSong(chosen, track) || chosen.Duration != valueOrDefault4.Item1)
 			{
 				carried = null;
@@ -120,22 +121,36 @@ public sealed class NowPlayingModel
 			anchorPosition = chosen.Position;
 			anchorDate = now;
 		}
+		DateTimeOffset dateTimeOffset;
+		DateTimeOffset valueOrDefault5;
 		if ((object)chosen != null && !chosen.Playing)
 		{
-			dateTimeOffset = PausedSince;
-			DateTimeOffset valueOrDefault5 = dateTimeOffset.GetValueOrDefault();
-			if (!dateTimeOffset.HasValue)
+			DateTimeOffset? pausedSince = PausedSince;
+			valueOrDefault5 = pausedSince.GetValueOrDefault();
+			if (!pausedSince.HasValue)
 			{
-				valueOrDefault5 = (((object)track != null && track.Video && !chosen.Video) ? DateTimeOffset.MinValue : now);
-				DateTimeOffset? pausedSince = valueOrDefault5;
-				PausedSince = pausedSince;
-				return num2;
+				if ((object)track != null)
+				{
+					Track track2 = track;
+					if (track2.Video || (track2.Playing && track2.App != chosen.App))
+					{
+						dateTimeOffset = DateTimeOffset.MinValue;
+						goto IL_0364;
+					}
+				}
+				dateTimeOffset = now;
+				goto IL_0364;
 			}
 		}
 		else
 		{
 			PausedSince = null;
 		}
+		return num2;
+		IL_0364:
+		valueOrDefault5 = dateTimeOffset;
+		DateTimeOffset? pausedSince2 = valueOrDefault5;
+		PausedSince = pausedSince2;
 		return num2;
 	}
 
@@ -258,11 +273,21 @@ public sealed class NowPlayingModel
 		}
 	}
 
-	public void BeginSeek(double seconds, DateTimeOffset now)
+	public void BeginSeek(double seconds, DateTimeOffset now, TimeSpan? hold = null)
 	{
 		anchorPosition = Math.Max(0.0, seconds);
 		anchorDate = now;
-		expectedSeek = now + Expectation;
+		(DateTimeOffset, bool) value;
+		if (hold.HasValue)
+		{
+			TimeSpan valueOrDefault = hold.GetValueOrDefault();
+			value = (now + valueOrDefault, true);
+		}
+		else
+		{
+			value = (now + Expectation, false);
+		}
+		expectedSeek = value;
 	}
 
 	public double VideoJump(bool forward, DateTimeOffset now)

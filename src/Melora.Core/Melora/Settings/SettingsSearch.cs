@@ -57,7 +57,7 @@ public static class SettingsSearch
 			new Term("gallery choose", "Mini.Lock.Picture"),
 			new Term("clock time date font fonts weekday day aa", "Mini.Lock.Clock")
 		}),
-		new Place("Desktop", "Mini.Page.Desktop", new string[6] { "Mini.Desktop.", "Mini.DesktopStyle.", "Mini.Clock.", "Mini.ClockStyle.", "Mini.DesktopPlayer.", "Taskbar." }, new Term[9]
+		new Place("Desktop", "Mini.Page.Desktop", new string[6] { "Mini.Desktop.", "Mini.DesktopStyle.", "Mini.Clock.", "Mini.ClockStyle.", "Mini.DesktopPlayer.", "Taskbar." }, new Term[10]
 		{
 			new Term("scene turntable vinyl record aura sleeve wallpaper", "Mini.Desktop.Switch"),
 			new Term("clock time date seconds widget", "Mini.Clock.Switch"),
@@ -67,7 +67,8 @@ public static class SettingsSearch
 			new Term("desktop player", "Mini.DesktopPlayer.Switch"),
 			new Term("under below beneath clock", "Mini.DesktopPlayer.UnderClock"),
 			new Term("taskbar task bar transparent translucent translucenttb blur acrylic", "Taskbar.Switch"),
-			new Term("maximized maximised window start search", "Taskbar.When")
+			new Term("maximized maximised window start search", "Taskbar.When"),
+			new Term("live wallpaper always keep scene nothing playing desktop", "Mini.Desktop.LiveAlways")
 		}),
 		new Place("WallpaperEffects", "Mini.Page.WallpaperEffects", new string[1] { "Mini.WallpaperFx." }, new Term[4]
 		{
@@ -106,9 +107,8 @@ public static class SettingsSearch
 		{
 			new Term("monitors monitor screens screen multiple second external")
 		}),
-		new Place("General", "Mini.Page.General", new string[6] { "Mini.General.", "Mini.Theme.", "Mini.Performance.", "Mini.About.", "Mini.Code.", "Mini.Updates." }, new Term[10]
+		new Place("General", "Mini.Page.General", new string[5] { "Mini.General.", "Mini.Theme.", "Mini.Performance.", "Mini.About.", "Mini.Updates." }, new Term[9]
 		{
-			new Term("licence license code key activate activation trial buy purchase price pay serial"),
 			new Term("updates update upgrade version download new", "Mini.Updates.Title"),
 			new Term("theme look appearance dark light mode", "Mini.General.Look"),
 			new Term("login startup boot autostart", "Mini.General.Login"),

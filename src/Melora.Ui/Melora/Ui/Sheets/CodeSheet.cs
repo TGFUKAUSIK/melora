@@ -170,7 +170,7 @@ public sealed class CodeSheet
 		TextBox field = new TextBox
 		{
 			Text = typed,
-			PlaceholderText = "NDL-XXXX-XXXX-XXXX-XXXX",
+			PlaceholderText = "MLRA-XXXX-XXXX-XXXX-XXXX",
 			FontFamily = new FontFamily("ms-appx:///Assets/Fonts/JetBrainsMono.ttf#JetBrains Mono"),
 			FontSize = 14.0,
 			TextAlignment = TextAlignment.Center,

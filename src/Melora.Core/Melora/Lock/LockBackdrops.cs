@@ -56,7 +56,7 @@ public static class LockBackdrops
 
 	public static LiveSceneKind? DesktopLive(MeloraSettings s, bool music, bool allowed, string? licence)
 	{
-		if (!(s.DesktopTurntable && music && allowed) || DesktopStyles.Parse(s.DesktopStyle) != DesktopStyle.Live)
+		if (DesktopStyles.Parse(s.DesktopStyle) != DesktopStyle.Live || !DesktopScenes.Shows(s, music, allowed))
 		{
 			return null;
 		}

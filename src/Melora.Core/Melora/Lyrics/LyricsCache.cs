@@ -37,6 +37,8 @@ public sealed class LyricsCache(string folder)
 
 	public static readonly TimeSpan MissingFor = TimeSpan.FromDays(7);
 
+	public const string KeptStep = "kept on this PC";
+
 	private static readonly DateTimeOffset Reference = new DateTimeOffset(2001, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
 	public string Folder { get; } = folder;

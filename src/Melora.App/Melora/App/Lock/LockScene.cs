@@ -179,6 +179,8 @@ internal sealed class LockScene : IDisposable
 
 	private bool wordStageFailed;
 
+	private bool wordStageMaking;
+
 	private bool lastStage;
 
 	private int wordStageRebuilds;
@@ -292,7 +294,11 @@ internal sealed class LockScene : IDisposable
 		{
 			if (WantStage)
 			{
-				return wordStage != null;
+				if (wordStage == null)
+				{
+					return wordStageMaking;
+				}
+				return true;
 			}
 			return false;
 		}
@@ -745,38 +751,25 @@ internal sealed class LockScene : IDisposable
 	private void ShowWordStage()
 	{
 		bool flag = (lastStage = WantStage);
-		if (flag && wordStage == null && !wordStageFailed)
+		if (flag && wordStage == null && !wordStageMaking && !wordStageFailed)
 		{
 			Func<double, bool, Artwork?, LyricsFrame?> frame = WordFrame;
-			if (frame != null)
+			if (frame != null && queue != null)
 			{
 				Anchor();
-				wordStage = LyricsStage.TryCreate(delegate
+				wordStageMaking = true;
+				LyricsStage.CreateOn(queue, delegate
 				{
 					WordAnchor wordAnchor = this.wordAnchor;
 					double arg = wordAnchor.Position + (wordAnchor.Playing ? (DateTimeOffset.Now - wordAnchor.At).TotalSeconds : 0.0);
 					return frame(arg, wordAnchor.Playing, wordAnchor.Art);
-				}, (int)Math.Round(w * scale), (int)Math.Round(h * scale), p.Fonts);
-				if (wordStage == null)
+				}, (int)Math.Round(w * scale), (int)Math.Round(h * scale), p.Fonts, visible: true, delegate(LyricsStage? made)
 				{
-					wordStageFailed = true;
-					return;
-				}
-				LyricsStage made = wordStage;
-				wordStage.DeviceLost += delegate
-				{
-					queue?.TryEnqueue(delegate
+					Guard.Run("Melora lock: the words' stage", delegate
 					{
-						Guard.Run("Melora lock: words' device lost", delegate
-						{
-							WordStageLost(made);
-						});
+						WordStageMade(made);
 					});
-				};
-				wordSprite = c.CreateSpriteVisual();
-				wordSprite.Size = new Vector2(w, h);
-				wordSprite.Brush = wordStage.Brush(c);
-				Root.Children.InsertAbove(wordSprite, wallpaper);
+				});
 			}
 		}
 		if (wordStage != null && !(wordSprite == null))
@@ -789,11 +782,49 @@ internal sealed class LockScene : IDisposable
 		}
 	}
 
+	private void WordStageMade(LyricsStage? made)
+	{
+		wordStageMaking = false;
+		if (disposed)
+		{
+			if (made != null)
+			{
+				LyricsStage.Release(made);
+			}
+			return;
+		}
+		if (made == null)
+		{
+			wordStageFailed = true;
+			Place(animated: true);
+			return;
+		}
+		wordStage = made;
+		made.DeviceLost += delegate
+		{
+			queue?.TryEnqueue(delegate
+			{
+				Guard.Run("Melora lock: words' device lost", delegate
+				{
+					WordStageLost(made);
+				});
+			});
+		};
+		wordSprite = c.CreateSpriteVisual();
+		wordSprite.Size = new Vector2(w, h);
+		wordSprite.Opacity = 0f;
+		wordSprite.Brush = made.Brush(c);
+		Root.Children.InsertAbove(wordSprite, wallpaper);
+		Anchor();
+		made.Poke();
+		UpdateWordStage();
+	}
+
 	private void WordStageLost(LyricsStage lostOne)
 	{
 		if (wordStage == lostOne)
 		{
-			lostOne.Dispose();
+			LyricsStage.Release(lostOne);
 			wordStage = null;
 			if (wordSprite != null)
 			{

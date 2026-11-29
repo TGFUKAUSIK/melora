@@ -309,7 +309,7 @@ internal static class RenderCli
 		["system"] = 0.4
 	};
 
-	private const string ACode = "NDL-7Q4K-M2XP-9WRT-HB3C";
+	private const string ACode = "MLRA-7Q4K-M2XP-9WRT-HB3C";
 
 	private static readonly DisplayInfo[] TwoScreens = new DisplayInfo[2]
 	{
@@ -793,7 +793,7 @@ internal static class RenderCli
 			Settings = Settings(),
 			Login = true,
 			Licence = (licence ?? new LicenceState("free", 0, null, null)),
-			Update = (update ?? new UpdateState("upToDate", "1.0.8", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
+			Update = (update ?? new UpdateState("upToDate", "1.0.1", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
 			Mixer = PosedMixer()
 		};
 	}
@@ -943,7 +943,7 @@ internal static class RenderCli
 			s.Weather = true;
 			s.WeatherCity = "Valencia";
 		});
-		array[31] = new MiniPose("desktop-live", Dark: true, MiniShell.Page.Desktop, "album", new LicenceState("activated", 0, "NDL-7Q4K-M2XP-9WRT-HB3C", null), "livePicker", null, delegate(MeloraSettings s)
+		array[31] = new MiniPose("desktop-live", Dark: true, MiniShell.Page.Desktop, "album", new LicenceState("activated", 0, "MLRA-7Q4K-M2XP-9WRT-HB3C", null), "livePicker", null, delegate(MeloraSettings s)
 		{
 			s.DesktopTurntable = true;
 			s.DesktopStyle = "live";
@@ -962,7 +962,7 @@ internal static class RenderCli
 			s.DesktopStyle = "live";
 			s.LiveScene = "sea";
 		});
-		array[34] = new MiniPose("desktop-live-software", Dark: true, MiniShell.Page.Desktop, "album", new LicenceState("activated", 0, "NDL-7Q4K-M2XP-9WRT-HB3C", null), "livePicker", null, delegate(MeloraSettings s)
+		array[34] = new MiniPose("desktop-live-software", Dark: true, MiniShell.Page.Desktop, "album", new LicenceState("activated", 0, "MLRA-7Q4K-M2XP-9WRT-HB3C", null), "livePicker", null, delegate(MeloraSettings s)
 		{
 			s.DesktopTurntable = true;
 			s.DesktopStyle = "live";
@@ -987,7 +987,7 @@ internal static class RenderCli
 		array[39] = new MiniPose("glow", Dark: true, MiniShell.Page.BeatGlow);
 		array[40] = new MiniPose("general", Dark: true, MiniShell.Page.General);
 		array[41] = new MiniPose("general-trial", Dark: true, MiniShell.Page.General, "album", new LicenceState("trial", 5, null, null));
-		array[42] = new MiniPose("general-yours", Dark: true, MiniShell.Page.General, "album", new LicenceState("activated", 0, "NDL-7Q4K-M2XP-9WRT-HB3C", null));
+		array[42] = new MiniPose("general-yours", Dark: true, MiniShell.Page.General, "album", new LicenceState("activated", 0, "MLRA-7Q4K-M2XP-9WRT-HB3C", null));
 		array[43] = new MiniPose("lyrics", Dark: true, MiniShell.Page.Lyrics);
 		array[44] = new MiniPose("lyrics-own", Dark: true, MiniShell.Page.Lyrics);
 		array[45] = new MiniPose("keys", Dark: true, MiniShell.Page.Keys);
@@ -1042,7 +1042,7 @@ internal static class RenderCli
 		array[68] = new MiniPose("tour-4", Dark: true, MiniShell.Page.Island, "album", null, null, 4);
 		array[69] = new MiniPose("tour-5", Dark: true, MiniShell.Page.Island, "album", null, null, 5);
 		array[70] = new MiniPose("tour-6", Dark: true, MiniShell.Page.Home, "album", null, null, 6);
-		array[71] = new MiniPose("tour-7", Dark: true, MiniShell.Page.Desktop, "album", Step: 7, Licence: new LicenceState("activated", 0, "NDL-7Q4K-M2XP-9WRT-HB3C", null));
+		array[71] = new MiniPose("tour-7", Dark: true, MiniShell.Page.Desktop, "album", Step: 7, Licence: new LicenceState("activated", 0, "MLRA-7Q4K-M2XP-9WRT-HB3C", null));
 		array[72] = new MiniPose("tour-7-trial", Dark: true, MiniShell.Page.Desktop, "album", Step: 7, Licence: new LicenceState("trial", 5, null, null));
 		array[73] = new MiniPose("tour-8", Dark: true, MiniShell.Page.Desktop, "album", null, null, 8);
 		array[74] = new MiniPose("tour-9", Dark: true, MiniShell.Page.Sound, "album", null, null, 9);
@@ -1328,9 +1328,9 @@ internal static class RenderCli
 		(string, LicenceState, string)[] array = new(string, LicenceState, string)[4]
 		{
 			("trial", new LicenceState("trial", 5, null, null), ""),
-			("over", new LicenceState("trialOver", 0, null, "WrongCode"), "NDL-7Q4K-M2XP-9WRT-HB3C"),
-			("yours", new LicenceState("activated", 0, "NDL-7Q4K-M2XP-9WRT-HB3C", null), ""),
-			("mac", new LicenceState("trialOver", 0, null, "MacCode"), "NDL-7Q4K-M2XP-9WRT-HB3C")
+			("over", new LicenceState("trialOver", 0, null, "WrongCode"), "MLRA-7Q4K-M2XP-9WRT-HB3C"),
+			("yours", new LicenceState("activated", 0, "MLRA-7Q4K-M2XP-9WRT-HB3C", null), ""),
+			("mac", new LicenceState("trialOver", 0, null, "MacCode"), "MLRA-7Q4K-M2XP-9WRT-HB3C")
 		};
 		(string name, LicenceState licence, string typed)[] array2 = array;
 		for (int i = 0; i < array2.Length; i++)
@@ -1347,7 +1347,7 @@ internal static class RenderCli
 	{
 		MeloraRelease release = new MeloraRelease
 		{
-			Version = "1.0.8",
+			Version = "1.0.1",
 			Build = 10,
 			Size = 6300000L,
 			Added = new List<string>(6) { "**Updates in the notch**: new versions come to you, one click to install", "**What's New**: after each update, what changed shows in the notch", "**Lyrics**: Stars draws its lines more smoothly", "**Lock screen**: the clock fits the cover's colours", "Repeat One repeats just the current song", "A Check for Updates item in the menu" },
@@ -1355,11 +1355,11 @@ internal static class RenderCli
 		};
 		(string, UpdateState)[] array = new(string, UpdateState)[5]
 		{
-			("available", new UpdateState("available", "1.0.8", release, 0L, 0L, null, null, AutoCheck: true)),
-			("downloading", new UpdateState("downloading", "1.0.8", release, 2400000L, 6300000L, null, null, AutoCheck: true)),
-			("failed", new UpdateState("failed", "1.0.8", release, 0L, 0L, "The update isn't signed by Melora's maker, so it wasn't installed.", null, AutoCheck: true)),
-			("current", new UpdateState("upToDate", "1.0.8", null, 0L, 0L, null, null, AutoCheck: true)),
-			("nofeed", new UpdateState("upToDate", "1.0.8", null, 0L, 0L, Strings.Get("Update.NoFeed"), null, AutoCheck: true))
+			("available", new UpdateState("available", "1.0.1", release, 0L, 0L, null, null, AutoCheck: true)),
+			("downloading", new UpdateState("downloading", "1.0.1", release, 2400000L, 6300000L, null, null, AutoCheck: true)),
+			("failed", new UpdateState("failed", "1.0.1", release, 0L, 0L, "The update isn't signed by Melora's maker, so it wasn't installed.", null, AutoCheck: true)),
+			("current", new UpdateState("upToDate", "1.0.1", null, 0L, 0L, null, null, AutoCheck: true)),
+			("nofeed", new UpdateState("upToDate", "1.0.1", null, 0L, 0L, Strings.Get("Update.NoFeed"), null, AutoCheck: true))
 		};
 		(string name, UpdateState state)[] array2 = array;
 		for (int i = 0; i < array2.Length; i++)
@@ -1377,7 +1377,7 @@ internal static class RenderCli
 		}
 		MeloraRelease item = new MeloraRelease
 		{
-			Version = "1.0.8",
+			Version = "1.0.1",
 			Build = 10,
 			Highlights = new List<MeloraRelease.Highlight>(4)
 			{
@@ -1400,8 +1400,8 @@ internal static class RenderCli
 				Console.Error.WriteLine("no Assets\\WhatsNew.json: update-whatsnew.png left out");
 				continue;
 			}
-			Size sheet = WhatsNewSheet.Size(MeloraRelease);
-			await Sheet(stage, WhatsNewSheet.Posed(MeloraRelease), sheet, new Size(sheet.Width + 60.0, sheet.Height + 40.0));
+			var (content, sheet) = WhatsNewSheet.Posed(MeloraRelease);
+			await Sheet(stage, content, sheet, new Size(sheet.Width + 60.0, sheet.Height + 40.0));
 			await stage.Save(Path.Combine(folder, "update-" + name + ".png"));
 		}
 	}
@@ -1564,7 +1564,7 @@ internal static class RenderCli
 		App.Pose(State());
 		MeloraRelease MeloraRelease = new MeloraRelease
 		{
-			Version = "1.0.8",
+			Version = "1.0.1",
 			Highlights = new List<MeloraRelease.Highlight>(4)
 			{
 				new MeloraRelease.Highlight("arrow.down.circle", "Updates in the Notch", "New versions come to you."),
@@ -1573,9 +1573,9 @@ internal static class RenderCli
 				new MeloraRelease.Highlight("repeat.1", "Repeat One", "Repeat just this song.")
 			}
 		};
-		Size size = WhatsNewSheet.Size(MeloraRelease);
+		var (content, size) = WhatsNewSheet.Posed(MeloraRelease);
 		NotchSheetWindow window = new NotchSheetWindow(size);
-		window.SetContent(WhatsNewSheet.Posed(MeloraRelease));
+		window.SetContent(content);
 		nint hwnd = WindowNative.GetWindowHandle(window);
 		window.Open(new int[4] { -31600, -32000, 185, 32 }, activate: false);
 		await Task.Delay(1800);
@@ -2112,7 +2112,7 @@ internal static class RenderCli
 	{
 		App.Pose(State());
 		string licence = "trial";
-		string root = Path.Combine(Path.GetTempPath(), "needle-wallpapers-render");
+		string root = Path.Combine(Path.GetTempPath(), "melora-wallpapers-render");
 		WallpaperGallery store;
 		WallpaperView view;
 		using (HttpClient http = new HttpClient
@@ -2168,15 +2168,15 @@ internal static class RenderCli
 			licence = "activated";
 			store.Pose(null, store.Items.FirstOrDefault()?.Id);
 			await Write("gallery-tabs");
-			store.Pose("Ambient", "needle-misty-redwoods");
+			store.Pose("Ambient", "melora-misty-redwoods");
 			await Write("gallery-ambient");
-			store.Pose("Space", "needle-ringed-planet");
+			store.Pose("Space", "melora-ringed-planet");
 			await Write("gallery-space");
-			store.Select(store.Shown.First((Wallpaper wallpaper) => wallpaper.Id == "needle-synthwave-horizon"));
+			store.Select(store.Shown.First((Wallpaper wallpaper) => wallpaper.Id == "melora-synthwave-horizon"));
 			await Write("gallery-space-picked");
-			string originalKept = Path.Combine(files.Library, "needle-ringed-planet.jpg");
+			string originalKept = Path.Combine(files.Library, "melora-ringed-planet.jpg");
 			File.Delete(originalKept);
-			store.Pose("Space", "needle-ringed-planet");
+			store.Pose("Space", "melora-ringed-planet");
 			await store.ApplyAsync();
 			Console.WriteLine("bundled full file: " + (File.Exists(originalKept) ? new FileInfo(originalKept).Length.ToString(CultureInfo.InvariantCulture) : "missing") + " problem: " + (store.Problem ?? "none"));
 			WallpaperView thin = new WallpaperView(store, files, 930.0, delegate
@@ -2187,14 +2187,14 @@ internal static class RenderCli
 			{
 				PlainRow = true
 			};
-			store.Pose("Painted", "needle-valley-cabin");
+			store.Pose("Painted", "melora-valley-cabin");
 			await stage.Show(thin, 930.0, Math.Round(604.5), Look.Brush(Colors.Black));
 			foreach (Wallpaper w in store.Shown.Take(9).ToList())
 			{
 				await thin.LoadThumbnail(w);
 				await thin.LoadPreview(w);
 			}
-			store.Pose("Painted", "needle-valley-cabin");
+			store.Pose("Painted", "melora-valley-cabin");
 			await stage.Save(Path.Combine(folder, "gallery-narrow.png"), 0.6);
 			thin.Detach();
 			BundledWallpapers files2 = new BundledWallpapers(new WallpaperFiles(http, new Uri("http://127.0.0.1:9/"), root));
@@ -2241,7 +2241,7 @@ internal static class RenderCli
 			}, delegate
 			{
 			}, 2.0, 33554432L);
-			store.Pose(null, "needle-ringed-planet");
+			store.Pose(null, "melora-ringed-planet");
 			await stage.Show(longRow, 1200.0, height, Look.Brush(Colors.Black));
 			await longRow.LoadThumbnails(store.Shown);
 			Wallpaper selected2 = store.Selected;
@@ -2285,7 +2285,7 @@ internal static class RenderCli
 	private static async Task GalleryMemory(Stage stage, string folder)
 	{
 		List<string> lines = new List<string>();
-		string text = Path.Combine(Path.GetTempPath(), "needle-wallpapers-render");
+		string text = Path.Combine(Path.GetTempPath(), "melora-wallpapers-render");
 		KeptPaintings keptPaintings = KeptPaintings.In(text);
 		BundledWallpapers files = new BundledWallpapers(keptPaintings);
 		if (keptPaintings.Ids.Count + files.Own.Items.Count < 3)
@@ -2394,7 +2394,7 @@ internal static class RenderCli
 		LicenceState licence = new LicenceState("free", 0, null, null);
 		LicenceState licence2 = new LicenceState("trial", 2, null, null);
 		LicenceState licence3 = new LicenceState("trialOver", 0, null, null);
-		LicenceState licence4 = new LicenceState("activated", 0, "NDL-7Q4K-M2XP-9WRT-HB3C", null);
+		LicenceState licence4 = new LicenceState("activated", 0, "MLRA-7Q4K-M2XP-9WRT-HB3C", null);
 		NowPose[] array = new NowPose[21]
 		{
 			new NowPose("np-song", Dark: true, licence),

@@ -37,6 +37,16 @@ public sealed class LyricsFeed
 
 	private Track? waiting;
 
+	private Track? latest;
+
+	private bool latestKnown;
+
+	private readonly HashSet<string> rechecked = new HashSet<string>();
+
+	private LyricsLookup.Result? recheckWaits;
+
+	private string? checking;
+
 	private string toldFor = "";
 
 	public string Key => key;
@@ -74,13 +84,24 @@ public sealed class LyricsFeed
 		{
 			Cancel();
 			waiting = null;
+			recheckWaits = null;
+			latest = null;
 			key = "";
 			Set(Array.Empty<LyricLine>(), LyricsStatus.None, "");
 			return;
 		}
+		latest = t;
+		lengthKnown = lengthKnown && t.Duration > 0.0;
+		latestKnown = lengthKnown;
 		if (k == key)
 		{
-			if (!(waiting == null))
+			LyricsLookup.Result result = recheckWaits;
+			if ((object)result != null && lengthKnown)
+			{
+				recheckWaits = null;
+				Recheck(t, k, result);
+			}
+			else if (!(waiting == null))
 			{
 				if (lengthKnown)
 				{
@@ -96,6 +117,7 @@ public sealed class LyricsFeed
 		}
 		key = k;
 		waiting = null;
+		recheckWaits = null;
 		if (!lengthKnown && Kept(k, t) == null)
 		{
 			Cancel();
@@ -109,14 +131,14 @@ public sealed class LyricsFeed
 					if ((object)track != null)
 					{
 						waiting = null;
-						Fetch(track, 0);
+						Fetch(track, 0, lengthKnown: false);
 					}
 				}
 			});
 		}
 		else
 		{
-			Fetch(t, 0);
+			Fetch(t, 0, lengthKnown);
 		}
 	}
 
@@ -126,6 +148,11 @@ public sealed class LyricsFeed
 		retry = null;
 		asking?.Cancel();
 		asking = null;
+		if (checking != null)
+		{
+			rechecked.Remove(checking);
+		}
+		checking = null;
 	}
 
 	private LyricsLookup.Result? Kept(string k, Track t)
@@ -139,7 +166,7 @@ public sealed class LyricsFeed
 		return result;
 	}
 
-	private void Fetch(Track t, int attempt)
+	private void Fetch(Track t, int attempt, bool lengthKnown = true)
 	{
 		Cancel();
 		string k = key;
@@ -147,21 +174,35 @@ public sealed class LyricsFeed
 		if ((object)result != null)
 		{
 			Set(result.Lines, result.Status, result.Step);
-			return;
+			if (RecheckDue(k, result))
+			{
+				if (lengthKnown)
+				{
+					Recheck(t, k, result);
+				}
+				else
+				{
+					recheckWaits = result;
+				}
+			}
 		}
-		if (attempt == 0)
+		else
 		{
-			Set(Array.Empty<LyricLine>(), LyricsStatus.Loading, "");
+			if (attempt == 0)
+			{
+				Set(Array.Empty<LyricLine>(), LyricsStatus.Loading, "");
+			}
+			CancellationTokenSource cancellationTokenSource = (asking = new CancellationTokenSource());
+			Ask(t, attempt, k, lengthKnown ? t.Duration : 0.0, cancellationTokenSource.Token);
 		}
-		Ask(t, attempt, k, (asking = new CancellationTokenSource()).Token);
 	}
 
-	private async Task Ask(Track t, int attempt, string k, CancellationToken cancel)
+	private async Task Ask(Track t, int attempt, string k, double duration, CancellationToken cancel)
 	{
 		LyricsLookup.Result answer;
 		try
 		{
-			answer = await find(t.Title, t.Artist, t.Duration, cancel);
+			answer = await find(t.Title, t.Artist, duration, cancel);
 		}
 		catch (OperationCanceledException)
 		{
@@ -197,9 +238,86 @@ public sealed class LyricsFeed
 		{
 			if (key == k)
 			{
-				Fetch(t, attempt + 1);
+				Fetch(latest ?? t, attempt + 1, latestKnown);
 			}
 		});
+	}
+
+	private bool RecheckDue(string k, LyricsLookup.Result r)
+	{
+		if (cache != null && r.Status == LyricsStatus.Plain && r.Step == "kept on this PC")
+		{
+			return !rechecked.Contains(k);
+		}
+		return false;
+	}
+
+	public static bool TakesOver(LyricsLookup.Result kept, LyricsLookup.Result fresh)
+	{
+		if (kept.Status == LyricsStatus.Plain && fresh.Status == LyricsStatus.Synced && fresh.LengthMatched)
+		{
+			return LyricsLookup.SameWords(kept.Lines, fresh.Lines);
+		}
+		return false;
+	}
+
+	private void Recheck(Track t, string k, LyricsLookup.Result kept)
+	{
+		Cancel();
+		rechecked.Add(k);
+		checking = k;
+		Upgrade(t, k, kept, (asking = new CancellationTokenSource()).Token);
+	}
+
+	private async Task Upgrade(Track t, string k, LyricsLookup.Result kept, CancellationToken cancel)
+	{
+		LyricsLookup.Result answer;
+		try
+		{
+			answer = await find(t.Title, t.Artist, t.Duration, cancel);
+		}
+		catch (OperationCanceledException)
+		{
+			return;
+		}
+		catch (Exception ex2)
+		{
+			Log.Warn("lyrics lookup failed: " + ex2.Message);
+			answer = new LyricsLookup.Result(Array.Empty<LyricLine>(), LyricsStatus.Unavailable, "unreachable");
+		}
+		if (key != k || cancel.IsCancellationRequested)
+		{
+			return;
+		}
+		checking = null;
+		if (answer.Status == LyricsStatus.Unavailable)
+		{
+			rechecked.Remove(k);
+		}
+		else
+		{
+			if (!TakesOver(kept, answer))
+			{
+				return;
+			}
+			answer = answer with
+			{
+				Step = answer.Step + ", re-checked"
+			};
+			if (found.Count > 300)
+			{
+				found.Clear();
+			}
+			found[k] = answer;
+			Set(answer.Lines, answer.Status, answer.Step);
+			if (cache != null)
+			{
+				Task.Run(delegate
+				{
+					cache.Save(answer, t.Title, t.Artist);
+				});
+			}
+		}
 	}
 
 	private void Set(IReadOnlyList<LyricLine> lines, LyricsStatus status, string step)

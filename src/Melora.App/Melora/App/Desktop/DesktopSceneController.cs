@@ -148,6 +148,8 @@ internal sealed class DesktopSceneController : IDisposable
 
 	private (Vector2 Fraction, float Zoom) liveShift = (Fraction: Vector2.Zero, Zoom: 1f);
 
+	private readonly LiveCoverSong coverSong = new LiveCoverSong();
+
 	private readonly ContainerVisual? host;
 
 	private readonly MonitorInfo? hostMonitor;
@@ -423,6 +425,7 @@ internal sealed class DesktopSceneController : IDisposable
 			{
 				live.SetPalette(liveSupport.PaletteOf(state.Art));
 			}
+			live.SetCover(state.Art);
 		}
 	}
 
@@ -560,20 +563,22 @@ internal sealed class DesktopSceneController : IDisposable
 		playChanged = track?.Title == state.Track?.Title && track?.Playing != state.Track?.Playing;
 		int num = state.Lyrics.Current(state.Position, state.Track?.Duration ?? 0.0);
 		state.Track = track;
+		coverSong.Song(track);
 		state.Position = position(DateTimeOffset.Now);
 		words?.SetTrack(track, position);
 		isOn = ((host != null) ? HostOn : s.DesktopTurntable);
 		hasMusic = music;
 		allowed = licenceAllowed;
+		bool flag3 = DesktopScenes.Shows(isOn, desktopStyle, host == null && s.LiveAlways, hasMusic, allowed);
 		if (flag)
 		{
 			state.Style = desktopStyle;
-			if (shown)
+			if (shown && flag3)
 			{
 				ChangeStyle();
 			}
 		}
-		SetShown(isOn && hasMusic && allowed);
+		SetShown(flag3);
 		if (shown && !flag && flag2)
 		{
 			Layout(DesktopLayout.ArmLift);
@@ -596,15 +601,22 @@ internal sealed class DesktopSceneController : IDisposable
 
 	public void SetArtwork(Artwork? art)
 	{
+		SetArtwork(art, state.Track);
+	}
+
+	public void SetArtwork(Artwork? art, Track? song)
+	{
 		Safely("artwork", delegate
 		{
 			if (art != state.Art)
 			{
+				bool sameSong = coverSong.Cover(art != null, song);
 				state.Art = art;
 				words?.SetArtwork(art);
 				if (live != null && liveSupport != null)
 				{
 					live.SetPalette(liveSupport.PaletteOf(art));
+					live.SetCover(art, sameSong);
 				}
 				if (shown)
 				{
@@ -978,7 +990,7 @@ internal sealed class DesktopSceneController : IDisposable
 		}
 		if (state.Style == DesktopStyle.Live && liveSupport != null && (host == null || HostedLive))
 		{
-			live = new DesktopLive(c, queue, liveSupport)
+			live = new DesktopLive(c, queue, liveSupport, monitor.Device)
 			{
 				StageChanged = delegate
 				{
@@ -989,7 +1001,7 @@ internal sealed class DesktopSceneController : IDisposable
 					});
 				}
 			};
-			styleLayer.Children.InsertAtTop(live.Root);
+			styleLayer.Children.InsertAtBottom(live.Root);
 			ApplyLive();
 			live.Resize(state.Width, state.Height, monitor.Bounds.Width, monitor.Bounds.Height);
 			if (host == null)

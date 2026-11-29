@@ -172,16 +172,18 @@
   <data name="Mini.LockScreen.SwitchDetail" xml:space="preserve"><value>Melora Lock: your music over the whole screen</value><comment>Mac: On the lock screen, while music plays. Windows (16.11.2026): the switch governs Melora Lock as a whole, which comes with no music too</comment></data>
   <data name="Mini.Desktop.Switch" xml:space="preserve"><value>Album on the Desktop</value></data>
   <data name="Mini.Desktop.SwitchDetail" xml:space="preserve"><value>Drag the cover out of the open island to put it there</value></data>
+  <data name="Mini.Desktop.LiveAlways" xml:space="preserve"><value>Use as Wallpaper</value><comment>Windows only (26.11.2026): the switch at the top of the Live Wallpaper group that keeps the scene on the desktop with nothing playing (liveAlways)</comment></data>
+  <data name="Mini.Desktop.LiveAlwaysDetail" xml:space="preserve"><value>The scene stays on your desktop even when nothing plays</value></data>
   <data name="Mini.BeatGlow.Switch" xml:space="preserve"><value>Beat Glow</value></data>
   <data name="Mini.BeatGlow.SwitchDetail" xml:space="preserve"><value>Light on your screen, flaring to the beat</value></data>
   <data name="Mini.Later" xml:space="preserve"><value>The rest of this page comes over from the Mac in a later step of the Windows version.</value><comment>shown only until the page is ported</comment></data>
-  <data name="Mini.General.Look" xml:space="preserve"><value>Look</value></data>
-  <data name="Mini.General.LookCaption" xml:space="preserve"><value>How this window looks.</value></data>
+  <data name="Mini.General.Look" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Mini.General.LookCaption" xml:space="preserve"><value>Themes and colors for this window.</value></data>
   <data name="Mini.Theme.album" xml:space="preserve"><value>Album</value></data>
   <data name="Mini.Theme.black" xml:space="preserve"><value>Black</value></data>
   <data name="Mini.Theme.white" xml:space="preserve"><value>White</value></data>
   <data name="Mini.Theme.glass" xml:space="preserve"><value>Glass</value></data>
-  <data name="Mini.General.Startup" xml:space="preserve"><value>Startup</value></data>
+  <data name="Mini.General.Startup" xml:space="preserve"><value>On Startup</value></data>
   <data name="Mini.General.Login" xml:space="preserve"><value>Open at Login</value></data>
   <data name="Mini.General.LoginDetail" xml:space="preserve"><value>Melora starts with Windows</value><comment>Mac: Melora starts with your Mac</comment></data>
   <!-- Windows only (14.11.2026, the owner): General → Screen Saver, Melora Lock as the Windows screen saver -->
@@ -199,7 +201,7 @@
   <data name="Mini.General.ScreenSaverChanged" xml:space="preserve"><value>Turned off: another screen saver was picked in Windows</value><comment>the person picked another screen saver in Windows' own settings while Melora's was in</comment></data>
   <data name="Mini.Lock.IdleScreenSaver" xml:space="preserve"><value>Off: Melora Lock is the screen saver</value><comment>under Lock When Idle while General's Screen Saver is on (Windows starts Melora Lock then)</comment></data>
   <!-- Windows only (M4): the tray mixer's shortcut, Windows' own volume indicator -->
-  <data name="Mini.General.Sound" xml:space="preserve"><value>Sound</value></data>
+  <data name="Mini.General.Sound" xml:space="preserve"><value>Sound &amp; Shortcuts</value></data>
   <data name="Mini.General.MixerHotkey" xml:space="preserve"><value>Mixer Shortcut</value></data>
   <data name="Mini.General.MixerHotkeyDetail" xml:space="preserve"><value>Opens the mixer by the tray icon</value></data>
   <data name="Mini.General.MixerHotkeyNone" xml:space="preserve"><value>None</value><comment>no shortcut set</comment></data>
@@ -208,7 +210,7 @@
   <data name="Mini.General.HotkeyTypes" xml:space="preserve"><value>On your keyboard these keys type {0}. Click the shortcut to choose others.</value><comment>under a shortcut Melora leaves unregistered because a keyboard layout on this PC types a character with its keys (AltGr is Ctrl+Alt on Windows); {0} is that character, e.g. ł (Windows only)</comment></data>
   <data name="Mini.General.HideSystemVolume" xml:space="preserve"><value>Hide Windows' Volume</value></data>
   <data name="Mini.General.HideSystemVolumeDetail" xml:space="preserve"><value>Only Melora shows the level as it changes</value></data>
-  <data name="Mini.General.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Mini.General.Help" xml:space="preserve"><value>Learn Melora</value></data>
   <data name="Mini.General.HowToUse" xml:space="preserve"><value>How to Use</value></data>
   <data name="Mini.General.HowToUseDetail" xml:space="preserve"><value>The welcome and its tour again</value></data>
   <data name="Mini.General.Quit" xml:space="preserve"><value>Quit Melora</value></data>
@@ -387,10 +389,10 @@
   <data name="Update.Title.installing" xml:space="preserve"><value>Installing…</value></data>
   <data name="Update.Title.failed" xml:space="preserve"><value>Couldn't Update</value></data>
   <data name="Update.Version" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="Update.Asking" xml:space="preserve"><value>Asking Meloramac.com about the newest Melora.</value></data>
+  <data name="Update.Asking" xml:space="preserve"><value>Asking melora.app about the newest Melora.</value></data>
   <data name="Update.Newest" xml:space="preserve"><value>You have the newest Melora. New versions show up here by themselves.</value></data>
   <data name="Update.FootInstall" xml:space="preserve"><value>Melora closes and opens again by itself once it's in. Your settings stay.</value></data>
-  <data name="Update.FootFrom" xml:space="preserve"><value>Updates come straight from Meloramac.com.</value></data>
+  <data name="Update.FootFrom" xml:space="preserve"><value>Updates come straight from melora.app.</value></data>
   <data name="Update.WhatsNewIn" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="Update.OneMore" xml:space="preserve"><value>and 1 more</value></data>
   <data name="Update.More" xml:space="preserve"><value>and {0} more</value></data>
@@ -401,10 +403,10 @@
   <data name="Update.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Update.TryAgain" xml:space="preserve"><value>Try Again</value></data>
   <data name="Update.Done" xml:space="preserve"><value>Done</value></data>
-  <data name="Update.Unreachable" xml:space="preserve"><value>Couldn't reach Meloramac.com. Check the internet and try again.</value></data>
+  <data name="Update.Unreachable" xml:space="preserve"><value>Couldn't reach melora.app. Check the internet and try again.</value></data>
   <data name="Update.NoFeed" xml:space="preserve"><value>There are no updates for Windows yet. Melora will look again by itself.</value></data>
-  <data name="Update.NotInstalled" xml:space="preserve"><value>Melora updates itself once it's installed. Run the installer from Meloramac.com.</value></data>
-  <data name="Update.Failed" xml:space="preserve"><value>The update couldn't be put in place. Try again, or download it from Meloramac.com.</value></data>
+  <data name="Update.NotInstalled" xml:space="preserve"><value>Melora updates itself once it's installed. Run the installer from melora.app.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>The update couldn't be put in place. Try again, or download it from melora.app.</value></data>
 
   <!-- the mixer (Windows only, spec 5.11, M4): the mini app's Sound page and the tray's popover -->
   <data name="Mixer.Title" xml:space="preserve"><value>Mixer</value></data>

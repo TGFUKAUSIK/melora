@@ -3,6 +3,7 @@ using System.Numerics;
 using Melora.Desktop;
 using Melora.Diagnostics;
 using Melora.Live;
+using Melora.Rendering;
 using Melora.Rendering.Live;
 using Windows.System;
 using Windows.UI.Composition;
@@ -21,6 +22,8 @@ internal sealed class DesktopLive : IDisposable
 
 	private readonly DispatcherQueueTimer remake;
 
+	private readonly string name;
+
 	private LiveStage? stage;
 
 	private CompositionSurfaceBrush? brush;
@@ -29,6 +32,8 @@ internal sealed class DesktopLive : IDisposable
 
 	private int pixelHeight = 1;
 
+	private bool pictured;
+
 	private bool shown;
 
 	private bool disposed;
@@ -36,6 +41,8 @@ internal sealed class DesktopLive : IDisposable
 	private (LiveSceneKind Kind, double Reaction, double Speed) settings = (Kind: LiveSceneKind.Wall, Reaction: 1.0, Speed: 1.0);
 
 	private LivePalette palette = LivePalette.Plain;
+
+	private Artwork? cover;
 
 	private static readonly TimeSpan RemakeDelay = TimeSpan.FromSeconds(3L);
 
@@ -57,13 +64,26 @@ internal sealed class DesktopLive : IDisposable
 		}
 	}
 
+	public LiveSceneKind? Pictured
+	{
+		get
+		{
+			if (!pictured)
+			{
+				return null;
+			}
+			return Drawing;
+		}
+	}
+
 	public Action? StageChanged { get; set; }
 
-	public DesktopLive(Compositor compositor, DispatcherQueue queue, LiveSupport support)
+	public DesktopLive(Compositor compositor, DispatcherQueue queue, LiveSupport support, string name)
 	{
 		c = compositor;
 		this.queue = queue;
 		this.support = support;
+		this.name = name;
 		root = c.CreateSpriteVisual();
 		remake = queue.CreateTimer();
 		remake.IsRepeating = false;
@@ -117,9 +137,19 @@ internal sealed class DesktopLive : IDisposable
 					Ended(s, why);
 				});
 			});
-		}));
+		}, delegate(LiveStage s)
+		{
+			queue.TryEnqueue(delegate
+			{
+				Guard.Run("live wallpaper: pictured", delegate
+				{
+					FirstFrame(s);
+				});
+			});
+		}, name));
 		liveStage.Set(settings.Kind, settings.Reaction, settings.Speed);
 		liveStage.SetPalette(palette);
+		liveStage.SetCover(cover);
 		liveStage.LowPower = support.LowPower;
 		liveStage.Visible = shown;
 		return true;
@@ -139,6 +169,15 @@ internal sealed class DesktopLive : IDisposable
 				support.Made(s.Software);
 				StageChanged?.Invoke();
 			}
+		}
+	}
+
+	private void FirstFrame(LiveStage s)
+	{
+		if (!disposed && stage == s && !(brush == null) && !pictured)
+		{
+			pictured = true;
+			StageChanged?.Invoke();
 		}
 	}
 
@@ -183,6 +222,7 @@ internal sealed class DesktopLive : IDisposable
 		root.Brush = null;
 		LiveStage.Drop(brush);
 		brush = null;
+		pictured = false;
 	}
 
 	public void Apply(LiveSceneKind kind, double reaction, double speed)
@@ -205,6 +245,15 @@ internal sealed class DesktopLive : IDisposable
 		{
 			palette = p;
 			stage?.SetPalette(p);
+		}
+	}
+
+	public void SetCover(Artwork? art, bool sameSong = false)
+	{
+		if (art != cover)
+		{
+			cover = art;
+			stage?.SetCover(art, sameSong);
 		}
 	}
 

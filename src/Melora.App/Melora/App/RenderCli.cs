@@ -2547,7 +2547,7 @@ public static class RenderCli
 				{
 					"Screenshot_2026-11-14-19-30-12-845_com.android.chrome.png",
 					Own(new string[1] { "Melora.exe" }),
-					"Melora-source-1.0.8",
+					"Melora-source-1.0.1",
 					"U7ebf9a71c9e14fd2b2ad2b8a8f3c51e1.jpg",
 					".env",
 					"Set list.docx",

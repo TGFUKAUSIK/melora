@@ -541,13 +541,13 @@ public partial class App : Application
 
 	public void SendSettings(MeloraSettings changed)
 	{
-		MeloraSettings needleSettings = JsonSerializer.Deserialize<MeloraSettings>(JsonSerializer.Serialize(changed)) ?? new MeloraSettings();
-		State.Settings = needleSettings;
-		Performance.Use(needleSettings);
+		MeloraSettings meloraSettings = JsonSerializer.Deserialize<MeloraSettings>(JsonSerializer.Serialize(changed)) ?? new MeloraSettings();
+		State.Settings = meloraSettings;
+		Performance.Use(meloraSettings);
 		SendLatest("settings", new UiMessage
 		{
 			Type = "settings",
-			Settings = needleSettings,
+			Settings = meloraSettings,
 			Seq = (settingsSeq += 1L)
 		});
 		App.StateChanged?.Invoke();
@@ -587,12 +587,12 @@ public partial class App : Application
 			break;
 		case "whatsnew":
 		{
-			MeloraRelease needleRelease = MeloraRelease.Bundled();
-			if ((object)needleRelease != null)
+			MeloraRelease meloraRelease = MeloraRelease.Bundled();
+			if ((object)meloraRelease != null)
 			{
 				if (whatsNew == null)
 				{
-					whatsNew = new WhatsNewSheet(needleRelease);
+					whatsNew = new WhatsNewSheet(meloraRelease);
 				}
 				whatsNew.Open(anchor);
 			}

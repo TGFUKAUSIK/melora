@@ -21,6 +21,10 @@ public sealed class WhatsNewSheet
 
 	private readonly MeloraRelease release;
 
+	private const double Top = 64.0;
+
+	private const double Tallest = 560.0;
+
 	public bool Shown => window.Shown;
 
 	public static Size Size(MeloraRelease r)
@@ -31,8 +35,11 @@ public sealed class WhatsNewSheet
 	public WhatsNewSheet(MeloraRelease release)
 	{
 		this.release = release;
-		window = new NotchSheetWindow(Size(release));
-		window.SetContent(Content());
+		(Grid Content, Size Size) tuple = Built();
+		Grid item = tuple.Content;
+		Size item2 = tuple.Size;
+		window = new NotchSheetWindow(item2);
+		window.SetContent(item);
 		window.Closed_ += delegate
 		{
 			((App)Application.Current).WindowClosed();
@@ -44,9 +51,10 @@ public sealed class WhatsNewSheet
 		window.Open(anchor);
 	}
 
-	internal static UIElement Posed(MeloraRelease release)
+	internal static (UIElement Content, Size Size) Posed(MeloraRelease release)
 	{
-		return new WhatsNewSheet(release, posed: true).Content();
+		(Grid, Size) tuple = new WhatsNewSheet(release, posed: true).Built();
+		return (Content: tuple.Item1, Size: tuple.Item2);
 	}
 
 	private WhatsNewSheet(MeloraRelease release, bool posed)
@@ -55,13 +63,21 @@ public sealed class WhatsNewSheet
 		window = null;
 	}
 
+	private (Grid Content, Size Size) Built()
+	{
+		Grid grid = Content();
+		Size size = Size(release);
+		grid.Measure(new Size(size.Width, double.PositiveInfinity));
+		double num = Math.Clamp(Math.Ceiling(grid.DesiredSize.Height) + 64.0, size.Height, 560.0);
+		grid.Height = num - 64.0;
+		return (Content: grid, Size: new Size(size.Width, num));
+	}
+
 	private Grid Content()
 	{
-		Size size = Size(release);
 		Grid grid = new Grid
 		{
-			Padding = new Thickness(36.0, 0.0, 36.0, 30.0),
-			Height = size.Height - 64.0
+			Padding = new Thickness(36.0, 0.0, 36.0, 30.0)
 		};
 		grid.RowDefinitions.Add(new RowDefinition
 		{

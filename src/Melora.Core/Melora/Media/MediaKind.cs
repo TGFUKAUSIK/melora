@@ -1,5 +1,4 @@
 using System;
-using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -43,6 +42,32 @@ public static class MediaKind
 		if (string.IsNullOrWhiteSpace(title))
 		{
 			return string.IsNullOrWhiteSpace(artist);
+		}
+		return false;
+	}
+
+	public static bool Settled(bool browser, string title, string artist, string album)
+	{
+		if (!SaysNothing(title, artist))
+		{
+			if (browser)
+			{
+				return !string.IsNullOrWhiteSpace(album);
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public static bool IsVideo(bool browser, string? notMusic, string title, string artist, bool before)
+	{
+		if (browser)
+		{
+			if (notMusic == null)
+			{
+				return SaysNothing(title, artist) && before;
+			}
+			return true;
 		}
 		return false;
 	}
@@ -101,11 +126,24 @@ public static class MediaKind
 		return FileName().IsMatch(title.Trim());
 	}
 
- static readonly Regex __r_Stamp = new Regex("^[\\p{L}\\p{N} .,'’-]{0,40}\\p{L}[\\p{L}\\p{N} .,'’-]{0,40}\\s\\d{1,2}:\\d{2}(\\s?([AaPp]\\.?[Mm]\\.?))?$");
- static Regex Stamp() => __r_Stamp;
- static readonly Regex __r_FileName = new Regex("\\.(mp4|m4v|mov|mkv|webm|avi|wmv|flv|3gp|mpg|mpeg|ts|gif|mp3|m4a|ogg|oga|opus|wav|flac|aac|wma)$", RegexOptions.IgnoreCase);
- static Regex FileName() => __r_FileName;
+	private static readonly Regex stamp = new Regex("^[\\p{L}\\p{N} .,'’-]{0,40}\\p{L}[\\p{L}\\p{N} .,'’-]{0,40}\\s\\d{1,2}:\\d{2}(\\s?([AaPp]\\.?[Mm]\\.?))?$");
 
- static readonly Regex __r_ArtistInTitle = new Regex("\\S\\s[-–—]\\s\\S");
- static Regex ArtistInTitle() => __r_ArtistInTitle;
+	private static readonly Regex fileName = new Regex("\\.(mp4|m4v|mov|mkv|webm|avi|wmv|flv|3gp|mpg|mpeg|ts|gif|mp3|m4a|ogg|oga|opus|wav|flac|aac|wma)$", RegexOptions.IgnoreCase);
+
+	private static readonly Regex artistInTitle = new Regex("\\S\\s[-–—]\\s\\S");
+
+	private static Regex Stamp()
+	{
+		return stamp;
+	}
+
+	private static Regex FileName()
+	{
+		return fileName;
+	}
+
+	private static Regex ArtistInTitle()
+	{
+		return artistInTitle;
+	}
 }

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
 using Melora.Diagnostics;
 using Melora.Lyrics;
@@ -12,6 +13,7 @@ using SharpGen.Runtime;
 using Vortice.DXGI;
 using Vortice.Direct3D11;
 using WinRT;
+using Windows.System;
 using Windows.UI.Composition;
 
 namespace Melora.Rendering.Lyrics;
@@ -175,7 +177,7 @@ public sealed class LyricsStage : IDisposable
 
 	public event Action? DeviceLost;
 
-	public static LyricsStage? TryCreate(Func<LyricsFrame?> frame, int width, int height, Fonts? fonts = null)
+	public static LyricsStage? TryCreate(Func<LyricsFrame?> frame, int width, int height, Fonts? fonts = null, bool visible = true)
 	{
 		LyricsEngine lyricsEngine = LyricsEngine.TryCreate(fonts);
 		if (lyricsEngine == null)
@@ -184,7 +186,7 @@ public sealed class LyricsStage : IDisposable
 		}
 		try
 		{
-			return new LyricsStage(lyricsEngine, frame, width, height);
+			return new LyricsStage(lyricsEngine, frame, width, height, visible);
 		}
 		catch (Exception e)
 		{
@@ -194,10 +196,48 @@ public sealed class LyricsStage : IDisposable
 		}
 	}
 
-	private LyricsStage(LyricsEngine engine, Func<LyricsFrame?> frame, int width, int height)
+	public static void CreateOn(DispatcherQueue queue, Func<LyricsFrame?> frame, int width, int height, Fonts? fonts, bool visible, Action<LyricsStage?> made)
+	{
+		Task.Run(delegate
+		{
+			LyricsStage stage = TryCreate(frame, width, height, fonts, visible);
+			if (!queue.TryEnqueue(delegate
+			{
+				try
+				{
+					made(stage);
+				}
+				catch (Exception e)
+				{
+					Log.Error("lyrics stage: made", e);
+				}
+			}))
+			{
+				stage?.Dispose();
+			}
+		});
+	}
+
+	public static void Release(LyricsStage stage)
+	{
+		Task.Run(delegate
+		{
+			try
+			{
+				stage.Dispose();
+			}
+			catch (Exception ex)
+			{
+				Log.Warn("lyrics stage: let go (" + ex.Message + ")");
+			}
+		});
+	}
+
+	private LyricsStage(LyricsEngine engine, Func<LyricsFrame?> frame, int width, int height, bool visible)
 	{
 		this.engine = engine;
 		this.frame = frame;
+		this.visible = visible;
 		this.width = (wantedWidth = Math.Max(width, 1));
 		this.height = (wantedHeight = Math.Max(height, 1));
 		using IDXGIDevice iDXGIDevice = engine.Device.QueryInterface<IDXGIDevice>();

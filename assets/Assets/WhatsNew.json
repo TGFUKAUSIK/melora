@@ -1,24 +1,37 @@
 {
-  "version": "1.0.11",
-  "build": 12,
+  "version": "1.0.1",
+  "build": 2,
   "highlights": [
     {
-      "symbol": "music.note",
-      "title": "Lyrics on More Networks",
-      "text": "When your network can't reach the lyrics library, Melora asks through Meloramac.com, so the words come through on more connections."
+      "symbol": "sparkles",
+      "title": "A Steadier Live Wallpaper",
+      "text": "Switching scenes quickly no longer restarts the graphics driver, and leaving Live with nothing playing no longer flashes an empty turntable."
     },
     {
-      "symbol": "photo.fill",
-      "title": "The Cover, Always",
-      "text": "The open island always shows the song's cover beside its title. A click on the cover no longer shrinks it to a small record."
+      "symbol": "music.note",
+      "title": "Lyrics That Keep Up",
+      "text": "Better lyric lookup, seek-hold, and Apple Music scrubbing, with YouTube Music recognized beside the other players."
+    },
+    {
+      "symbol": "lock.fill",
+      "title": "A Cleaner Lock Screen",
+      "text": "The words stage is built without the black flash when Melora Lock first appears."
     }
   ],
-  "added": [],
+  "added": [
+    "Use as Wallpaper: keep the Live scene on the desktop even when nothing is playing",
+    "YouTube Music is recognized in Now Playing",
+    "Apple Music scrubbing and seek hold"
+  ],
   "fixed": [
+    "Switching Live scenes quickly in the settings could make the graphics driver restart",
+    "Switching away from the Live style with nothing playing flashed an empty turntable",
+    "The lock screen could flash black before the lyrics words appeared",
+    "The What's New sheet could clip its last lines on small windows",
     "Lyrics could say \"Can't reach lyrics right now\" for every song on some networks",
     "The open island could get stuck with a tiny record under the page dots instead of the cover",
     "The page dots stopped answering clicks once the output picker had been open"
   ],
-  "date": "2026-11-21",
+  "date": "2026-11-28",
   "minimumSystem": "10.0.19041"
 }

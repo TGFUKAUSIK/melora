@@ -307,6 +307,7 @@ public sealed class LyricsEngine : IDisposable
 		}, out ID3D11Device iD3D11Device, out ID3D11DeviceContext immediateContext).CheckError();
 		device = iD3D11Device;
 		context = immediateContext;
+		GpuBlock.Saw(device);
 		using (IDXGIDevice dxgiDevice = device.QueryInterface<IDXGIDevice>())
 		{
 			d2dFactory = D2D1.D2D1CreateFactory<ID2D1Factory1>();

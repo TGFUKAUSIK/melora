@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -76,6 +77,8 @@ public sealed class LiveGpu : IDisposable
 		}
 	}
 
+	public long ShaderTicks { get; private set; }
+
 	public bool Removed
 	{
 		get
@@ -100,17 +103,9 @@ public sealed class LiveGpu : IDisposable
 		}, out ID3D11Device device, out ID3D11DeviceContext immediateContext).CheckError();
 		Device = device;
 		Context = immediateContext;
-		using (IDXGIDevice iDXGIDevice = Device.QueryInterface<IDXGIDevice>())
-		{
-			using IDXGIAdapter iDXGIAdapter = iDXGIDevice.GetAdapter();
-			using IDXGIAdapter1 iDXGIAdapter2 = iDXGIAdapter.QueryInterfaceOrNull<IDXGIAdapter1>();
-			if (iDXGIAdapter2 != null)
-			{
-				AdapterDescription1 description = iDXGIAdapter2.Description1;
-				Software = (description.Flags & AdapterFlags.Software) != AdapterFlags.None || (description.VendorId == 5140 && description.DeviceId == 140);
-				AdapterName = description.Description;
-			}
-		}
+		Software = GpuBlock.Software(Device, out string name);
+		AdapterName = name;
+		GpuBlock.Saw(Software, name);
 		CullNone = Device.CreateRasterizerState(RasterizerDescription.CullNone);
 		CullBack = Device.CreateRasterizerState(new RasterizerDescription(CullMode.Back, FillMode.Solid)
 		{
@@ -228,10 +223,18 @@ public sealed class LiveGpu : IDisposable
 			{
 				return value;
 			}
-			byte[] orAdd = compiled.GetOrAdd((unit, entry, target, source.GetHashCode(StringComparison.Ordinal)), ((string Unit, string Entry, string Target, int Hash) _) => Compile(unit, source, entry, target));
-			ID3D11DeviceChild iD3D11DeviceChild = make(orAdd);
-			shaders[(unit, entry, target)] = iD3D11DeviceChild;
-			return iD3D11DeviceChild;
+			long timestamp = Stopwatch.GetTimestamp();
+			try
+			{
+				byte[] orAdd = compiled.GetOrAdd((unit, entry, target, source.GetHashCode(StringComparison.Ordinal)), ((string Unit, string Entry, string Target, int Hash) _) => Compile(unit, source, entry, target));
+				ID3D11DeviceChild iD3D11DeviceChild = make(orAdd);
+				shaders[(unit, entry, target)] = iD3D11DeviceChild;
+				return iD3D11DeviceChild;
+			}
+			finally
+			{
+				ShaderTicks += Stopwatch.GetTimestamp() - timestamp;
+			}
 		}
 	}
 

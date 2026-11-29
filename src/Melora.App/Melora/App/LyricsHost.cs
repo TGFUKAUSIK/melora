@@ -26,7 +26,7 @@ internal sealed class LyricsHost
 		}
 	}
 
-	private static readonly HttpClient http = new HttpClient();
+	private static readonly HttpClient http = LyricsHttp.Create();
 
 	private readonly LyricsFeed feed;
 
@@ -140,12 +140,23 @@ internal sealed class LyricsHost
 		string artist = args[num + 2];
 		LyricsCache lyricsCache = new LyricsCache(LyricsCache.DefaultFolder);
 		LyricsLookup.Result? result2 = lyricsCache.Load(text, artist);
-		LyricsLookup.Result result3 = result2 ?? new LyricsLookup(http, MeloraIdentity.UserAgent).FindAsync(text, artist, result).GetAwaiter().GetResult();
+		bool flag = result2 == null || result2.Status == LyricsStatus.Plain;
+		LyricsLookup.Result? result3 = flag ? new LyricsLookup(http, MeloraIdentity.UserAgent).FindAsync(text, artist, result).GetAwaiter().GetResult() : null;
+		LyricsLookup.Result result4 = result2 ?? result3!;
 		if (result2 == null)
 		{
-			lyricsCache.Save(result3, text, artist);
+			lyricsCache.Save(result4, text, artist);
 		}
-		Console.WriteLine($"{text} | cleaned: {LyricsLookup.CleanTitle(text)} / {LyricsLookup.MainArtist(artist)} | {result3.Status} | {result3.Lines.Count} lines | {result3.Step}");
+		Console.WriteLine($"{text} | cleaned: {LyricsLookup.CleanTitle(text)} / {LyricsLookup.MainArtist(artist)} | {result4.Status} | {result4.Lines.Count} lines | {result4.Step}");
+		if (result2 != null && result3 != null)
+		{
+			bool flag2 = LyricsFeed.TakesOver(result2, result3);
+			if (flag2)
+			{
+				lyricsCache.Save(result3, text, artist);
+			}
+			Console.WriteLine($"  looked up again: {result3.Status} | {result3.Lines.Count} lines | {result3.Step} | {(flag2 ? "kept in their place" : "the kept lyrics stay")}");
+		}
 		return 0;
 	}
 }

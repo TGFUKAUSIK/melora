@@ -24,6 +24,7 @@ public sealed class GlowDevice : IDisposable
 	{
 		D3D11.D3D11CreateDevice(null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, null, out ID3D11Device device).CheckError();
 		Device = device;
+		GpuBlock.Saw(Device);
 		Shader = new GlowShader(Device);
 		if (removed == null)
 		{

@@ -1,6 +1,7 @@
 using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -179,6 +180,24 @@ internal static class Program
 		string reason = Quitting.Reason;
 		Log.Info((reason != null) ? ("quit (" + reason + "): everything put back") : "quitting: the message loop ended with no reason given");
 		singleInstance.Dispose();
+		if (App.RestartAfterQuit)
+		{
+			try
+			{
+				using (Process.Start(new ProcessStartInfo(Environment.ProcessPath, "--restarted")
+				{
+					UseShellExecute = false,
+					WorkingDirectory = AppContext.BaseDirectory
+				}))
+				{
+				}
+				Log.Info("graphics: a new Melora started in this one's place");
+			}
+			catch (Exception e)
+			{
+				Log.Error("graphics: the new Melora didn't start", e);
+			}
+		}
 		TerminateProcess(GetCurrentProcess(), 0u);
 		return 0;
 	}

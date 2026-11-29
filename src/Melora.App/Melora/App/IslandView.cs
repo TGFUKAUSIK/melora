@@ -199,6 +199,8 @@ public sealed class IslandView
 
 	private int commonHits;
 
+	private int bottomHits;
+
 	private const float RowH = 18.15f;
 
 	private float rowH = 18.15f;
@@ -1437,7 +1439,7 @@ public sealed class IslandView
 		Dictionary<string, double> dictionary = IslandVisual.Shape(size, Melora.Island.Island.Flare(mode, geometry.HasNotch), Melora.Island.Island.Corner(mode, geometry.HasNotch, size.Height, state.Scale));
 		bool flag = mode == IslandMode.Player;
 		bool flag2 = mode == IslandMode.Peek;
-		bool flag3 = flag && (state.BigVinyl || Video);
+		bool flag3 = flag;
 		double num = (flag2 ? 20 : 17);
 		double num2 = (flag2 ? (size.Height / 2.0) : (geometry.Notch.Height / 2.0));
 		float k = K;
@@ -1705,7 +1707,7 @@ public sealed class IslandView
 		float artTop = ArtTop;
 		Vector2 vector = VideoArt * k;
 		bool video = Video;
-		bool flag = state.BigVinyl || video;
+		bool flag = true;
 		float num4 = (video ? vector.X : num3);
 		float num5 = (flag ? (num2 + num4 + 12f * k) : num2);
 		float maxWidth = num - num5 - num2 - (flag ? 0f : (28f * k)) - 28f * k;
@@ -1741,9 +1743,8 @@ public sealed class IslandView
 		{
 			OnTitle?.Invoke();
 		}));
-		hits.Add(new Hit("cover", flag ? new Melora.Island.Rect(num2, artTop, num4, video ? vector.Y : num3) : new Melora.Island.Rect(11.0, geometry.Notch.Height / 2.0 - 8.5, 17.0, 17.0), delegate
+		hits.Add(new Hit("cover", new Melora.Island.Rect(num2, artTop, num4, video ? vector.Y : num3), delegate
 		{
-			OnToggleCover?.Invoke();
 		}));
 		ContainerVisual v = Wave(playerBars);
 		TintWave(playerBars);
@@ -1760,6 +1761,7 @@ public sealed class IslandView
 		}));
 		commonHits = hits.Count;
 		bottom = BuildBottom(num, artTop);
+		bottomHits = hits.Count;
 		containerVisual.Children.InsertAtTop(bottom);
 		return containerVisual;
 	}
@@ -1806,6 +1808,8 @@ public sealed class IslandView
 		{
 			scroll = 0f;
 		}
+		int bottomCount = Math.Clamp(bottomHits, commonHits, hits.Count);
+		List<Hit> chrome = hits.GetRange(bottomCount, hits.Count - bottomCount);
 		hits.RemoveRange(commonHits, hits.Count - commonHits);
 		if (hoverTile != null)
 		{
@@ -1813,6 +1817,8 @@ public sealed class IslandView
 			hoverTile = null;
 		}
 		bottom = BuildBottom(PlayerWidth, ArtTop);
+		bottomHits = hits.Count;
+		hits.AddRange(chrome);
 		containerVisual.Children.InsertAtTop(bottom);
 		ShowHover(animated: false);
 		if (!state.ShowDevices)

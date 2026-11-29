@@ -9,11 +9,11 @@ namespace Melora.Media;
 
 public static class CoverSources
 {
-	public const string Site = "https://needlemac.com";
+	public const string Site = "https://melora.app";
 
 	public static string UserAgent(string version)
 	{
-		return $"Melora/{version} ( {"https://needlemac.com"} )";
+		return $"Melora/{version} (https://melora.app)";
 	}
 
 	public static string Store(string? region)

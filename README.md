@@ -77,8 +77,8 @@ over a local named pipe, so the UI can come and go without restarting the app.
 | Piece | What it does |
 | --- | --- |
 | `Melora.exe` | The background host: tray icon, island, media sessions, audio, wallpaper, hotkeys, startup, updates, and the named-pipe server. |
-| `MeloraUi.exe` | The WinUI 3 shell: mini settings, sheets, welcome tour, code sheet, and the wallpaper gallery. Started on demand; exits when idle. |
-| `Melora.Core` | Settings, media model, lyrics, wallpaper catalog, licensing state, and shared IPC models. |
+| `MeloraUi.exe` | The WinUI 3 shell: mini settings, sheets, welcome tour, and the wallpaper gallery. Started on demand; exits when idle. |
+| `Melora.Core` | Settings, media model, lyrics, wallpaper catalog, and shared IPC models. |
 | `Melora.Platform` | Windows integration: named pipes, tray, audio sessions, wallpaper, startup, brightness, and native interop. |
 | `Melora.Rendering` | Direct2D/Direct3D rendering for the desktop scene, wallpaper effects, beat glow, and the desktop clock. |
 
@@ -94,15 +94,15 @@ App SDK install is required.
 
 | Download | Size | What it does |
 | --- | --- | --- |
-| [**Melora-1.0.0-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.0/Melora-1.0.0-Setup.exe) | 141 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
-| [**Melora-1.0.0-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.0/Melora-1.0.0-win-x64.zip) | 144 MB | Portable build. Extract anywhere and run `Melora.exe`. |
+| [**Melora-1.0.1-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.1/Melora-1.0.1-Setup.exe) | 141 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
+| [**Melora-1.0.1-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.1/Melora-1.0.1-win-x64.zip) | 144 MB | Portable build. Extract anywhere and run `Melora.exe`. |
 
 Or browse the [Releases page](https://github.com/TGFUKAUSIK/melora/releases/latest)
 for notes and older versions.
 
 ### Portable zip (recommended)
 
-1. Download **`Melora-1.0.0-win-x64.zip`**.
+1. Download **`Melora-1.0.1-win-x64.zip`**.
 2. Extract it anywhere you like.
 3. Run **`Melora.exe`**.
 
@@ -111,7 +111,7 @@ It creates its data folder at `%LOCALAPPDATA%\Melora.Data` on first run.
 
 ### Installer
 
-Download [**`Melora-1.0.0-Setup.exe`**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.0/Melora-1.0.0-Setup.exe), run it, and Melora installs to
+Download [**`Melora-1.0.1-Setup.exe`**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.1/Melora-1.0.1-Setup.exe), run it, and Melora installs to
 `%LOCALAPPDATA%\Melora` with a Start Menu shortcut. The installer is a
 self-extracting package, so it works without an internet connection.
 
@@ -166,10 +166,9 @@ melora/
 
 - The optional taskbar XAML helper, screensaver, and credential provider
   binaries are not part of this source tree.
-- Wallpaper artwork is downloaded from the original wallpaper service. Some
-  items may change or disappear over time.
-- Melora is an independent Windows implementation and is not affiliated with
-  the original app or its authors.
+- Wallpaper artwork is downloaded from the wallpaper service. Some items may
+  change or disappear over time.
+- Melora is an independent Windows app.
 
 ---
 

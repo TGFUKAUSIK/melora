@@ -494,7 +494,7 @@ internal sealed class ScreenSaverHost
 
 	private void Seek(double seconds)
 	{
-		model.BeginSeek(seconds, DateTimeOffset.Now);
+		model.BeginSeek(seconds, DateTimeOffset.Now, source.SeekHold);
 		source.Seek(seconds);
 		UpdateMusic();
 	}

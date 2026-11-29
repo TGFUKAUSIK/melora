@@ -4127,7 +4127,7 @@ internal sealed class UiJson : JsonSerializerContext, IJsonTypeInfoResolver
 
 	private static JsonPropertyInfo[] MeloraSettingsPropInit(JsonSerializerOptions options)
 	{
-		JsonPropertyInfo[] array = new JsonPropertyInfo[117];
+		JsonPropertyInfo[] array = new JsonPropertyInfo[118];
 		JsonPropertyInfoValues<bool> propertyInfo = new JsonPropertyInfoValues<bool>
 		{
 			IsProperty = true,
@@ -6642,6 +6642,27 @@ internal sealed class UiJson : JsonSerializerContext, IJsonTypeInfoResolver
 			AttributeProviderFactory = () => typeof(MeloraSettings).GetProperty("TrialNoticeDismissed", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, typeof(long?), Array.Empty<Type>(), null)
 		};
 		array[116] = JsonMetadataServices.CreatePropertyInfo(options, propertyInfo117);
+		JsonPropertyInfoValues<bool> propertyInfo118 = new JsonPropertyInfoValues<bool>
+		{
+			IsProperty = true,
+			IsPublic = true,
+			IsVirtual = false,
+			DeclaringType = typeof(MeloraSettings),
+			Converter = null,
+			Getter = (object obj) => ((MeloraSettings)obj).LiveAlways,
+			Setter = delegate(object obj, bool value)
+			{
+				((MeloraSettings)obj).LiveAlways = value;
+			},
+			IgnoreCondition = null,
+			HasJsonInclude = false,
+			IsExtensionData = false,
+			NumberHandling = null,
+			PropertyName = "LiveAlways",
+			JsonPropertyName = "liveAlways",
+			AttributeProviderFactory = () => typeof(MeloraSettings).GetProperty("LiveAlways", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, typeof(bool), Array.Empty<Type>(), null)
+		};
+		array[117] = JsonMetadataServices.CreatePropertyInfo(options, propertyInfo118);
 		return array;
 	}
 

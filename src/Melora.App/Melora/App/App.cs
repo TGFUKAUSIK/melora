@@ -40,6 +40,7 @@ using Melora.Rendering;
 using Melora.Rendering.M9;
 using Melora.ScreenSaver;
 using Melora.Settings;
+using Melora.Storage;
 using Melora.Taskbar;
 using Melora.Updates;
 using Melora.Wallpapers;
@@ -337,6 +338,10 @@ internal sealed class App
 	private string artworkKey = "";
 
 	private readonly bool demo;
+
+	private bool graphicsRestartWaits;
+
+	internal static bool RestartAfterQuit { get; private set; }
 
 	private UiHost ui;
 
@@ -2500,7 +2505,98 @@ internal sealed class App
 				});
 			});
 		});
+		WatchGraphics();
 		island.OnCaptionClicked = CaptionClicked;
+	}
+
+	private void WatchGraphics()
+	{
+		GpuBlock.Suspected += delegate(string adapter)
+		{
+			Guard.RunAsync("graphics: cut off?", async delegate
+			{
+				Log.Warn($"graphics: a device on {adapter} after ones on the graphics chip - Windows may have cut Melora off it; asked again in {GraphicsRestart.AskAgainAfter.TotalSeconds:F0} s");
+				await Task.Delay(GraphicsRestart.AskAgainAfter);
+				bool still;
+				try
+				{
+					still = GpuBlock.StillSoftware();
+				}
+				catch (Exception ex)
+				{
+					Log.Warn("graphics: no device to ask with (" + ex.Message + "); left as it is");
+					return;
+				}
+				if (!still)
+				{
+					Log.Info("graphics: the chip is back (a driver update, most likely)");
+					GpuBlock.Clear();
+				}
+				else
+				{
+					queue.TryEnqueue(delegate
+					{
+						Guard.Run("graphics: restart", RestartForGraphics);
+					});
+				}
+			});
+		};
+	}
+
+	private void RestartForGraphics()
+	{
+		if (demo || RestartAfterQuit)
+		{
+			return;
+		}
+		string path = Path.Combine(MeloraData.Root, "graphics-restart.txt");
+		DateTimeOffset? last = null;
+		try
+		{
+			if (File.Exists(path))
+			{
+				last = GraphicsRestart.Read(File.ReadAllText(path));
+			}
+		}
+		catch (Exception ex)
+		{
+			Log.Warn("graphics: the last restart's time couldn't be read (" + ex.Message + ")");
+		}
+		DateTimeOffset utcNow = DateTimeOffset.UtcNow;
+		if (!GraphicsRestart.May(utcNow, last))
+		{
+			Log.Warn($"graphics: still drawn by the processor, but Melora restarted for it {(utcNow - last.Value).TotalMinutes:F0} min ago - it stays so until Melora is started again");
+			return;
+		}
+		if (MeloraLock.Up)
+		{
+			if (!graphicsRestartWaits)
+			{
+				Log.Info("graphics: the restart waits for Melora Lock to go");
+			}
+			graphicsRestartWaits = true;
+			return;
+		}
+		graphicsRestartWaits = false;
+		try
+		{
+			File.WriteAllText(path, GraphicsRestart.Write(utcNow));
+		}
+		catch (Exception ex2)
+		{
+			Log.Warn("graphics: the restart's note couldn't be written (" + ex2.Message + "); no restart");
+			return;
+		}
+		RestartAfterQuit = true;
+		Quitting.Now("graphics: Windows cut Melora off the graphics chip; starting again to get it back");
+	}
+
+	private void GraphicsLockGone()
+	{
+		if (graphicsRestartWaits)
+		{
+			RestartForGraphics();
+		}
 	}
 
 	private void WireLevels()
@@ -2596,6 +2692,7 @@ internal sealed class App
 			}
 			queue.TryEnqueue(delegate
 			{
+				Guard.Run("graphics: Melora Lock gone", GraphicsLockGone);
 			});
 		};
 		BeatSignal.Beat += delegate
@@ -3659,7 +3756,7 @@ internal sealed class App
 
 	private void Seek(double seconds)
 	{
-		model.BeginSeek(seconds, DateTimeOffset.Now);
+		model.BeginSeek(seconds, DateTimeOffset.Now, demo ? ((TimeSpan?)null) : source.SeekHold);
 		if (!demo)
 		{
 			source.Seek(seconds);
