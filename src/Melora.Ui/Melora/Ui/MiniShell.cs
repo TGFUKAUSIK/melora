@@ -3326,13 +3326,14 @@ public sealed class MiniShell : UserControl
 			HorizontalAlignment = HorizontalAlignment.Center,
 			Children = 
 			{
-				(UIElement)Art.CoverShadow(66.0, 33.0, 8.0),
+				(UIElement)Art.CoverShadow(66.0, 13.9, 8.0),
 				(UIElement)aboutRecord
 			}
 		};
 		ShowAboutRecord();
 		obj.Children.Add(item);
 		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 18.0, Kit.Bold, look.Label);
+		textBlock.CharacterSpacing = -20;
 		textBlock.HorizontalAlignment = HorizontalAlignment.Center;
 		obj.Children.Add(textBlock);
 		TextBlock words = Kit.Text("", 12.0, Kit.Regular, look.Secondary);
@@ -6198,7 +6199,7 @@ public sealed class MiniShell : UserControl
 		};
 		Grid brand = new Grid
 		{
-			ColumnSpacing = 9.0,
+			ColumnSpacing = 10.0,
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		brand.ColumnDefinitions.Add(new ColumnDefinition
@@ -6217,13 +6218,14 @@ public sealed class MiniShell : UserControl
 			Child = Art.Mark(26.0)
 		};
 		brand.Children.Add(logo);
-		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 14.5, Kit.Bold, look.Label);
+		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 15.0, Kit.Bold, look.Label);
+		textBlock.CharacterSpacing = -30;
 		textBlock.VerticalAlignment = VerticalAlignment.Center;
 		Grid.SetColumn(textBlock, 1);
 		brand.Children.Add(textBlock);
 		stackPanel2.Children.Add(brand);
 		TextBlock tagline = Kit.Text(Strings.Get("Mini.Tagline"), 9.5, Kit.Regular, look.Secondary);
-		tagline.Margin = new Thickness(35.0, 0.0, 0.0, 0.0);
+		tagline.Margin = new Thickness(36.0, 0.0, 0.0, 0.0);
 		stackPanel2.Children.Add(tagline);
 		stackPanel.Children.Add(stackPanel2);
 		UIElementCollection children = stackPanel.Children;

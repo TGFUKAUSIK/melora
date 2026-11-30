@@ -1381,7 +1381,7 @@ public sealed class LyricsEngine : IDisposable
 		{
 			Glyph = lineGlyph,
 			Center = center,
-			Stretch = new Vector2(radius + 2.2f),
+			Stretch = new Vector2(radius + glow * 2f + 2.2f),
 			Radius = 0f,
 			Stroke = radius,
 			Ink = ink,
@@ -1400,7 +1400,7 @@ public sealed class LyricsEngine : IDisposable
 		{
 			Glyph = lineGlyph,
 			Center = center,
-			Stretch = new Vector2(radius + half + 2f),
+			Stretch = new Vector2(radius + half + glow * 2f + 2f),
 			Radius = radius,
 			Stroke = half,
 			Ink = ink,
@@ -1442,120 +1442,239 @@ public sealed class LyricsEngine : IDisposable
 		int index = clock.Index;
 		int anchor = Math.Max(index, 0);
 		(int Start, int End) line = clock.LineOf(anchor);
-		int n = line.End - line.Start;
-		if (n <= 0)
+		if (line.End <= line.Start)
 		{
 			return output;
 		}
+		bool dark = scene.Backdrop != LyricsBackdrop.White;
 		Vector3 now = Rgb(scene.Inks.Now);
 		Vector3 past = Rgb(scene.Inks.Past);
 		Vector3 next = Rgb(scene.Inks.Next);
-		Vector3 accent = Rgb(scene.Inks.Cursor);
-		bool dark = scene.Backdrop != LyricsBackdrop.White;
-		Vector3 dim = Mix(next, dark ? new Vector3(0.3f, 0.3f, 0.34f) : new Vector3(0.72f, 0.72f, 0.76f), 0.62f);
-		float baseSize = height * 0.058f;
+		Vector3 core = (dark ? Vector3.One : new Vector3(0.07f, 0.07f, 0.09f));
+		Vector3 well = (dark ? new Vector3(0.04f, 0.04f, 0.06f) : new Vector3(0.98f, 0.98f, 1f));
+		float baseSize = height * 0.062f;
+		float gap = baseSize * 0.54f;
+		float rowGap = height * 0.185f;
+		float centre = height * Math.Clamp((float)scene.Centre, 0.3f, 0.62f);
+		centre = Math.Clamp(centre, rowGap + baseSize * 1.8f, height - rowGap - baseSize * 2.2f);
+		float activeX = ((index < 0) ? (width * 0.5f) : (width * 0.43f));
+		float playhead = ((index < 0) ? ((float)(line.Start + line.End - 1) * 0.5f) : ((float)clock.Scroll));
 		float widest = baseSize;
-		for (int i = 0; i < n; i++)
+		int measureFrom = Math.Max(0, line.Start - 24);
+		int measureTo = Math.Min(words.Count, line.End + 24);
+		for (int i = measureFrom; i < measureTo; i++)
 		{
-			widest = MathF.Max(widest, UnitWidth(words[line.Start + i].Text) * baseSize);
+			widest = MathF.Max(widest, UnitWidth(words[i].Text) * baseSize);
 		}
-		float spacing = width * 0.095f;
-		if (n > 1)
+		float spacing = MathF.Max(width * 0.095f, widest * 1.14f);
+		spacing = Math.Clamp(spacing, width * 0.06f, width * 0.22f);
+		float labelScale = MathF.Min(1f, spacing * 0.9f / MathF.Max(widest, 1f));
+		float X(int j)
 		{
-			spacing = MathF.Max(spacing, widest + width * 0.035f);
-			if (spacing * (float)(n - 1) > width * 0.9f)
+			return activeX + ((float)j - playhead) * spacing;
+		}
+		int Level(int start)
+		{
+			return ((words[start].Line % 3) + 3) % 3;
+		}
+		float Y(int start)
+		{
+			if (index < 0)
 			{
-				spacing = width * 0.9f / (float)(n - 1);
+				return centre;
+			}
+			return centre + (float)(Level(start) - 1) * rowGap;
+		}
+		Vector3 Tint(int start)
+		{
+			double[] hues = new double[6] { 0.33, 0.74, 0.99, 0.1, 0.53, 0.89 };
+			double hue = hues[((words[start].Line % hues.Length) + hues.Length) % hues.Length];
+			return Rgb(Ink.FromHsv(hue, (dark ? 0.62 : 0.86), (dark ? 0.96 : 0.56)));
+		}
+		List<(int Start, int End)> lines = new List<(int Start, int End)>();
+		lines.Add(line);
+		int walk = line.Start;
+		for (int guard = 0; guard < 3 && walk > 0; guard++)
+		{
+			(int Start, int End) previous = clock.LineOf(walk - 1);
+			if (X(previous.End - 1) < 0f - spacing * 2f)
+			{
+				break;
+			}
+			lines.Insert(0, previous);
+			walk = previous.Start;
+		}
+		walk = line.End;
+		for (int guard = 0; guard < 3 && walk < words.Count; guard++)
+		{
+			(int Start, int End) following = clock.LineOf(walk);
+			if (X(following.Start) > width + spacing * 2f)
+			{
+				break;
+			}
+			lines.Add(following);
+			walk = following.End;
+		}
+		Vector3 floor = (dark ? new Vector3(0.2f, 0.2f, 0.24f) : new Vector3(0.72f, 0.72f, 0.76f));
+		float routeWidth = MathF.Max(1.4f, baseSize * 0.145f);
+		for (int i = 1; i < lines.Count; i++)
+		{
+			(int Start, int End) before = lines[i - 1];
+			(int Start, int End) after = lines[i];
+			if (after.Start != before.End)
+			{
+				continue;
+			}
+			float ax = X(before.End - 1);
+			float bx = X(after.Start);
+			if (bx < 0f - spacing || ax > width + spacing)
+			{
+				continue;
+			}
+			Vector2 p0 = new Vector2(ax, Y(before.Start));
+			Vector2 p3 = new Vector2(bx, Y(after.Start));
+			Vector2 p1 = new Vector2(ax + spacing * 0.55f, p0.Y);
+			Vector2 p2 = new Vector2(bx - spacing * 0.55f, p3.Y);
+			Vector3 tint = Tint(after.Start);
+			Vector2 previous = p0;
+			for (int k = 1; k <= 9; k++)
+			{
+				float t = (float)k / 9f;
+				float u = 1f - t;
+				Vector2 point = new Vector2(u * u * u * p0.X + 3f * u * u * t * p1.X + 3f * u * t * t * p2.X + t * t * t * p3.X, u * u * u * p0.Y + 3f * u * u * t * p1.Y + 3f * u * t * t * p2.Y + t * t * t * p3.Y);
+				output.Add(InkLine(previous, point, routeWidth, tint, 0.94f));
+				previous = point;
 			}
 		}
-		float labelScale = ((n > 1) ? MathF.Min(1f, spacing * 0.82f / MathF.Max(widest, 1f)) : 1f);
-		float x0 = width / 2f - spacing * (float)(n - 1) / 2f;
-		float bend = MathF.Min(spacing * 0.8f, height * 0.075f);
-		float limit = height * 0.14f;
-		float[] rise = new float[n];
-		float travelled = 0f;
-		for (int i = 1; i < n; i++)
+		for (int i = 0; i < lines.Count; i++)
 		{
-			float pick = Seeded(words[line.Start + i].Id, 41);
-			float carry = ((pick < 0.36f) ? (-1f) : ((pick < 0.72f) ? 1f : 0f));
-			if (travelled + carry * bend > limit)
+			(int Start, int End) part = lines[i];
+			bool behind = part.Start < line.Start;
+			Vector3 tint = Tint(part.Start);
+			Vector3 route = (behind ? Mix(tint, floor, 0.85f) : tint);
+			float thickness = MathF.Max(1.3f, baseSize * (behind ? 0.06f : 0.145f));
+			float alpha = (behind ? 0.55f : 0.96f);
+			float y = Y(part.Start);
+			float x0 = MathF.Max(0f - spacing, X(part.Start));
+			float x1 = MathF.Min(width + spacing, X(part.End - 1));
+			if (x1 > x0)
 			{
-				carry = -1f;
+				if (!behind)
+				{
+					output.Add(InkLine(new Vector2(x0, y), new Vector2(x1, y), thickness * 2.1f, tint, 0.1f, thickness * 2.4f, thickness * 2.4f));
+				}
+				output.Add(InkLine(new Vector2(x0, y), new Vector2(x1, y), thickness, route, alpha));
+				if (!behind)
+				{
+					output.Add(InkLine(new Vector2(x0, y - thickness * 0.22f), new Vector2(x1, y - thickness * 0.22f), thickness * 0.3f, Vector3.One, (dark ? 0.26f : 0.2f)));
+				}
 			}
-			else if (travelled + carry * bend < 0f - limit)
+		}
+		for (int i = 0; i < lines.Count; i++)
+		{
+			(int Start, int End) part = lines[i];
+			bool behind = part.Start < line.Start;
+			Vector3 tint = Tint(part.Start);
+			Vector3 route = (behind ? Mix(tint, floor, 0.85f) : tint);
+			float y = Y(part.Start);
+			float radius = MathF.Max(1.5f, baseSize * (behind ? 0.11f : 0.19f));
+			float ring = MathF.Max(1f, baseSize * (behind ? 0.03f : (dark ? 0.042f : 0.06f)));
+			Vector3 rim = (dark ? route : Mix(route, new Vector3(0.08f, 0.08f, 0.1f), 0.25f));
+			for (int j = part.Start; j < part.End; j++)
 			{
-				carry = 1f;
+				float x = X(j);
+				if (x < 0f - spacing || x > width + spacing)
+				{
+					continue;
+				}
+				bool active = j == index;
+				bool done = index >= 0 && j < index;
+				bool end = j == part.End - 1;
+				Vector2 station = new Vector2(x, y);
+				if (behind)
+				{
+					output.Add(InkDot(station, radius, route, 0.7f));
+				}
+				else if (done)
+				{
+					output.Add(InkDot(station, radius, tint, 0.95f));
+				}
+				else
+				{
+					output.Add(InkDot(station, radius, well, (dark ? 1f : 0.92f)));
+					output.Add(InkRing(station, radius, ring, rim, 0.95f));
+				}
+				if (end && (part.End < words.Count || j == words.Count - 1))
+				{
+					float big = MathF.Max(2.4f, baseSize * 0.34f);
+					output.Add(InkDot(station, big, well, 1f));
+					output.Add(InkRing(station, big, MathF.Max(1.2f, baseSize * 0.075f), (dark ? Vector3.One : new Vector3(0.05f, 0.05f, 0.07f)), 0.98f));
+				}
 			}
-			travelled += carry * bend;
-			rise[i] = travelled;
 		}
-		float mid = height * Math.Clamp((float)scene.Centre, 0.34f, 0.66f);
-		Vector2 At(int i)
-		{
-			return new Vector2(x0 + spacing * (float)i, mid + rise[i]);
-		}
-		for (int i = 0; i < n - 1; i++)
-		{
-			bool behind = index >= 0 && line.Start + i < index;
-			Vector3 ink = (behind ? accent : dim);
-			float alpha = (behind ? 0.95f : (dark ? 0.55f : 0.45f));
-			output.Add(InkLine(At(i), At(i + 1), 4.6f, ink, alpha, behind ? 6f : 0f));
-			output.Add(InkDot(At(i), 2.3f, ink, alpha));
-		}
-		output.Add(InkDot(At(n - 1), 2.3f, ((index >= 0 && line.Start + n - 1 < index) ? accent : dim), (dark ? 0.55f : 0.45f)));
 		if (index >= 0)
 		{
-			double at = Math.Clamp(clock.Scroll, (double)line.Start, (double)(line.End - 1));
-			int i0 = Math.Clamp((int)Math.Floor(at) - line.Start, 0, n - 1);
-			int i1 = Math.Min(i0 + 1, n - 1);
-			float f = (float)(at - Math.Floor(at));
-			Vector2 train = Vector2.Lerp(At(i0), At(i1), f);
-			output.Add(InkDot(train, 8.5f, accent, 0.3f, 12f));
-			output.Add(InkDot(train, 5.2f, accent, 1f, 3f));
-			output.Add(InkDot(train, 2.2f, now, 1f));
+			Vector2 station = new Vector2(X(index), Y(line.Start));
+			Vector3 tint = Tint(line.Start);
+			float pulse = (float)Overshoot(Math.Min(clock.SinceStart / 0.32, 1.0));
+			float outer = baseSize * 0.55f * (0.85f + 0.15f * pulse);
+			Vector3 halo = (dark ? Vector3.One : tint);
+			output.Add(InkDot(station, outer, halo, (dark ? 0.3f : 0.14f), baseSize * (dark ? 1.15f : 0.85f)));
+			output.Add(InkDot(station, baseSize * 0.34f, core, 0.95f, baseSize * 0.75f));
+			output.Add(InkDot(station, baseSize * 0.19f, core, 1f));
 		}
-		for (int i = 0; i < n; i++)
+		for (int i = 0; i < lines.Count; i++)
 		{
-			int at = line.Start + i;
-			bool current = at == index;
-			bool done = index >= 0 && at < index;
-			float shown = ((index < 0) ? 1f : (float)clock.Shown(at));
-			if (shown <= 0.002f)
+			(int Start, int End) part = lines[i];
+			bool behind = part.Start < line.Start;
+			float y = Y(part.Start);
+			for (int j = part.Start; j < part.End; j++)
 			{
-				continue;
+				float x = X(j);
+				if (x < 0f - width * 0.1f || x > width * 1.1f)
+				{
+					continue;
+				}
+				bool active = j == index;
+				bool done = index >= 0 && j < index;
+				Vector3 ink;
+				float alpha;
+				if (behind)
+				{
+					ink = past;
+					alpha = 0.58f;
+				}
+				else if (active)
+				{
+					ink = now;
+					alpha = 1f;
+				}
+				else if (done)
+				{
+					ink = Mix(past, Tint(line.Start), 0.25f);
+					alpha = 0.92f;
+				}
+				else if (part.Start > line.Start)
+				{
+					ink = Mix(next, Tint(part.Start), 0.6f);
+					alpha = 0.78f;
+				}
+				else
+				{
+					ink = next;
+					alpha = 0.92f;
+				}
+				float size = baseSize * labelScale * (active ? 1.1f : 1f);
+				Glyph glyph = TextGlyph(words[j].Text, (active ? Face.Word : Face.Message), size);
+				if (glyph == null)
+				{
+					continue;
+				}
+				float edge = Math.Clamp(MathF.Min(x, width - x) / MathF.Max(width * 0.075f, 1f), 0f, 1f);
+				alpha *= 0.25f + 0.75f * edge;
+				float labelY = y + gap + size * 0.5f;
+				output.Add(Plain(glyph, new Vector2(x, labelY), size, ink, alpha, 0f, (active ? 0.16f : 0.06f), (active ? 0.12f : 0.03f)));
 			}
-			float pulse = (current ? (float)Overshoot(Math.Min(clock.SinceStart / 0.32, 1.0)) : 1f);
-			Vector2 station = At(i);
-			float distance = ((index < 0) ? 0f : MathF.Abs((float)i - (float)(index - line.Start)));
-			float fade = 1f - MathF.Min(distance * 0.16f, 0.55f);
-			if (current)
-			{
-				output.Add(InkDot(station, 12f * pulse, accent, 0.18f * shown, 11f));
-				output.Add(InkRing(station, 8.4f * pulse, 3.2f, accent, shown, 6f));
-				output.Add(InkDot(station, 3.1f * pulse, now, shown));
-			}
-			else if (done)
-			{
-				output.Add(InkDot(station, 5.1f, accent, shown * 0.85f));
-			}
-			else
-			{
-				output.Add(InkRing(station, 5.1f, 2.1f, dim, shown * 0.85f));
-			}
-			float size = ((current ? height * 0.075f : baseSize * labelScale) * (1f - MathF.Min(distance * 0.05f, 0.2f)));
-			Glyph glyph = TextGlyph(words[at].Text, Face.Word, size);
-			if (glyph == null)
-			{
-				continue;
-			}
-			bool above = i % 2 == 0;
-			float jitterX = (Seeded(words[at].Id, 72) - 0.5f) * width * scene.Scatter * 0.05f;
-			float jitterY = (Seeded(words[at].Id, 71) - 0.5f) * height * scene.Scatter * 0.03f;
-			float gap = (current ? 13f : 9f) + size * 0.66f;
-			float angle = (Seeded(words[at].Id, 73) - 0.5f) * scene.Tilt * 0.12f;
-			Vector3 ink = (current ? now : (done ? past : next));
-			float alpha = shown * (current ? 1f : 0.78f) * fade;
-			output.Add(Plain(glyph, new Vector2(station.X + jitterX, station.Y + jitterY + (above ? 0f - gap : gap)), size, ink, alpha, angle, current ? 0.22f : 0f, current ? 0.45f : 0f));
 		}
 		return output;
 	}
