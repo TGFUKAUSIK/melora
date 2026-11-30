@@ -9,7 +9,8 @@
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <Deterministic>true</Deterministic>
     <Version>1.0.3</Version>
-    <Authors>Melora</Authors>
+    <Authors>Kausik</Authors>
+    <Copyright>Copyright © 2026 Kausik</Copyright>
     <Product>Melora</Product>
     <Company>Melora</Company>
     <AssemblyName>$(MSBuildProjectName)</AssemblyName>

@@ -6,5 +6,8 @@ public enum LyricsStyle
 	BigWords,
 	Lens,
 	Stars,
-	Terminal
+	Terminal,
+	Metro,
+	Waveform,
+	Collage
 }

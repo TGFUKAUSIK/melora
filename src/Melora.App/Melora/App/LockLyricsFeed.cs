@@ -73,7 +73,7 @@ internal sealed class LockLyricsFeed : ILockLyrics
 		}
 		MeloraSettings s = settings();
 		IReadOnlyList<LyricWord> words = current.Words;
-		double position2 = position + 0.15;
+		double position2 = position + s.LyricsSyncSeconds;
 		LyricsStatus status = current.Status;
 		return new LyricsFrame(LyricsScene.From(s, words, position2, art, 0.0, 0.5, null, status), playing);
 	}

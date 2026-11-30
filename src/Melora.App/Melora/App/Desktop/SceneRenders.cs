@@ -182,7 +182,7 @@ internal static class SceneRenders
 		{
 			MeloraSettings.LyricsStyle = lyricsStyle;
 		}
-		double position = (list.LastOrDefault((LyricLine l) => l.Time <= state.Position)?.Time ?? state.Position) + 0.6 + 0.15;
+		double position = (list.LastOrDefault((LyricLine l) => l.Time <= state.Position)?.Time ?? state.Position) + 0.6 + MeloraSettings.LyricsSyncSeconds;
 		LyricsScene scene = LyricsScene.From(MeloraSettings, WordTiming.Words(list), position, state.Art, 10.0, 0.5, DesktopLyricsWords.DesktopStyle(LyricsLook.Style(MeloraSettings.LyricsStyle)));
 		using LyricsEngine lyricsEngine = new LyricsEngine(fonts);
 		using LyricsViewState lyricsViewState = new LyricsViewState();

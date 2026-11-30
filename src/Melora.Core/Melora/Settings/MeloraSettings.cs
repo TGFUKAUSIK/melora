@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Melora.Desktop;
+using Melora.Lyrics;
 using Melora.Taskbar;
 
 namespace Melora.Settings;
@@ -248,6 +249,16 @@ public sealed class MeloraSettings
 
 	[JsonPropertyName("lyricsBulge")]
 	public double LyricsBulge { get; set; } = 0.55;
+
+	[JsonPropertyName("lyricsSync")]
+	public double LyricsSync { get; set; } = LyricsLook.Lead;
+
+	[JsonIgnore]
+	public double LyricsSyncSeconds => Math.Clamp(LyricsSync, LyricsSyncMin, LyricsSyncMax);
+
+	public const double LyricsSyncMin = -0.5;
+
+	public const double LyricsSyncMax = 0.8;
 
 	[JsonPropertyName("lyricsCoverInWords")]
 	public bool LyricsCoverInWords { get; set; }

@@ -12,6 +12,7 @@
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 and 11" />
     <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10" />
     <img src="https://img.shields.io/badge/WinUI-3-0067C0" alt="WinUI 3" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache%202.0-8A5CF6" alt="Apache License 2.0" /></a>
     <a href="https://github.com/TGFUKAUSIK/melora/releases/latest"><img src="https://img.shields.io/badge/download-latest-2ea44f?logo=github&logoColor=white" alt="Download the latest release" /></a>
   </p>
 </div>
@@ -36,7 +37,9 @@ It also handles the unglamorous parts: media keys, per-app volume, output switch
 
 <img src="docs/lyrics.jpg" alt="Melora's big-words lyrics style over album art" width="100%" />
 
-Melora fetches synced lyrics from LRCLIB and falls back to whatever is embedded in the file. There are five styles: plain Lines, Big Words, a Lens that focuses on the current line, Stars that scatter the words, and a Terminal look. Background can be black, white, the album cover, or an aura pulled from the artwork, and the text colour can come from the cover too.
+Melora fetches synced lyrics from LRCLIB and falls back to whatever is embedded in the file. There are eight styles: plain Lines, Big Words, a Lens that focuses on the current line, Stars that scatter the words, a Terminal look, and three newer ones — Metro, which lays the words out as stations along a route, Wave, which carries them on a moving trace, and Collage, which cuts them into tumbled paper cards. Background can be black, white, the album cover, or an aura pulled from the artwork, and the text colour can come from the cover too.
+
+If a player's clock runs ahead or behind, the Sync slider under Timing nudges every lyric surface — island preview, desktop, and lock screen — in hundredths of a second until the words land on the beat.
 
 The point is that the current word is actually current. The lyric view is not a scrolling wall of text; it moves as the song does.
 
@@ -129,6 +132,12 @@ melora/
 └─ README.md
 ```
 
+## Licence
+
+Melora is released under the [Apache License 2.0](LICENSE). You can use, modify, and redistribute it, including commercially, as long as the licence text and the notices in [NOTICE](NOTICE) travel with it.
+
+Bundled third-party assets keep their own licences: the fonts are under the SIL Open Font License, the key sounds have their own credits file, and downloaded gallery artwork follows the wallpaper service's terms.
+
 ## Notes
 
 - The optional taskbar XAML helper, screensaver, and credential provider binaries are not part of this source tree.
@@ -138,5 +147,5 @@ melora/
 ---
 
 <div align="center">
-  <sub>Built with .NET 10, WinUI 3, Windows App SDK, and Direct2D.</sub>
+  <sub>Built and curated by Kausik with .NET 10, WinUI 3, Windows App SDK, and Direct2D.</sub>
 </div>

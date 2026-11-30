@@ -10,6 +10,7 @@ using Melora.Desktop;
 using Melora.Diagnostics;
 using Melora.Localization;
 using Melora.Lock;
+using Melora.Lyrics;
 using Melora.Media;
 using Melora.Rendering;
 using Melora.Rendering.Lyrics;
@@ -212,6 +213,8 @@ internal sealed class LockScene : IDisposable
 	public bool FontsOpen { get; private set; }
 
 	public Func<double> Position { get; set; } = () => 0.0;
+
+	public double LyricLead { get; set; } = LyricsLook.Lead;
 
 	public Action<bool, bool>? HintsSeen { get; set; }
 
@@ -1710,7 +1713,7 @@ internal sealed class LockScene : IDisposable
 		int current = -1;
 		for (int i = 0; i < lockLyrics.Lines.Count; i++)
 		{
-			if (lockLyrics.Lines[i].Time <= num + 0.15)
+			if (lockLyrics.Lines[i].Time <= num + LyricLead)
 			{
 				current = i;
 			}
@@ -1765,10 +1768,10 @@ internal sealed class LockScene : IDisposable
 			if ((object)track != null && track.Playing)
 			{
 				double position = Position();
-				LockLyricLine lockLyricLine = lockLyrics.Lines.FirstOrDefault((LockLyricLine x) => x.Time > position + 0.15);
+				LockLyricLine lockLyricLine = lockLyrics.Lines.FirstOrDefault((LockLyricLine x) => x.Time > position + LyricLead);
 				if (!(lockLyricLine == null))
 				{
-					return TimeSpan.FromSeconds(Math.Max(0.05, lockLyricLine.Time - 0.15 - position));
+					return TimeSpan.FromSeconds(Math.Max(0.05, lockLyricLine.Time - LyricLead - position));
 				}
 				return null;
 			}

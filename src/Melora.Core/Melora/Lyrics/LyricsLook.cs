@@ -39,7 +39,10 @@ public static class LyricsLook
 			LyricsStyle.BigWords => "bigWords", 
 			LyricsStyle.Lens => "lens", 
 			LyricsStyle.Stars => "stars", 
-			_ => "terminal", 
+			LyricsStyle.Terminal => "terminal", 
+			LyricsStyle.Metro => "metro", 
+			LyricsStyle.Waveform => "waveform", 
+			_ => "collage", 
 		};
 	}
 
@@ -66,11 +69,16 @@ public static class LyricsLook
 
 	public static bool UsesEngine(this LyricsStyle s)
 	{
-		if ((uint)(s - 1) <= 2u)
+		return s switch
 		{
-			return true;
-		}
-		return false;
+			LyricsStyle.BigWords => true, 
+			LyricsStyle.Lens => true, 
+			LyricsStyle.Stars => true, 
+			LyricsStyle.Metro => true, 
+			LyricsStyle.Waveform => true, 
+			LyricsStyle.Collage => true, 
+			_ => false, 
+		};
 	}
 
 	public static string Symbol(this LyricsStyle s)
@@ -81,7 +89,10 @@ public static class LyricsLook
 			LyricsStyle.BigWords => "textformat.size", 
 			LyricsStyle.Lens => "camera.aperture", 
 			LyricsStyle.Stars => "sparkles", 
-			_ => "terminal.fill", 
+			LyricsStyle.Terminal => "terminal.fill", 
+			LyricsStyle.Metro => "tram.fill", 
+			LyricsStyle.Waveform => "waveform", 
+			_ => "collage", 
 		};
 	}
 

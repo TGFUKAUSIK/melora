@@ -22,6 +22,10 @@ public sealed class Look(bool dark)
 
 	public static readonly Color Red = Rgba(1.0, 0.42, 0.25);
 
+	public static readonly Color MeloraViolet = Rgba(0.47, 0.31, 0.98);
+
+	public static readonly Color MeloraPink = Rgba(0.92, 0.34, 0.77);
+
 	public bool Dark { get; } = dark;
 
 	public SolidColorBrush Label => Brush(Dark ? White(1.0) : Black(0.85));
@@ -36,10 +40,16 @@ public sealed class Look(bool dark)
 		{
 			if (!Dark)
 			{
-				return Rgba(0.0, 0.48, 1.0);
+				return Rgba(0.35, 0.17, 0.82);
 			}
-			return Rgba(0.04, 0.52, 1.0);
+			return Rgba(0.62, 0.46, 1.0);
 		}
+	}
+
+	public Color AccentTint(double alpha)
+	{
+		Color c = Accent;
+		return Color.FromArgb((byte)Math.Round(Math.Clamp(alpha, 0.0, 1.0) * 255.0), c.R, c.G, c.B);
 	}
 
 	public static Color Rgba(double r, double g, double b, double a = 1.0)

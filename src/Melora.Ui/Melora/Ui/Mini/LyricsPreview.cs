@@ -194,7 +194,7 @@ public sealed class LyricsPreview : Grid
 		goto IL_0053;
 		IL_0053:
 		IReadOnlyList<LyricWord> words2 = words;
-		double position = ((num != 0) ? (live.Track.Position + (double)(now.ToUnixTimeMilliseconds() - live.Track.AtUnixMs) / 1000.0 + 0.15) : WordDemo.Position(now));
+		double position = ((num != 0) ? (live.Track.Position + (double)(now.ToUnixTimeMilliseconds() - live.Track.AtUnixMs) / 1000.0 + live.Settings.LyricsSyncSeconds) : (WordDemo.Position(now) + live.Settings.LyricsSyncSeconds));
 		return new LyricsFrame(LyricsScene.From(live.Settings, words2, position, live.Art, 0.0), Running: true);
 	}
 

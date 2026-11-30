@@ -34,7 +34,7 @@ public sealed record SceneLyrics(SceneLyricsStatus Status, IReadOnlyList<SceneLy
 			select new SceneLyricLine(i, now + (double)(i - 4) * 4.0, $"Placeholder lyric line {i + 1}")).ToList());
 	}
 
-	public int Current(double position, double duration)
+	public int Current(double position, double duration, double lead = 0.15)
 	{
 		if (Lines.Count == 0)
 		{
@@ -45,7 +45,7 @@ public sealed record SceneLyrics(SceneLyricsStatus Status, IReadOnlyList<SceneLy
 			int result = -1;
 			for (int i = 0; i < Lines.Count; i++)
 			{
-				if (Lines[i].Time <= position + 0.15)
+				if (Lines[i].Time <= position + lead)
 				{
 					result = i;
 				}

@@ -100,7 +100,7 @@ public sealed class MiniShell : UserControl
 		(3.5, 0.01)
 	};
 
-	private static readonly Color LyricsAccent = Look.Rgba(1.0, 0.36, 0.48);
+	private static readonly Color LyricsAccent = Look.Rgba(0.8, 0.32, 0.86);
 
 	private const double LyricsWidth = 375.0;
 
@@ -2824,7 +2824,7 @@ public sealed class MiniShell : UserControl
 			{
 				new GradientStop
 				{
-					Color = Look.Rgba(1.0, 0.45, 0.56),
+					Color = Look.MeloraPink,
 					Offset = 0.0
 				},
 				new GradientStop
@@ -2844,6 +2844,7 @@ public sealed class MiniShell : UserControl
 		};
 		stackPanel.Children.Add(LyricsPreviewBox());
 		stackPanel.Children.Add(Kit.Group(look, LyricsText("Style"), LyricsText("StyleCaption"), StyleChoices()));
+		stackPanel.Children.Add(Kit.Group(look, LyricsText("Timing"), LyricsText("TimingCaption"), SyncSlider()));
 		stackPanel.Children.Add(ShownWhen(LyricsLookGroups(), () => LyricsStyleNow != LyricsStyle.Lines));
 		stackPanel.Children.Add(Kit.Group(look, LyricsText("Where"), null, SwitchRow(LyricsText("OpenOnLock"), LyricsText("OpenOnLockDetail"), "lock.fill", () => s.LyricsOpenOnLock, delegate(bool v)
 		{
@@ -3228,6 +3229,65 @@ public sealed class MiniShell : UserControl
 		});
 		obj.Children.Add(slider);
 		return obj;
+	}
+
+	// Moves every lyric surface by the same lead, in seconds: the platform's
+	// clock can run ahead or behind, so the words meet the beat anyway.
+	// Added by kausik.
+	private StackPanel SyncSlider()
+	{
+		double min = MeloraSettings.LyricsSyncMin;
+		double max = MeloraSettings.LyricsSyncMax;
+		StackPanel obj = new StackPanel
+		{
+			Spacing = 4.0,
+			Padding = new Thickness(12.0, 9.0, 12.0, 9.0)
+		};
+		Grid grid = new Grid
+		{
+			ColumnDefinitions = 
+			{
+				new ColumnDefinition
+				{
+					Width = GridLength.Auto
+				},
+				new ColumnDefinition()
+			},
+			Children = { (UIElement)Kit.Text(LyricsText("Sync"), 12.5, Kit.Regular, look.Label) }
+		};
+		TextBlock value = Kit.Text(SyncText(s.LyricsSync), 10.5, Kit.Regular, look.Secondary);
+		value.HorizontalAlignment = HorizontalAlignment.Right;
+		value.VerticalAlignment = VerticalAlignment.Bottom;
+		value.Margin = new Thickness(6.0, 0.0, 0.0, 0.0);
+		Grid.SetColumn(value, 1);
+		grid.Children.Add(value);
+		obj.Children.Add(grid);
+		MacSlider slider = new MacSlider(look, double.NaN, (Math.Clamp(s.LyricsSync, min, max) - min) / (max - min));
+		slider.Changed += delegate(double v)
+		{
+			double seconds = Math.Round(min + v * (max - min), 2);
+			value.Text = SyncText(seconds);
+			Change(delegate(MeloraSettings x)
+			{
+				x.LyricsSync = seconds;
+			});
+		};
+		binds.Add(delegate
+		{
+			double unit = (Math.Clamp(s.LyricsSync, min, max) - min) / (max - min);
+			if (Math.Abs(slider.Value - unit) > 0.002)
+			{
+				slider.Set(unit);
+			}
+			value.Text = SyncText(s.LyricsSync);
+		});
+		obj.Children.Add(slider);
+		return obj;
+	}
+
+	private static string SyncText(double seconds)
+	{
+		return ((seconds >= 0.0) ? "+" : "") + seconds.ToString("0.00", CultureInfo.InvariantCulture) + " s";
 	}
 
 	private StackPanel AboutHeader()
@@ -5843,7 +5903,7 @@ public sealed class MiniShell : UserControl
 		Grid grid = new Grid();
 		grid.ColumnDefinitions.Add(new ColumnDefinition
 		{
-			Width = new GridLength(204.0)
+			Width = new GridLength(216.0)
 		});
 		grid.ColumnDefinitions.Add(new ColumnDefinition
 		{
@@ -6033,7 +6093,7 @@ public sealed class MiniShell : UserControl
 
 	private void TrackChanged()
 	{
-		logo.Child = Art.Vinyl(art, 18.0, track?.Track.Playing ?? false);
+		logo.Child = Art.Vinyl(art, 24.0, track?.Track.Playing ?? false);
 		ShowAboutRecord();
 		if (theme == "album")
 		{
@@ -6097,7 +6157,15 @@ public sealed class MiniShell : UserControl
 		highlight.Children.Add(new Border
 		{
 			CornerRadius = new CornerRadius(8.0),
-			Background = Look.Brush(look.Dark ? Look.White(0.13) : Look.White(0.75))
+			Background = Look.Brush(look.AccentTint(look.Dark ? 0.22 : 0.13))
+		});
+		highlight.Children.Add(new Border
+		{
+			Width = 3.0,
+			Margin = new Thickness(3.0, 7.0, 0.0, 7.0),
+			CornerRadius = new CornerRadius(1.5),
+			Background = Look.Brush(look.Accent),
+			HorizontalAlignment = HorizontalAlignment.Left
 		});
 		Grid.SetRowSpan(highlight, 3);
 		grid.Children.Add(highlight);
@@ -6107,23 +6175,41 @@ public sealed class MiniShell : UserControl
 		});
 		StackPanel stackPanel2 = new StackPanel
 		{
-			Orientation = Orientation.Horizontal,
-			Spacing = 7.0,
+			Spacing = 1.0,
 			Padding = new Thickness(8.0, 0.0, 8.0, 0.0),
 			Height = rowHeight,
-			Margin = new Thickness(0.0, 0.0, 0.0, 6.0)
+			Margin = new Thickness(0.0, 0.0, 0.0, 6.0),
+			VerticalAlignment = VerticalAlignment.Center
 		};
+		Grid brand = new Grid
+		{
+			ColumnSpacing = 9.0,
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		brand.ColumnDefinitions.Add(new ColumnDefinition
+		{
+			Width = GridLength.Auto
+		});
+		brand.ColumnDefinitions.Add(new ColumnDefinition
+		{
+			Width = new GridLength(1.0, GridUnitType.Star)
+		});
 		logo = new Border
 		{
-			Width = 18.0,
-			Height = 18.0,
+			Width = 24.0,
+			Height = 24.0,
 			VerticalAlignment = VerticalAlignment.Center,
-			Child = Art.Vinyl(art, 18.0, track?.Track.Playing ?? false)
+			Child = Art.Vinyl(art, 24.0, track?.Track.Playing ?? false)
 		};
-		stackPanel2.Children.Add(logo);
-		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 13.0, Kit.Bold, look.Label);
+		brand.Children.Add(logo);
+		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 14.5, Kit.Bold, look.Label);
 		textBlock.VerticalAlignment = VerticalAlignment.Center;
-		stackPanel2.Children.Add(textBlock);
+		Grid.SetColumn(textBlock, 1);
+		brand.Children.Add(textBlock);
+		stackPanel2.Children.Add(brand);
+		TextBlock tagline = Kit.Text(Strings.Get("Mini.Tagline"), 9.5, Kit.Regular, look.Tertiary);
+		tagline.Margin = new Thickness(33.0, 0.0, 0.0, 0.0);
+		stackPanel2.Children.Add(tagline);
 		stackPanel.Children.Add(stackPanel2);
 		UIElementCollection children = stackPanel.Children;
 		FrameworkElement item = (spots["search"] = SearchField());
@@ -7140,7 +7226,12 @@ public sealed class MiniShell : UserControl
 		};
 		pageIcon = new Border
 		{
-			Width = 26.0,
+			Width = 30.0,
+			Height = 30.0,
+			CornerRadius = new CornerRadius(9.0),
+			Background = Look.Brush(look.AccentTint(look.Dark ? 0.22 : 0.11)),
+			BorderBrush = Look.Brush(look.AccentTint(look.Dark ? 0.2 : 0.08)),
+			BorderThickness = new Thickness(0.5),
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		grid2.Children.Add(pageIcon);
@@ -7283,7 +7374,7 @@ public sealed class MiniShell : UserControl
 	private void ShowHeader(Page target)
 	{
 		pageTitle.Text = L("Page." + target);
-		pageIcon.Child = Kit.Icon(PageSymbol(target), 17.0, look.Label);
+		pageIcon.Child = Kit.Icon(PageSymbol(target), 16.0, Look.Brush(look.Accent));
 		Page? page = ParentOf(target);
 		bool hasValue = page.HasValue;
 		if (page.HasValue)

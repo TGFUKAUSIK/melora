@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
@@ -218,6 +219,83 @@ public static class Kit
 		}
 		case "slider.vertical.3":
 			return Sliders(size, color);
+		case "tram.fill":
+		{
+			double width = num;
+			double thick = Math.Max(size * 0.11, 1.1);
+			double dot = Math.Max(size * 0.3, 2.2);
+			Grid grid = new Grid
+			{
+				Width = width,
+				Height = num * 0.56,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center
+			};
+			grid.Children.Add(new Rectangle
+			{
+				Height = thick,
+				RadiusX = thick / 2.0,
+				RadiusY = thick / 2.0,
+				Fill = color,
+				VerticalAlignment = VerticalAlignment.Center
+			});
+			Ellipse Mark(double align)
+			{
+				return new Ellipse
+				{
+					Width = dot,
+					Height = dot,
+					Stroke = color,
+					StrokeThickness = Math.Max(size * 0.09, 1.0),
+					Fill = new SolidColorBrush(Colors.Transparent),
+					VerticalAlignment = VerticalAlignment.Center,
+					HorizontalAlignment = ((align < 0.0) ? HorizontalAlignment.Left : ((align > 0.0) ? HorizontalAlignment.Right : HorizontalAlignment.Center))
+				};
+			}
+			grid.Children.Add(Mark(-1.0));
+			grid.Children.Add(Mark(0.0));
+			grid.Children.Add(Mark(1.0));
+			return grid;
+		}
+		case "collage":
+		{
+			Grid grid = new Grid
+			{
+				Width = num,
+				Height = num,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center
+			};
+			double width = num * 0.62;
+			double height = num * 0.42;
+			(double Angle, double X, double Y, double Alpha)[] bits = new(double, double, double, double)[3]
+			{
+				(-16.0, -0.08, 0.08, 0.4),
+				(13.0, 0.08, -0.06, 0.7),
+				(0.0, 0.0, 0.0, 1.0)
+			};
+			foreach (var bit in bits)
+			{
+				grid.Children.Add(new Border
+				{
+					Width = width,
+					Height = height,
+					CornerRadius = new CornerRadius(num * 0.08),
+					Background = color,
+					Opacity = bit.Alpha,
+					HorizontalAlignment = HorizontalAlignment.Center,
+					VerticalAlignment = VerticalAlignment.Center,
+					Translation = new Vector3((float)(bit.X * num), (float)(bit.Y * num), 0f),
+					RenderTransform = new RotateTransform
+					{
+						Angle = bit.Angle,
+						CenterX = width / 2.0,
+						CenterY = height / 2.0
+					}
+				});
+			}
+			return grid;
+		}
 		default:
 			return new Grid
 			{
@@ -409,21 +487,21 @@ public static class Kit
 		Grid grid = new Grid();
 		grid.Children.Add(new Border
 		{
-			CornerRadius = new CornerRadius(16.0),
+			CornerRadius = new CornerRadius(13.0),
 			Background = Look.Brush(c2),
 			Padding = padding,
 			Child = content
 		});
 		grid.Children.Add(new Border
 		{
-			CornerRadius = new CornerRadius(16.0),
-			BorderBrush = Look.Brush(look.Dark ? Look.White(0.08) : Look.Black(0.05)),
+			CornerRadius = new CornerRadius(13.0),
+			BorderBrush = Look.Brush(look.AccentTint(look.Dark ? 0.13 : 0.09)),
 			BorderThickness = new Thickness(0.5),
 			IsHitTestVisible = false
 		});
 		return new Border
 		{
-			CornerRadius = new CornerRadius(16.0),
+			CornerRadius = new CornerRadius(13.0),
 			Background = Look.Brush(c),
 			Child = grid
 		};
@@ -449,11 +527,11 @@ public static class Kit
 		{
 			Width = size,
 			Height = size,
-			CornerRadius = new CornerRadius(size * 0.27),
-			Background = Look.Brush(look.Dark ? Look.White(0.12) : Look.Black(0.06)),
-			BorderBrush = Look.Brush(look.Dark ? Look.White(0.1) : Look.Black(0.06)),
+			CornerRadius = new CornerRadius(size * 0.32),
+			Background = Look.Brush(look.AccentTint(look.Dark ? 0.2 : 0.11)),
+			BorderBrush = Look.Brush(look.AccentTint(look.Dark ? 0.18 : 0.08)),
 			BorderThickness = new Thickness(0.5),
-			Child = Icon(sf, size * 0.48, Look.Brush(look.Dark ? Look.White(0.92) : Look.Black(0.72)))
+			Child = Icon(sf, size * 0.48, Look.Brush(look.Accent))
 		};
 	}
 
@@ -461,14 +539,27 @@ public static class Kit
 	{
 		StackPanel stackPanel = new StackPanel
 		{
-			Spacing = 6.0
+			Spacing = 7.0
 		};
 		if (title != null)
 		{
-			TextBlock textBlock = Text(title.ToUpperInvariant(), 10.0, Semibold, look.Secondary);
-			textBlock.CharacterSpacing = 50;
-			textBlock.Margin = new Thickness(6.0, 0.0, 0.0, 0.0);
-			stackPanel.Children.Add(textBlock);
+			StackPanel stackPanel3 = new StackPanel
+			{
+				Orientation = Orientation.Horizontal,
+				Spacing = 7.0,
+				Margin = new Thickness(6.0, 0.0, 0.0, 0.0),
+				VerticalAlignment = VerticalAlignment.Center
+			};
+			stackPanel3.Children.Add(new Border
+			{
+				Width = 3.0,
+				Height = 11.0,
+				CornerRadius = new CornerRadius(1.5),
+				Background = Look.Brush(look.Accent),
+				VerticalAlignment = VerticalAlignment.Center
+			});
+			stackPanel3.Children.Add(Text(title, 11.5, Semibold, look.Label));
+			stackPanel.Children.Add(stackPanel3);
 		}
 		StackPanel stackPanel2 = new StackPanel();
 		foreach (UIElement item in rows)

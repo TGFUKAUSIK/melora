@@ -151,9 +151,9 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 	private LyricsScene Scene(DateTimeOffset now, Anchor a, LyricsHost.Snapshot snap)
 	{
 		bool flag = a.Track?.Playing ?? false;
-		double position = a.Position + (flag ? (now - a.At).TotalSeconds : 0.0) + ((a.Track != null) ? 0.15 : 0.0);
-		LyricsStatus status = ((!(a.Track == null)) ? snap.Status : LyricsStatus.None);
 		MeloraSettings MeloraSettings = settings();
+		double position = a.Position + (flag ? (now - a.At).TotalSeconds : 0.0) + ((a.Track != null) ? MeloraSettings.LyricsSyncSeconds : 0.0);
+		LyricsStatus status = ((!(a.Track == null)) ? snap.Status : LyricsStatus.None);
 		return LyricsScene.From(MeloraSettings, snap.Words, position, art, 0.0, 0.5, DesktopStyle(LyricsLook.Style(MeloraSettings.LyricsStyle)), status);
 	}
 

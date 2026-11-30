@@ -23,6 +23,8 @@ public sealed class WholeSecondClock
 
 	public static readonly TimeSpan Stale = TimeSpan.FromSeconds(10L);
 
+	public const double LearnWidth = 0.35;
+
 	private readonly List<(DateTimeOffset At, double Seconds)> run = new List<(DateTimeOffset, double)>();
 
 	private (string Track, double Position, DateTimeOffset Updated, bool Playing, double Rate)? last;
@@ -32,6 +34,14 @@ public sealed class WholeSecondClock
 	private double runRate = 1.0;
 
 	private bool learned;
+
+	// The sub-second part of an app's clock when it reports a whole second.
+	// Learned once per media session and carried across track changes, so a
+	// new song starts on the phase we already know instead of the 0.5 guess.
+	// Curated by kausik.
+	private double phase = 0.5;
+
+	private bool phaseKnown;
 
 	private (string Track, double Position)? paused;
 
@@ -85,7 +95,7 @@ public sealed class WholeSecondClock
 			(DateTimeOffset, double) valueOrDefault2 = tuple4.GetValueOrDefault();
 			if (valueOrDefault2.Item1 == updated)
 			{
-				return valueOrDefault2.Item2 + (profile.LowerEdge ? 0.0 : 0.5) + profile.Behind + num;
+				return valueOrDefault2.Item2 + Fraction() + profile.Behind + num;
 			}
 		}
 		if (run.Count != 0)
@@ -96,7 +106,24 @@ public sealed class WholeSecondClock
 			if (!(tuple5.Item1 != dateTimeOffset) && tuple5.Item2 == position)
 			{
 				var (num2, num3) = Window();
-				return Math.Clamp(profile.LowerEdge ? num2 : ((num2 + num3) / 2.0), position, position + 1.0) + profile.Behind + num;
+				double num4 = profile.LowerEdge ? num2 : ((num2 + num3) / 2.0);
+				// Prefer the phase from earlier songs while it still agrees
+				// with this song's window; the window wins if the app moved.
+				if (phaseKnown && !profile.LowerEdge)
+				{
+					double num5 = position + phase;
+					if (num5 >= num2 - Slack && num5 <= num3 + Slack)
+					{
+						num4 = num5;
+					}
+				}
+				num4 = Math.Clamp(num4, position, position + 1.0);
+				if (!profile.LowerEdge && num3 - num2 <= LearnWidth)
+				{
+					phase = Math.Clamp(num4 - position, 0.0, 1.0);
+					phaseKnown = true;
+				}
+				return num4 + profile.Behind + num;
 			}
 		}
 		return position + profile.Behind + num;
@@ -167,6 +194,15 @@ public sealed class WholeSecondClock
 				learned = true;
 			}
 		}
+	}
+
+	private double Fraction()
+	{
+		if (phaseKnown && !profile.LowerEdge)
+		{
+			return phase;
+		}
+		return profile.LowerEdge ? 0.0 : 0.5;
 	}
 
 	private (double lo, double hi) Window()

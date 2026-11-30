@@ -500,6 +500,13 @@
   <data name="Mini.Lyrics.Style.lens" xml:space="preserve"><value>Lens</value></data>
   <data name="Mini.Lyrics.Style.stars" xml:space="preserve"><value>Stars</value></data>
   <data name="Mini.Lyrics.Style.terminal" xml:space="preserve"><value>Terminal</value></data>
+  <data name="Mini.Lyrics.Style.metro" xml:space="preserve"><value>Metro</value><comment>the transit-map lyric style, stations along a route</comment></data>
+  <data name="Mini.Lyrics.Style.waveform" xml:space="preserve"><value>Wave</value><comment>the waveform lyric style, words riding a wave</comment></data>
+  <data name="Mini.Lyrics.Style.collage" xml:space="preserve"><value>Collage</value><comment>the cut-paper lyric style, words on tumbled cards</comment></data>
+  <data name="Mini.Lyrics.Timing" xml:space="preserve"><value>Timing</value></data>
+  <data name="Mini.Lyrics.TimingCaption" xml:space="preserve"><value>If a platform's clock runs ahead or behind, nudge the words until they land on the beat.</value></data>
+  <data name="Mini.Lyrics.Sync" xml:space="preserve"><value>Sync</value><comment>how early or late the lyric words land, in seconds</comment></data>
+  <data name="Mini.Tagline" xml:space="preserve"><value>Words for every player</value></data>
   <data name="Mini.Lyrics.Background" xml:space="preserve"><value>Background</value></data>
   <data name="Mini.Lyrics.Backdrop.black" xml:space="preserve"><value>Black</value></data>
   <data name="Mini.Lyrics.Backdrop.white" xml:space="preserve"><value>White</value></data>

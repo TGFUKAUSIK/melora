@@ -116,6 +116,8 @@ public sealed class LyricsEngine : IDisposable
 		public bool Taper;
 
 		public float Radius;
+
+		public Vector2? Pad;
 	}
 
 	private sealed class StarMap
@@ -1351,6 +1353,388 @@ public sealed class LyricsEngine : IDisposable
 		return list;
 	}
 
+	// The station, trace and paper marks behind Metro, Waveform and Collage.
+	// Drawn by hand for Melora; created by kausik.
+	private Draw InkLine(Vector2 a, Vector2 b, float thickness, Vector3 ink, float alpha, float glow = 0f, float spread = 0f)
+	{
+		Vector2 d = b - a;
+		float half = thickness * 0.5f;
+		return new Draw
+		{
+			Glyph = lineGlyph,
+			Center = (a + b) * 0.5f,
+			Stretch = new Vector2(d.Length() * 0.5f + half, half + 1.6f + spread),
+			Ink = ink,
+			BarInk = ink,
+			BarText = ink,
+			Stroke = half,
+			Glow = glow,
+			Alpha = alpha,
+			Angle = MathF.Atan2(d.Y, d.X),
+			Shape = Shape.Line
+		};
+	}
+
+	private Draw InkDot(Vector2 center, float radius, Vector3 ink, float alpha, float glow = 0f)
+	{
+		return new Draw
+		{
+			Glyph = lineGlyph,
+			Center = center,
+			Stretch = new Vector2(radius + 2.2f),
+			Radius = 0f,
+			Stroke = radius,
+			Ink = ink,
+			BarInk = ink,
+			BarText = ink,
+			Glow = glow,
+			Alpha = alpha,
+			Shape = Shape.Ring
+		};
+	}
+
+	private Draw InkRing(Vector2 center, float radius, float thickness, Vector3 ink, float alpha, float glow = 0f)
+	{
+		float half = thickness * 0.5f;
+		return new Draw
+		{
+			Glyph = lineGlyph,
+			Center = center,
+			Stretch = new Vector2(radius + half + 2f),
+			Radius = radius,
+			Stroke = half,
+			Ink = ink,
+			BarInk = ink,
+			BarText = ink,
+			Glow = glow,
+			Alpha = alpha,
+			Shape = Shape.Ring
+		};
+	}
+
+	private static Draw Card(Glyph glyph, Vector2 center, float size, float angle, Vector3 paper, Vector3 ink, float alpha, float glow = 0f)
+	{
+		return new Draw
+		{
+			Glyph = glyph,
+			Center = center,
+			Size = size,
+			Ink = paper,
+			BarInk = paper,
+			BarText = ink,
+			Bar = 1f,
+			Pad = new Vector2(size * 0.17f, size * 0.09f),
+			Alpha = alpha,
+			Angle = angle,
+			Glow = glow
+		};
+	}
+
+	private List<Draw> Metro(LyricsScene scene, float width, float height)
+	{
+		List<Draw> output = new List<Draw>();
+		IReadOnlyList<LyricWord> words = scene.Words;
+		if (words.Count == 0)
+		{
+			return output;
+		}
+		WordClock clock = new WordClock(words, scene.Position);
+		int index = clock.Index;
+		int anchor = Math.Max(index, 0);
+		(int Start, int End) line = clock.LineOf(anchor);
+		int n = line.End - line.Start;
+		if (n <= 0)
+		{
+			return output;
+		}
+		Vector3 now = Rgb(scene.Inks.Now);
+		Vector3 past = Rgb(scene.Inks.Past);
+		Vector3 next = Rgb(scene.Inks.Next);
+		Vector3 accent = Rgb(scene.Inks.Cursor);
+		bool dark = scene.Backdrop != LyricsBackdrop.White;
+		Vector3 dim = Mix(next, dark ? new Vector3(0.3f, 0.3f, 0.34f) : new Vector3(0.72f, 0.72f, 0.76f), 0.62f);
+		float baseSize = height * 0.058f;
+		float widest = baseSize;
+		for (int i = 0; i < n; i++)
+		{
+			widest = MathF.Max(widest, UnitWidth(words[line.Start + i].Text) * baseSize);
+		}
+		float spacing = width * 0.095f;
+		if (n > 1)
+		{
+			spacing = MathF.Max(spacing, widest + width * 0.035f);
+			if (spacing * (float)(n - 1) > width * 0.9f)
+			{
+				spacing = width * 0.9f / (float)(n - 1);
+			}
+		}
+		float labelScale = ((n > 1) ? MathF.Min(1f, spacing * 0.82f / MathF.Max(widest, 1f)) : 1f);
+		float x0 = width / 2f - spacing * (float)(n - 1) / 2f;
+		float bend = MathF.Min(spacing * 0.8f, height * 0.075f);
+		float limit = height * 0.14f;
+		float[] rise = new float[n];
+		float travelled = 0f;
+		for (int i = 1; i < n; i++)
+		{
+			float pick = Seeded(words[line.Start + i].Id, 41);
+			float carry = ((pick < 0.36f) ? (-1f) : ((pick < 0.72f) ? 1f : 0f));
+			if (travelled + carry * bend > limit)
+			{
+				carry = -1f;
+			}
+			else if (travelled + carry * bend < 0f - limit)
+			{
+				carry = 1f;
+			}
+			travelled += carry * bend;
+			rise[i] = travelled;
+		}
+		float mid = height * Math.Clamp((float)scene.Centre, 0.34f, 0.66f);
+		Vector2 At(int i)
+		{
+			return new Vector2(x0 + spacing * (float)i, mid + rise[i]);
+		}
+		for (int i = 0; i < n - 1; i++)
+		{
+			bool behind = index >= 0 && line.Start + i < index;
+			Vector3 ink = (behind ? accent : dim);
+			float alpha = (behind ? 0.95f : (dark ? 0.55f : 0.45f));
+			output.Add(InkLine(At(i), At(i + 1), 4.6f, ink, alpha, behind ? 6f : 0f));
+			output.Add(InkDot(At(i), 2.3f, ink, alpha));
+		}
+		output.Add(InkDot(At(n - 1), 2.3f, ((index >= 0 && line.Start + n - 1 < index) ? accent : dim), (dark ? 0.55f : 0.45f)));
+		if (index >= 0)
+		{
+			double at = Math.Clamp(clock.Scroll, (double)line.Start, (double)(line.End - 1));
+			int i0 = Math.Clamp((int)Math.Floor(at) - line.Start, 0, n - 1);
+			int i1 = Math.Min(i0 + 1, n - 1);
+			float f = (float)(at - Math.Floor(at));
+			Vector2 train = Vector2.Lerp(At(i0), At(i1), f);
+			output.Add(InkDot(train, 8.5f, accent, 0.3f, 12f));
+			output.Add(InkDot(train, 5.2f, accent, 1f, 3f));
+			output.Add(InkDot(train, 2.2f, now, 1f));
+		}
+		for (int i = 0; i < n; i++)
+		{
+			int at = line.Start + i;
+			bool current = at == index;
+			bool done = index >= 0 && at < index;
+			float shown = ((index < 0) ? 1f : (float)clock.Shown(at));
+			if (shown <= 0.002f)
+			{
+				continue;
+			}
+			float pulse = (current ? (float)Overshoot(Math.Min(clock.SinceStart / 0.32, 1.0)) : 1f);
+			Vector2 station = At(i);
+			float distance = ((index < 0) ? 0f : MathF.Abs((float)i - (float)(index - line.Start)));
+			float fade = 1f - MathF.Min(distance * 0.16f, 0.55f);
+			if (current)
+			{
+				output.Add(InkDot(station, 12f * pulse, accent, 0.18f * shown, 11f));
+				output.Add(InkRing(station, 8.4f * pulse, 3.2f, accent, shown, 6f));
+				output.Add(InkDot(station, 3.1f * pulse, now, shown));
+			}
+			else if (done)
+			{
+				output.Add(InkDot(station, 5.1f, accent, shown * 0.85f));
+			}
+			else
+			{
+				output.Add(InkRing(station, 5.1f, 2.1f, dim, shown * 0.85f));
+			}
+			float size = ((current ? height * 0.075f : baseSize * labelScale) * (1f - MathF.Min(distance * 0.05f, 0.2f)));
+			Glyph glyph = TextGlyph(words[at].Text, Face.Word, size);
+			if (glyph == null)
+			{
+				continue;
+			}
+			bool above = i % 2 == 0;
+			float jitterX = (Seeded(words[at].Id, 72) - 0.5f) * width * scene.Scatter * 0.05f;
+			float jitterY = (Seeded(words[at].Id, 71) - 0.5f) * height * scene.Scatter * 0.03f;
+			float gap = (current ? 13f : 9f) + size * 0.66f;
+			float angle = (Seeded(words[at].Id, 73) - 0.5f) * scene.Tilt * 0.12f;
+			Vector3 ink = (current ? now : (done ? past : next));
+			float alpha = shown * (current ? 1f : 0.78f) * fade;
+			output.Add(Plain(glyph, new Vector2(station.X + jitterX, station.Y + jitterY + (above ? 0f - gap : gap)), size, ink, alpha, angle, current ? 0.22f : 0f, current ? 0.45f : 0f));
+		}
+		return output;
+	}
+
+	private List<Draw> Waveform(LyricsScene scene, float width, float height)
+	{
+		List<Draw> output = new List<Draw>();
+		IReadOnlyList<LyricWord> words = scene.Words;
+		if (words.Count == 0)
+		{
+			return output;
+		}
+		WordClock clock = new WordClock(words, scene.Position);
+		int index = clock.Index;
+		Vector3 now = Rgb(scene.Inks.Now);
+		Vector3 past = Rgb(scene.Inks.Past);
+		Vector3 next = Rgb(scene.Inks.Next);
+		Vector3 accent = Rgb(scene.Inks.Cursor);
+		bool dark = scene.Backdrop != LyricsBackdrop.White;
+		Vector3 trace = Mix(accent, dark ? Vector3.One : new Vector3(0f), dark ? 0.3f : 0.28f);
+		float mid = height * Math.Clamp((float)scene.Centre, 0.34f, 0.66f);
+		float amplitude = height * 0.115f;
+		float phase = (float)(scene.Time * 0.4);
+		float turns = MathF.PI * 2f * 2.4f;
+		float Wave(float x)
+		{
+			float u = Math.Clamp(x / width, 0f, 1f);
+			return mid + amplitude * MathF.Sin(u * MathF.PI) * MathF.Sin(u * turns + phase);
+		}
+		float Slope(float x)
+		{
+			return (Wave(x + 2f) - Wave(x - 2f)) / 4f;
+		}
+		int steps = 72;
+		Vector2 previous = new Vector2(0f, Wave(0f));
+		for (int i = 1; i <= steps; i++)
+		{
+			float x = width * (float)i / (float)steps;
+			Vector2 point = new Vector2(x, Wave(x));
+			output.Add(InkLine(previous, point, 1.2f, trace, 0.22f, 22f, 22f));
+			previous = point;
+		}
+		previous = new Vector2(0f, Wave(0f));
+		for (int i = 1; i <= steps; i++)
+		{
+			float x = width * (float)i / (float)steps;
+			Vector2 point = new Vector2(x, Wave(x));
+			output.Add(InkLine(previous, point, 2.1f, trace, 0.55f));
+			previous = point;
+		}
+		for (int i = 0; i <= 88; i++)
+		{
+			float x = width * (float)i / 88f;
+			float y = Wave(x);
+			float u = Math.Clamp(x / width, 0f, 1f);
+			float tick = 2.5f + 7f * MathF.Abs(MathF.Sin((float)i * 1.63f + phase * 1.7f)) * MathF.Sin(u * MathF.PI);
+			output.Add(InkLine(new Vector2(x, y - tick), new Vector2(x, y + tick), 1.3f, trace, 0.2f));
+		}
+		float spacing = width * 0.175f;
+		double anchor = ((index < 0) ? (-1.0) : clock.Scroll);
+		int from = Math.Max((int)Math.Floor(anchor) - 2, 0);
+		int to = Math.Min((int)Math.Ceiling(anchor) + 3, words.Count - 1);
+		for (int i = from; i <= to; i++)
+		{
+			float x = width / 2f + (float)((double)i - anchor) * spacing;
+			if (x < 0f - width * 0.16f || x > width * 1.16f)
+			{
+				continue;
+			}
+			float shown = ((index < 0) ? 1f : (float)clock.Shown(i));
+			if (shown <= 0.002f)
+			{
+				continue;
+			}
+			float distance = MathF.Min(MathF.Abs(x - width / 2f) / (width * 0.5f), 1f);
+			float fade = 1f - distance * 0.55f;
+			bool current = i == index;
+			float size = (current ? height * 0.098f : height * 0.066f) * (1f - distance * 0.12f);
+			Glyph glyph = TextGlyph(words[i].Text, Face.Word, size);
+			if (glyph == null)
+			{
+				continue;
+			}
+			float y = Wave(x);
+			float lift = size * 0.92f + 6f;
+			float angle = MathF.Atan(Slope(x)) * 0.6f + (Seeded(words[i].Id, 61) - 0.5f) * scene.Tilt * 0.1f;
+			float jitter = (Seeded(words[i].Id, 62) - 0.5f) * height * scene.Scatter * 0.03f;
+			Vector2 foot = new Vector2(x, y + jitter);
+			Vector3 ink = (current ? now : (i < index ? past : next));
+			float alpha = shown * fade * (current ? 1f : 0.76f);
+			output.Add(InkLine(foot, new Vector2(foot.X, foot.Y - lift), current ? 2f : 1.3f, trace, shown * fade * 0.45f));
+			output.Add(InkDot(foot, current ? 4.8f : 2.9f, current ? accent : trace, shown * fade * (current ? 1f : 0.6f), current ? 9f : 0f));
+			output.Add(Plain(glyph, new Vector2(foot.X, foot.Y - lift), size, ink, alpha, angle, current ? 0.15f : 0f, current ? 0.5f : 0f));
+		}
+		return output;
+	}
+
+	private List<Draw> Collage(LyricsScene scene, float width, float height)
+	{
+		List<Draw> output = new List<Draw>();
+		IReadOnlyList<LyricWord> words = scene.Words;
+		if (words.Count == 0)
+		{
+			return output;
+		}
+		WordClock clock = new WordClock(words, scene.Position);
+		int index = clock.Index;
+		int anchor = Math.Max(index, 0);
+		(int Start, int End) line = clock.LineOf(anchor);
+		int n = line.End - line.Start;
+		if (n <= 0)
+		{
+			return output;
+		}
+		Vector3 now = Rgb(scene.Inks.Now);
+		Vector3 accent = Rgb(scene.Inks.Cursor);
+		bool dark = scene.Backdrop != LyricsBackdrop.White;
+		Vector3 paperLight = (dark ? new Vector3(0.94f, 0.93f, 0.89f) : new Vector3(0.99f, 0.98f, 0.95f));
+		Vector3 paperDark = (dark ? new Vector3(0.12f, 0.12f, 0.15f) : new Vector3(0.1f, 0.09f, 0.12f));
+		Vector3 paperAccent = Mix(accent, paperLight, dark ? 0.35f : 0.55f);
+		Vector3[] papers = new Vector3[5]
+		{
+			paperLight,
+			paperAccent,
+			accent,
+			paperDark,
+			Mix(now, paperLight, 0.5f)
+		};
+		float baseSize = height * 0.082f;
+		float[] sizes = new float[n];
+		float[] cards = new float[n];
+		float total = 0f;
+		for (int i = 0; i < n; i++)
+		{
+			int at = line.Start + i;
+			sizes[i] = baseSize * (0.82f + Seeded(words[at].Id, 11) * 0.34f) * ((at == index) ? 1.16f : 1f);
+			cards[i] = UnitWidth(words[at].Text) * sizes[i] + sizes[i] * 0.34f + baseSize * 0.18f;
+			total += cards[i];
+		}
+		float fit = MathF.Min(1f, width * 0.88f / MathF.Max(total, 1f));
+		float x = width / 2f - total * fit / 2f;
+		float mid = height * Math.Clamp((float)scene.Centre, 0.34f, 0.66f);
+		float lineShown = ((index < 0) ? 1f : Math.Clamp((float)((clock.Position - words[line.Start].Start) / 0.22), 0f, 1f));
+		for (int i = 0; i < n; i++)
+		{
+			int at = line.Start + i;
+			float size = sizes[i] * fit;
+			float card = cards[i] * fit;
+			float center = x + card / 2f;
+			float angle = (Seeded(words[at].Id, 12) - 0.5f) * (0.16f + scene.Tilt * 0.5f);
+			float drop = (Seeded(words[at].Id, 13) - 0.5f) * height * (0.05f + scene.Scatter * 0.14f);
+			float wave = MathF.Sin(center / width * MathF.PI * 1.6f) * height * 0.018f;
+			Vector2 place = new Vector2(center, mid + drop + wave);
+			bool current = at == index;
+			float shown = ((index < 0) ? 1f : (float)clock.Shown(at) * lineShown);
+			x += card;
+			if (shown <= 0.002f)
+			{
+				continue;
+			}
+			if (current)
+			{
+				place.Y -= height * 0.015f;
+				angle *= 0.35f;
+			}
+			Vector3 paper = (current ? accent : papers[(int)(Seeded(words[at].Id, 21) * (float)papers.Length) % papers.Length]);
+			Vector3 on = (((paper.X * 0.2126f + paper.Y * 0.7152f + paper.Z * 0.0722f) > 0.52f) ? new Vector3(0.05f, 0.04f, 0.08f) : new Vector3(1f, 0.99f, 0.97f));
+			Glyph glyph = TextGlyph(words[at].Text, (Seeded(words[at].Id, 22) < 0.36f) ? Face.WordItalic : Face.Word, size);
+			if (glyph == null)
+			{
+				continue;
+			}
+			float alpha = shown * ((current || index < 0) ? 1f : 0.95f);
+			output.Add(Card(glyph, place + new Vector2(3.5f, 5.5f), size, angle, paperDark, paperDark, alpha * 0.35f));
+			output.Add(Card(glyph, place, size, angle, paper, on, alpha, current ? 0.55f : 0f));
+		}
+		return output;
+	}
+
 	private List<Draw> Message(LyricsScene scene, float width, float height)
 	{
 		List<Draw> list = new List<Draw>();
@@ -1478,7 +1862,7 @@ public sealed class LyricsEngine : IDisposable
 				Center = item.Center,
 				Half = (item.Stretch ?? (item.Glyph.half * item.Size)),
 				Viewport = new Vector2(w, h),
-				BarPad = (flag7 ? new Vector2(item.Size * 0.09f, item.Size * 0.02f) : new Vector2(item.Taper ? 1 : 0, 0f)),
+				BarPad = (flag7 ? (item.Pad ?? new Vector2(item.Size * 0.09f, item.Size * 0.02f)) : new Vector2(item.Taper ? 1 : 0, 0f)),
 				Ink = new Vector4(item.Ink, 1f),
 				BarInk = new Vector4(item.BarInk, 1f),
 				TextRect = (flag7 ? item.Glyph.textRect : new Vector4(item.Radius, 0f, 0f, 0f)),
@@ -1577,6 +1961,18 @@ public sealed class LyricsEngine : IDisposable
 		if (scene.Style == LyricsStyle.Lines)
 		{
 			return Lines(scene, w, h);
+		}
+		if (scene.Style == LyricsStyle.Metro)
+		{
+			return Metro(scene, w, h);
+		}
+		if (scene.Style == LyricsStyle.Waveform)
+		{
+			return Waveform(scene, w, h);
+		}
+		if (scene.Style == LyricsStyle.Collage)
+		{
+			return Collage(scene, w, h);
 		}
 		List<Draw> list = new List<Draw>();
 		float weight = ((samples == 1) ? 1f : (1f - MathF.Pow(0.05f, 1f / (float)samples)));

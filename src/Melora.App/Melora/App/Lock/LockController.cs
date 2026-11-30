@@ -1076,7 +1076,8 @@ internal sealed class LockController : IDisposable
 				scene = new LockScene(painter, width, height, monitorScale, still: false, Looks.LockPlayerSize(MeloraSettings), Looks.LockPlayerOpacity(MeloraSettings), LockClockLook.ClockSize(MeloraSettings))
 				{
 					Position = Position,
-					WordFrame = WordFrame
+					WordFrame = WordFrame,
+					LyricLead = MeloraSettings.LyricsSyncSeconds
 				};
 				scene.BackgroundCoveredChanged = delegate
 				{
