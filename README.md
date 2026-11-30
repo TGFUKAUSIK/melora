@@ -1,9 +1,11 @@
 <div align="center">
-  <img src="docs/hero.jpg" alt="Melora running on a Windows desktop" width="100%" />
+  <a href="https://github.com/TGFUKAUSIK/melora/raw/master/docs/melora-promo.mp4">
+    <img src="docs/promo.jpg" alt="Melora's desktop lyrics — click to watch the 45-second tour" width="100%" />
+  </a>
   <br />
   <br />
   <h1>Melora</h1>
-  <p><strong>Your music, the weather, and your desktop — around the notch.</strong></p>
+  <p><strong>A small black pill at the top of your screen that happens to know what you're listening to.</strong></p>
   <p>
     <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 and 11" />
     <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white" alt=".NET 10" />
@@ -12,123 +14,76 @@
   </p>
 </div>
 
-Melora is a Windows desktop companion built with WinUI 3 and .NET 10. It puts a
-Dynamic Island-style notch at the top of your screen for music, weather, timers,
-and quick controls, then surrounds it with a wallpaper gallery, a desktop clock,
-live lyrics, a per-app mixer, and a compact settings app that stays out of your way.
+I made Melora because I kept glancing at the top edge of my monitor expecting something to be there. Windows has a taskbar, a notification area, and about six other places to look for the song that is currently playing. None of them are the top of the screen.
 
----
+So there's a pill now. It sits in the notch area (or where a notch would be), shows the album cover and a waveform while music plays, and opens into a small dashboard when you move the mouse up. Weather, notes, a timer, your calendar, a mirror from the webcam. The stuff you check for two seconds and then close.
 
-## Why you'll like it
+The rest of the app grew out of that. Lyrics that move with the vocal, a wallpaper gallery that can set the desktop and the lock screen, a clock that lives behind your windows, and a settings window that stays out of the way until you need it.
 
-- **A living island.** Album art, track info, waveform, weather, timers, alarms,
-  tasks, calendar events, battery, and screen-lock state — all in one pill at the
-  top of the screen.
-- **Music that follows you.** Now Playing, synced lyrics, artwork tinting, media
-  keys, and a mixer for every app that is making noise.
-- **Wallpapers worth keeping.** Browse a curated gallery by category, preview the
-  full painting, then set it on the desktop, the lock screen, or both.
-- **A desktop that moves.** Parallax, weather effects, beat glow, and a large
-  desktop clock that sits behind your windows.
-- **Four looks, one click.** Album, Black, White, and Glass themes for the mini
-  window, island, lock screen, and sheets.
-- **Fast where it matters.** The UI is a separate process that starts on demand
-  and exits when idle, so the background host stays light.
-- **Yours.** Hotkeys, startup behavior, sounds, readouts, and island placement
-  are all configurable.
+## The pill
 
-## A closer look
+<img src="docs/island.png" alt="Melora's expanded island with the player, mirror, and weather" width="100%" />
 
-### The island
+It's one surface with a lot of states. A dot when nothing is happening. Cover and track info when something is. Hover peeks; click expands. From there you get the player, the forecast, a webcam mirror, notes, your next calendar events, tasks, a timer, and quick switches for the things Windows buries three clicks deep.
 
-<img src="docs/island.png" alt="Melora's island showing the weather" width="100%" />
+Volume and brightness get their own little bar when you press the keys. Timers count down in the pill and turn into an alarm. Headphones show their battery. A YouTube tab can show as a tiny player instead of hijacking the whole island. Drag it, resize it, or leave it centered; four themes, and it hides itself on fullscreen apps.
 
-A compact pill that expands when you need it. It blends with the top of the
-screen and stays readable over any wallpaper.
+It also handles the unglamorous parts: media keys, per-app volume, output switching, charging state, screen lock state.
 
-### Mini settings
+## Lyrics, word by word
 
-<img src="docs/mini.jpg" alt="Melora's mini settings window" width="100%" />
+<img src="docs/lyrics.png" alt="Melora's big-words lyrics style over album art" width="100%" />
 
-Search, Now Playing, Island, Lock Screen, Desktop, Lyrics, Sound, Beat Glow,
-Keys, Wallpapers, and General — all in one narrow window with a live preview.
+Melora fetches synced lyrics from LRCLIB and falls back to whatever is embedded in the file. There are five styles: plain Lines, Big Words, a Lens that focuses on the current line, Stars that scatter the words, and a Terminal look. Background can be black, white, the album cover, or an aura pulled from the artwork, and the text colour can come from the cover too.
 
-### Wallpaper gallery
+The point is that the current word is actually current. The lyric view is not a scrolling wall of text; it moves as the song does.
 
-<img src="docs/gallery.jpg" alt="Melora's wallpaper gallery" width="100%" />
+If a track has no lyrics, you can paste your own and they stay put.
 
-Categories, previews, and a full-size view. Pick a painting and send it to the
-desktop, the lock screen, or both without leaving the gallery.
+## The lock screen
 
-### Welcome tour
+<img src="docs/lock.jpg" alt="Melora's lock screen with a clock, album art, player, and lyrics" width="100%" />
 
-<img src="docs/welcome.jpg" alt="Melora's welcome tour" width="45%" />
+Melora Lock puts the same idea over your desktop: a clock, the cover, a compact player, and the lyrics if you want them. Seven clock faces, three sizes, sharp or blurred background, and a wallpaper that can rotate with the music. It can come on as a screensaver when you walk away.
 
-A short, guided first run: permissions, the island, music, the lock screen, and
-the gallery. You can skip it and come back later.
+## Wallpapers
 
----
+<img src="docs/gallery.jpg" alt="Melora's wallpaper gallery with categories and a full-size preview" width="100%" />
 
-## How it works
+A gallery with categories, a full-size preview, and one button that sends the picture to the desktop, the lock screen, or both. The artwork is a mix of ambient, clean, painted, illustrated, and space pieces; a handful are included with the app and the rest come with a licence.
 
-Melora is split into a long-lived background host and a WinUI 3 shell. They talk
-over a local named pipe, so the UI can come and go without restarting the app.
+Effects are separate: slow parallax, weather over the scene, and a beat glow that reacts to the music along the screen edges.
 
-| Piece | What it does |
-| --- | --- |
-| `Melora.exe` | The background host: tray icon, island, media sessions, audio, wallpaper, hotkeys, startup, updates, and the named-pipe server. |
-| `MeloraUi.exe` | The WinUI 3 shell: mini settings, sheets, welcome tour, and the wallpaper gallery. Started on demand; exits when idle. |
-| `Melora.Core` | Settings, media model, lyrics, wallpaper catalog, and shared IPC models. |
-| `Melora.Platform` | Windows integration: named pipes, tray, audio sessions, wallpaper, startup, brightness, and native interop. |
-| `Melora.Rendering` | Direct2D/Direct3D rendering for the desktop scene, wallpaper effects, beat glow, and the desktop clock. |
+## Settings
 
-The host publishes a state snapshot to the UI. The UI sends commands back —
-`open`, `settings`, `wallpaper.set`, media controls, and so on — and the host
-applies them. If the UI is closed, the host keeps running; the next click starts
-a fresh UI and reconnects to the same pipe.
+<img src="docs/settings.png" alt="Melora's settings window with appearance and startup options" width="100%" />
+
+One narrow window with search and a live preview for every page: Now Playing, Island, Lock Screen, Desktop, Lyrics, Sound, Beat Glow, Keys, Wallpapers, General. Album, Black, White, and Glass themes apply to the window, the island, the lock screen, and the sheets together.
+
+The UI is its own process. It starts when you open it, talks to the background host over a named pipe, and exits when idle, so the tray app is not carrying a full XAML shell around all day.
 
 ## Install
 
-Both downloads are self-contained Windows x64 builds. No .NET runtime or Windows
-App SDK install is required.
+Both downloads are self-contained Windows x64 builds. No .NET runtime and no Windows App SDK install.
 
 | Download | Size | What it does |
 | --- | --- | --- |
 | [**Melora-1.0.3-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.3/Melora-1.0.3-Setup.exe) | 142 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
 | [**Melora-1.0.3-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.3/Melora-1.0.3-win-x64.zip) | 144 MB | Portable build. Extract anywhere and run `Melora.exe`. |
 
-Or browse the [Releases page](https://github.com/TGFUKAUSIK/melora/releases/latest)
-for notes and older versions.
+Or grab whatever is newest from [Releases](https://github.com/TGFUKAUSIK/melora/releases/latest).
 
-### Portable zip (recommended)
+**Portable, if you'd rather not install:** download the zip, extract it, run `Melora.exe`. Data lives in `%LOCALAPPDATA%\Melora.Data`.
 
-1. Download **`Melora-1.0.3-win-x64.zip`**.
-2. Extract it anywhere you like.
-3. Run **`Melora.exe`**.
+**Installer:** run the setup, and Melora lands in `%LOCALAPPDATA%\Melora`. It works offline; the package is self-extracting.
 
-Melora is self-contained: no .NET runtime or Windows App SDK install is needed.
-It creates its data folder at `%LOCALAPPDATA%\Melora.Data` on first run.
+> **SmartScreen:** the build is not code-signed yet, so Windows may say "Windows protected your PC". More info → Run anyway.
 
-### Installer
+**Needs:** Windows 10 1809 or newer (or Windows 11), an x64 CPU, around 350 MB of disk, and internet for the gallery and update checks.
 
-Download [**`Melora-1.0.3-Setup.exe`**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.3/Melora-1.0.3-Setup.exe), run it, and Melora installs to
-`%LOCALAPPDATA%\Melora` with a Start Menu shortcut. The installer is a
-self-extracting package, so it works without an internet connection.
+## Build it
 
-> **SmartScreen:** Melora is not code-signed yet. Windows may show
-> “Windows protected your PC”. Click **More info → Run anyway**.
-
-### Requirements
-
-- Windows 10 version 1809 or newer, or Windows 11
-- x64 processor
-- About 350 MB of disk space
-- Internet access for the wallpaper gallery and update checks
-
-## Build from source
-
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download) and the Windows
-App SDK build tools (restored automatically by NuGet).
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). The Windows App SDK bits come in through NuGet.
 
 ```powershell
 git clone https://github.com/TGFUKAUSIK/melora.git
@@ -138,25 +93,35 @@ dotnet build Melora.slnx -c Release
 dotnet run --project src/Melora.App/Melora.App.csproj -c Release
 ```
 
-To produce a portable folder:
+For a portable folder:
 
 ```powershell
 dotnet publish src/Melora.App/Melora.App.csproj -c Release -o out
 ```
 
-The output is self-contained for Windows x64. Run `out\Melora.exe`.
+Then run `out\Melora.exe`.
 
-## Project layout
+## How it is put together
+
+Two processes. `Melora.exe` is the long-lived host: tray, island, media sessions, audio, wallpapers, hotkeys, startup, updates, and the pipe server. `MeloraUi.exe` is the WinUI 3 shell: settings, sheets, the tour, and the gallery. The host publishes state, the UI sends commands back, and closing the UI does not close the app.
+
+| Project | What lives there |
+| --- | --- |
+| `Melora.App` | Background host, tray, island, updates, render tools |
+| `Melora.Ui` | WinUI 3 shell, sheets, wallpaper gallery |
+| `Melora.Core` | Settings, media model, lyrics, wallpaper catalog, IPC models |
+| `Melora.Platform` | Named pipes, tray, audio sessions, wallpaper, startup, interop |
+| `Melora.Rendering` | Direct2D/Direct3D for the desktop scene, effects, and clock |
 
 ```text
 melora/
 ├─ assets/                 fonts, icons, sounds, bundled wallpapers
 ├─ src/
-│  ├─ Melora.App/          background host, tray, island, updates
-│  ├─ Melora.Ui/           WinUI 3 shell, sheets, wallpaper gallery
-│  ├─ Melora.Core/         settings, media, lyrics, wallpapers, IPC models
-│  ├─ Melora.Platform/     Windows integration and native interop
-│  └─ Melora.Rendering/    Direct2D/Direct3D scene rendering
+│  ├─ Melora.App/
+│  ├─ Melora.Ui/
+│  ├─ Melora.Core/
+│  ├─ Melora.Platform/
+│  └─ Melora.Rendering/
 ├─ Directory.Build.props
 ├─ Melora.slnx
 └─ README.md
@@ -164,11 +129,9 @@ melora/
 
 ## Notes
 
-- The optional taskbar XAML helper, screensaver, and credential provider
-  binaries are not part of this source tree.
-- Wallpaper artwork is downloaded from the wallpaper service. Some items may
-  change or disappear over time.
-- Melora is an independent Windows app.
+- The optional taskbar XAML helper, screensaver, and credential provider binaries are not part of this source tree.
+- Gallery artwork is downloaded from the wallpaper service, so individual pieces can change or disappear.
+- Melora is an independent app, not affiliated with Microsoft or Apple.
 
 ---
 
