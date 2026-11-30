@@ -1,32 +1,35 @@
 {
-  "version": "1.0.3",
-  "build": 4,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.3",
+  "version": "1.0.4",
+  "build": 5,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.4",
   "highlights": [
     {
+      "symbol": "tram.fill",
+      "title": "Three New Ways to Read",
+      "text": "Metro runs the words as stations along a route, Wave carries them on a moving trace, and Collage cuts them into tumbled paper cards."
+    },
+    {
+      "symbol": "waveform",
+      "title": "Nudge the Words",
+      "text": "A Sync slider under Lyrics > Timing moves every lyric surface - preview, desktop, and lock screen - until the words land on the beat."
+    },
+    {
       "symbol": "sparkles",
-      "title": "A Second Opinion on Lyrics",
-      "text": "When lrclib is slow or blocked, Melora asks Needle's mirror two seconds later and takes whichever answer comes first."
-    },
-    {
-      "symbol": "textformat.size",
-      "title": "No Words? A Different Scene",
-      "text": "Aura and Lyrics can step aside for Turntable or Sleeve when a song has no words, then come back when they arrive."
-    },
-    {
-      "symbol": "video.slash",
-      "title": "Browser Videos, Out of the Way",
-      "text": "A switch in Island > Videos keeps browser videos from appearing in Melora at all."
+      "title": "A Look of Its Own",
+      "text": "A violet accent, tinted sidebar, richer brand block, and a new waveform mark give the window and the app icon their own character."
     }
   ],
   "added": [
-    "Lyrics now fall back to Needle's lrclib mirror when lrclib is slow or unreachable",
-    "A Desktop setting switches Aura or Lyrics to a plain style when a song has no lyrics",
-    "A switch keeps browser videos out of the island"
+    "Metro, Wave, and Collage join the lyric styles",
+    "A Timing group in Lyrics adds a Sync slider for every lyric surface",
+    "A violet accent, tinted sidebar selection, and softer cards refresh the settings window",
+    "A new violet-to-cyan waveform mark replaces the old app icon",
+    "Melora is now released under the Apache License 2.0"
   ],
   "fixed": [
-    "Desktop lyrics could leave an empty Aura scene for songs without words",
-    "Video sessions from browsers could take over Now Playing"
+    "Collage cards could overlap on long lines",
+    "Line-mode desktop and lock lyrics ignored the timing nudge",
+    "Lyrics on a new song started from a fresh clock guess instead of the known phase"
   ],
   "date": "2026-11-30",
   "minimumSystem": "10.0.19041"

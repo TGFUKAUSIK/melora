@@ -793,7 +793,7 @@ internal static class RenderCli
 			Settings = Settings(),
 			Login = true,
 			Licence = (licence ?? new LicenceState("free", 0, null, null)),
-			Update = (update ?? new UpdateState("upToDate", "1.0.3", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
+			Update = (update ?? new UpdateState("upToDate", "1.0.4", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
 			Mixer = PosedMixer()
 		};
 	}
@@ -1347,11 +1347,11 @@ internal static class RenderCli
 	{
 		MeloraRelease release = new MeloraRelease
 		{
-			Version = "1.0.3",
-			Build = 4,
+			Version = "1.0.4",
+			Build = 5,
 			Size = 149155840L,
-			Added = new List<string>(4) { "**A second opinion on lyrics**: when lrclib is slow or blocked, Melora asks Needle's mirror two seconds later and takes the first answer", "**No words? A different scene**: Aura and Lyrics can fall back to Turntable or Sleeve, then return when the words do", "**Browser videos, out of the way**: a switch in Island > Videos keeps browser videos from appearing", "**A quieter Now Playing**: video sessions no longer take over the island" },
-			Fixed = new List<string>(2) { "Desktop lyrics could leave an empty Aura scene for songs without words", "Video sessions from browsers could take over Now Playing" }
+			Added = new List<string>(4) { "**Three new ways to read**: Metro runs the words as stations, Wave carries them on a trace, and Collage cuts them into paper cards", "**Nudge the words**: a Sync slider under Lyrics > Timing moves every lyric surface until it lands on the beat", "**A look of its own**: a violet accent, tinted sidebar, and a new waveform mark", "**Apache 2.0**: Melora is now released under a permissive licence" },
+			Fixed = new List<string>(2) { "Collage cards could overlap on long lines", "Line-mode desktop and lock lyrics ignored the timing nudge" }
 		};
 		(string, UpdateState)[] array = new(string, UpdateState)[5]
 		{
