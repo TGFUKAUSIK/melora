@@ -37,7 +37,9 @@ public sealed class LyricsLookup
 
 	public const string DefaultAppId = "ymE-fHEvOBfqmSIWXitUc8tcMeiYldopU_FTfmTwYfw";
 
-	public const string DefaultMirror = "";
+	public const string DefaultMirror = "https://needlemac.com/lrclib";
+
+	private static readonly TimeSpan HedgeWait = TimeSpan.FromSeconds(2L);
 
 	private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(6L);
 
@@ -61,7 +63,7 @@ public sealed class LyricsLookup
 
 	private readonly Action<string> log;
 
-	private readonly SemaphoreSlim turn = new SemaphoreSlim(1, 1);
+	private readonly Dictionary<string, SemaphoreSlim> turns = new Dictionary<string, SemaphoreSlim>();
 
 	private readonly Dictionary<string, DateTimeOffset> quietUntil = new Dictionary<string, DateTimeOffset>();
 
@@ -121,24 +123,107 @@ public sealed class LyricsLookup
 
 	public async Task<Result> FindAsync(string title, string artist, double duration, CancellationToken cancel = default(CancellationToken))
 	{
-		Result result = new Result(Array.Empty<LyricLine>(), LyricsStatus.Unavailable, "unreachable");
 		IReadOnlyList<string> hosts = Hosts;
-		for (int i = 0; i < hosts.Count; i++)
+		if (hosts.Count < 2)
 		{
-			result = await FindOn(hosts[i], title, artist, duration, cancel);
-			if (i > 0)
-			{
-				result = result with
-				{
-					Step = result.Step + " (mirror)"
-				};
-			}
-			if (result.Status != LyricsStatus.Unavailable)
-			{
-				break;
-			}
+			return await FindOn(hosts[0], title, artist, duration, cancel);
 		}
-		return result;
+		using CancellationTokenSource race = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+		Task<Result> first = FindOn(hosts[0], title, artist, duration, race.Token);
+		Task<Result> second = Hedge(first, hosts[1], title, artist, duration, race.Token);
+		Task<Result> done = await Task.WhenAny(first, second);
+		if (done == second)
+		{
+			Result result = await second;
+			if (Usable(result))
+			{
+				race.Cancel();
+				await Quietly(first);
+				return Mirror(result);
+			}
+			Result result2 = await first;
+			race.Cancel();
+			return Preferred(result2, result);
+		}
+		else
+		{
+			Result result3 = await first;
+			if (Usable(result3))
+			{
+				race.Cancel();
+				await Quietly(second);
+				return result3;
+			}
+			Result result4 = await second;
+			race.Cancel();
+			return Preferred(result3, result4);
+		}
+	}
+
+	private async Task<Result> Hedge(Task<Result> first, string host, string title, string artist, double duration, CancellationToken cancel)
+	{
+		Task wait = sleep(HedgeWait, cancel);
+		Task done = await Task.WhenAny(first, wait);
+		if (done == first)
+		{
+			Result result = await first;
+			if (result.Status != LyricsStatus.Unavailable || cancel.IsCancellationRequested)
+			{
+				return result;
+			}
+			await wait;
+		}
+		return await FindOn(host, title, artist, duration, cancel);
+	}
+
+	private static bool Usable(Result result)
+	{
+		if (result.Status != LyricsStatus.NotFound)
+		{
+			return result.Status != LyricsStatus.Unavailable;
+		}
+		return false;
+	}
+
+	private static Result Mirror(Result result)
+	{
+		return result with
+		{
+			Step = result.Step + " (mirror)"
+		};
+	}
+
+	private static Result Preferred(Result lrclib, Result mirror)
+	{
+		if (Usable(mirror))
+		{
+			return Mirror(mirror);
+		}
+		if (Usable(lrclib))
+		{
+			return lrclib;
+		}
+		if (lrclib.Status != LyricsStatus.Unavailable)
+		{
+			return lrclib;
+		}
+		if (mirror.Status != LyricsStatus.Unavailable)
+		{
+			return Mirror(mirror);
+		}
+		return lrclib;
+	}
+
+	private static async Task<Result?> Quietly(Task<Result> task)
+	{
+		try
+		{
+			return await task;
+		}
+		catch (Exception)
+		{
+			return null;
+		}
 	}
 
 	private async Task<Result> FindOn(string host, string title, string artist, double duration, CancellationToken cancel)
@@ -361,8 +446,24 @@ public sealed class LyricsLookup
 		return (long)num;
 	}
 
+	private SemaphoreSlim TurnFor(string host)
+	{
+		lock (turns)
+		{
+			if (!turns.TryGetValue(host, out SemaphoreSlim? value))
+			{
+				value = new SemaphoreSlim(1, 1);
+				turns[host] = value;
+			}
+			return value;
+		}
+	}
+
 	private async Task<Reply> Ask(HttpRequestMessage request, JsonValueKind kind, CancellationToken cancel)
 	{
+		Uri uri = request.RequestUri;
+		string host = uri.Scheme + "://" + uri.Host + (uri.IsDefaultPort ? "" : (":" + uri.Port));
+		SemaphoreSlim turn = TurnFor(host);
 		await turn.WaitAsync(cancel);
 		try
 		{

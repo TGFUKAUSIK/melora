@@ -472,6 +472,27 @@ internal sealed class App
 		});
 	}
 
+	private static void KeepDesktopFallback(MeloraSettings incoming, MeloraSettings kept)
+	{
+		Dictionary<string, JsonElement>? other = incoming.Other;
+		if (other == null)
+		{
+			return;
+		}
+		string[] keys = new string[2] { "desktopLyricsFallback", "desktopFallbackStyle" };
+		foreach (string key in keys)
+		{
+			if (other.TryGetValue(key, out JsonElement value))
+			{
+				if (kept.Other == null)
+				{
+					kept.Other = new Dictionary<string, JsonElement>();
+				}
+				kept.Other[key] = value;
+			}
+		}
+	}
+
 	private bool IslandWanted(bool music, HeadphonesInfo? without = null)
 	{
 		if (!settings.Island)
@@ -2434,7 +2455,10 @@ internal sealed class App
 		};
 		IslandAudio();
 		boot.Lap("Melora lock");
-		source = new MediaSessionSource(queue);
+		source = new MediaSessionSource(queue)
+		{
+			BrowserVideos = settings.BrowserVideos
+		};
 		source.Changed += MusicChanged;
 		desktop = new DesktopFeature(graphics, fonts, queue, store, island.HandleOn, () => app.island.Monitors, island.BodyOn);
 		desktop.PlayerCommands = new PlayerCommands(PlayPause, delegate
@@ -3230,6 +3254,7 @@ internal sealed class App
 				ScreenSaverIncoming(MeloraSettings);
 				bool byHand = SpanIncoming(MeloraSettings);
 				LetPlayerGo(MeloraSettings);
+				KeepDesktopFallback(MeloraSettings, settings);
 				MeloraSettings.Other = settings.Other;
 				taskbar?.Update(MeloraSettings.Taskbar, MeloraSettings.Other);
 				WantBeat();
@@ -3263,7 +3288,13 @@ internal sealed class App
 				saveSoon.Start();
 				bool num3 = MeloraSettings.IslandLook != settings.IslandLook || MeloraSettings.GlassTint != settings.GlassTint;
 				bool flag2 = MeloraSettings.IslandScaleClamped != settings.IslandScaleClamped;
+				bool browserVideos = MeloraSettings.BrowserVideos != settings.BrowserVideos;
 				settings = MeloraSettings;
+				if (browserVideos)
+				{
+					source.BrowserVideos = MeloraSettings.BrowserVideos;
+					source.Resync();
+				}
 				ApplyScreenSaver();
 				ApplySpan(byHand);
 				if (num3)

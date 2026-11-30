@@ -1,33 +1,33 @@
 {
-  "version": "1.0.2",
-  "build": 3,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.2",
+  "version": "1.0.3",
+  "build": 4,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.3",
   "highlights": [
     {
-      "symbol": "arrow.down.circle.fill",
-      "title": "Updates From GitHub",
-      "text": "Melora checks the GitHub releases page for new versions and shows each release's notes in the update sheet."
-    },
-    {
-      "symbol": "checkmark.seal",
-      "title": "Checked Before It Installs",
-      "text": "The setup downloads from the release and is checked against GitHub's SHA-256 before it runs."
-    },
-    {
       "symbol": "sparkles",
-      "title": "Every Version, Visible",
-      "text": "Each release's What's new section is what you see, straight from the release page."
+      "title": "A Second Opinion on Lyrics",
+      "text": "When lrclib is slow or blocked, Melora asks Needle's mirror two seconds later and takes whichever answer comes first."
+    },
+    {
+      "symbol": "textformat.size",
+      "title": "No Words? A Different Scene",
+      "text": "Aura and Lyrics can step aside for Turntable or Sleeve when a song has no words, then come back when they arrive."
+    },
+    {
+      "symbol": "video.slash",
+      "title": "Browser Videos, Out of the Way",
+      "text": "A switch in Island > Videos keeps browser videos from appearing in Melora at all."
     }
   ],
   "added": [
-    "Updates now come from the GitHub releases page",
-    "The update sheet shows the release's What's new notes",
-    "The setup is checked against the release's SHA-256 before installing"
+    "Lyrics now fall back to Needle's lrclib mirror when lrclib is slow or unreachable",
+    "A Desktop setting switches Aura or Lyrics to a plain style when a song has no lyrics",
+    "A switch keeps browser videos out of the island"
   ],
   "fixed": [
-    "Checking for updates could say Melora wasn't installed",
-    "The update feed pointed at a placeholder site"
+    "Desktop lyrics could leave an empty Aura scene for songs without words",
+    "Video sessions from browsers could take over Now Playing"
   ],
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "minimumSystem": "10.0.19041"
 }

@@ -533,6 +533,11 @@
   <data name="Mini.Lyrics.KeepScreenOnDetail" xml:space="preserve"><value>Your PC's screen won't dim while the music plays</value><comment>Mac: Your Mac's screen won't dim while the music plays</comment></data>
   <!-- M6b: the desktop scene and Beat Glow (mini app pages) -->
   <data name="Mini.Desktop.Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Mini.Desktop.Fallback" xml:space="preserve"><value>When Lyrics Are Missing</value><comment>the Desktop page group (1.0.3): what to show instead of Aura or Lyrics when a song has no words</comment></data>
+  <data name="Mini.Desktop.FallbackCaption" xml:space="preserve"><value>Aura and Lyrics need words. Without them, Melora can show a plain style instead.</value></data>
+  <data name="Mini.Desktop.LyricsFallback" xml:space="preserve"><value>Switch to Another Style</value></data>
+  <data name="Mini.Desktop.LyricsFallbackDetail" xml:space="preserve"><value>When the words can't be found or lrclib can't be reached</value></data>
+  <data name="Mini.Desktop.FallbackStyle" xml:space="preserve"><value>Fallback Style</value><comment>1.0.3: the style used while a song has no lyrics</comment></data>
   <!-- Windows only (15.11.2026): the desktop clock, the Desktop page's Clock group -->
   <data name="Mini.Clock.Group" xml:space="preserve"><value>Clock</value></data>
   <data name="Mini.Clock.Caption" xml:space="preserve"><value>On your wallpaper, under the icons. It steps aside while the album or the lyrics are on the desktop, and stays over Live. The time is 12- or 24-hour as Windows' region settings say.</value><comment>Windows only (15.11.2026): the desktop clock, one look (the owner's pictures) since the presets went the same day</comment></data>

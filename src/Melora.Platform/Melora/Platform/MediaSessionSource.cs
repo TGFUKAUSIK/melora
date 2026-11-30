@@ -100,6 +100,8 @@ public sealed class MediaSessionSource : IDisposable
 
 	public MediaSession? Current { get; private set; }
 
+	public bool BrowserVideos { get; set; } = true;
+
 	public byte[]? Artwork
 	{
 		get
@@ -701,6 +703,10 @@ public sealed class MediaSessionSource : IDisposable
 			{
 				Log.Warn("media session " + id, e);
 			}
+		}
+		if (!BrowserVideos)
+		{
+			list.RemoveAll((MediaSession s) => s.Kind == PlayerKind.Browser && s.Track.Video);
 		}
 		Current = SessionPicker.Pick(list, now);
 		this.Changed?.Invoke();

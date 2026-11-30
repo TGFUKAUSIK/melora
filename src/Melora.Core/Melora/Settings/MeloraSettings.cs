@@ -149,6 +149,54 @@ public sealed class MeloraSettings
 	[JsonPropertyName("desktopStyle")]
 	public string DesktopStyle { get; set; } = "turntable";
 
+	[JsonIgnore]
+	public bool DesktopLyricsFallback
+	{
+		get
+		{
+			Dictionary<string, JsonElement>? other = Other;
+			if (other == null || !other.TryGetValue("desktopLyricsFallback", out var value))
+			{
+				return true;
+			}
+			if (value.ValueKind == JsonValueKind.False)
+			{
+				return false;
+			}
+			return true;
+		}
+		set
+		{
+			if (Other == null)
+			{
+				Other = new Dictionary<string, JsonElement>();
+			}
+			Other["desktopLyricsFallback"] = JsonSerializer.SerializeToElement(value);
+		}
+	}
+
+	[JsonIgnore]
+	public string DesktopFallbackStyle
+	{
+		get
+		{
+			Dictionary<string, JsonElement>? other = Other;
+			if (other == null || !other.TryGetValue("desktopFallbackStyle", out var value) || value.ValueKind != JsonValueKind.String)
+			{
+				return "turntable";
+			}
+			return value.GetString() ?? "turntable";
+		}
+		set
+		{
+			if (Other == null)
+			{
+				Other = new Dictionary<string, JsonElement>();
+			}
+			Other["desktopFallbackStyle"] = JsonSerializer.SerializeToElement(value);
+		}
+	}
+
 	[JsonPropertyName("islandBig")]
 	public bool IslandBig { get; set; }
 

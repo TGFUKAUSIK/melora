@@ -793,7 +793,7 @@ internal static class RenderCli
 			Settings = Settings(),
 			Login = true,
 			Licence = (licence ?? new LicenceState("free", 0, null, null)),
-			Update = (update ?? new UpdateState("upToDate", "1.0.2", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
+			Update = (update ?? new UpdateState("upToDate", "1.0.3", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
 			Mixer = PosedMixer()
 		};
 	}
@@ -1347,11 +1347,11 @@ internal static class RenderCli
 	{
 		MeloraRelease release = new MeloraRelease
 		{
-			Version = "1.0.2",
-			Build = 3,
+			Version = "1.0.3",
+			Build = 4,
 			Size = 149155840L,
-			Added = new List<string>(4) { "**GitHub updates**: Melora now checks GitHub for new versions and shows each release's notes", "**One-click install**: the setup downloads from the release and is checked against GitHub's SHA-256", "**Every version, visible**: each release's What's new section is what users see", "**No more placeholder feed**: the old melora.app update feed is gone" },
-			Fixed = new List<string>(1) { "Checking for updates could say Melora wasn't installed" }
+			Added = new List<string>(4) { "**A second opinion on lyrics**: when lrclib is slow or blocked, Melora asks Needle's mirror two seconds later and takes the first answer", "**No words? A different scene**: Aura and Lyrics can fall back to Turntable or Sleeve, then return when the words do", "**Browser videos, out of the way**: a switch in Island > Videos keeps browser videos from appearing", "**A quieter Now Playing**: video sessions no longer take over the island" },
+			Fixed = new List<string>(2) { "Desktop lyrics could leave an empty Aura scene for songs without words", "Video sessions from browsers could take over Now Playing" }
 		};
 		(string, UpdateState)[] array = new(string, UpdateState)[5]
 		{

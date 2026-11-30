@@ -1199,6 +1199,13 @@ public sealed class MiniShell : UserControl
 			}
 		}
 		stackPanel.Children.Add(Kit.Group(look, L("Desktop.Style"), null, grid));
+		stackPanel.Children.Add(Kit.Group(look, L("Desktop.Fallback"), L("Desktop.FallbackCaption"), SwitchRow(L("Desktop.LyricsFallback"), L("Desktop.LyricsFallbackDetail"), "textformat.size", () => s.DesktopLyricsFallback, delegate(bool v)
+		{
+			s.DesktopLyricsFallback = v;
+		}), ShownWhen(Kit.Divider(look), () => s.DesktopLyricsFallback), ShownWhen(PickRow(L("Desktop.FallbackStyle"), null, "opticaldisc", 190.0, () => (s.DesktopFallbackStyle == "sleeve") ? 1 : 0, delegate(int i)
+		{
+			s.DesktopFallbackStyle = ((i == 1) ? "sleeve" : "turntable");
+		}, L("DesktopStyle.turntable"), L("DesktopStyle.sleeve")), () => s.DesktopLyricsFallback)));
 		stackPanel.Children.Add(LiveGroup());
 		stackPanel.Children.Add(ClockGroup());
 		stackPanel.Children.Add(Kit.Group(look, null, null, WallpaperFxLink()));

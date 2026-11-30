@@ -57,7 +57,7 @@ public static class SettingsSearch
 			new Term("gallery choose", "Mini.Lock.Picture"),
 			new Term("clock time date font fonts weekday day aa", "Mini.Lock.Clock")
 		}),
-		new Place("Desktop", "Mini.Page.Desktop", new string[6] { "Mini.Desktop.", "Mini.DesktopStyle.", "Mini.Clock.", "Mini.ClockStyle.", "Mini.DesktopPlayer.", "Taskbar." }, new Term[10]
+		new Place("Desktop", "Mini.Page.Desktop", new string[6] { "Mini.Desktop.", "Mini.DesktopStyle.", "Mini.Clock.", "Mini.ClockStyle.", "Mini.DesktopPlayer.", "Taskbar." }, new Term[12]
 		{
 			new Term("scene turntable vinyl record aura sleeve wallpaper", "Mini.Desktop.Switch"),
 			new Term("clock time date seconds widget", "Mini.Clock.Switch"),
@@ -68,7 +68,9 @@ public static class SettingsSearch
 			new Term("under below beneath clock", "Mini.DesktopPlayer.UnderClock"),
 			new Term("taskbar task bar transparent translucent translucenttb blur acrylic", "Taskbar.Switch"),
 			new Term("maximized maximised window start search", "Taskbar.When"),
-			new Term("live wallpaper always keep scene nothing playing desktop", "Mini.Desktop.LiveAlways")
+			new Term("live wallpaper always keep scene nothing playing desktop", "Mini.Desktop.LiveAlways"),
+			new Term("no lyrics missing fallback unavailable words", "Mini.Desktop.LyricsFallback"),
+			new Term("fallback style turntable sleeve", "Mini.Desktop.FallbackStyle")
 		}),
 		new Place("WallpaperEffects", "Mini.Page.WallpaperEffects", new string[1] { "Mini.WallpaperFx." }, new Term[4]
 		{

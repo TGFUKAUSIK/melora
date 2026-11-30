@@ -552,12 +552,35 @@ internal sealed class DesktopSceneController : IDisposable
 		});
 	}
 
+	private DesktopStyle Effective(MeloraSettings s, DesktopStyle style)
+	{
+		if (host != null || !s.DesktopLyricsFallback)
+		{
+			return style;
+		}
+		if (style != DesktopStyle.Aura && style != DesktopStyle.Words)
+		{
+			return style;
+		}
+		SceneLyricsStatus status = state.Lyrics.Status;
+		if (status != SceneLyricsStatus.NotFound && status != SceneLyricsStatus.Unavailable)
+		{
+			return style;
+		}
+		DesktopStyle fallback = DesktopStyles.Parse(s.DesktopFallbackStyle);
+		if (fallback == DesktopStyle.Aura || fallback == DesktopStyle.Words || fallback == DesktopStyle.Live)
+		{
+			return DesktopStyle.Turntable;
+		}
+		return fallback;
+	}
+
 	private void Apply(MeloraSettings s, Track? track, Func<DateTimeOffset, double> position, bool music, bool licenceAllowed, string? licence)
 	{
 		settingsNow = s;
 		licenceStatus = licence;
 		positionAt = position;
-		DesktopStyle desktopStyle = ((host != null) ? HostStyle : DesktopStyles.Parse(s.DesktopStyle));
+		DesktopStyle desktopStyle = ((host != null) ? HostStyle : Effective(s, DesktopStyles.Parse(s.DesktopStyle)));
 		bool flag = desktopStyle != state.Style;
 		bool flag2 = track?.Title != state.Track?.Title || track?.Playing != state.Track?.Playing || track?.Duration != state.Track?.Duration;
 		playChanged = track?.Title == state.Track?.Title && track?.Playing != state.Track?.Playing;
@@ -639,6 +662,22 @@ internal sealed class DesktopSceneController : IDisposable
 		Safely("lyrics", delegate
 		{
 			state.Lyrics = lyrics;
+			MeloraSettings? s = settingsNow;
+			if (s != null)
+			{
+				DesktopStyle desktopStyle = ((host != null) ? HostStyle : Effective(s, DesktopStyles.Parse(s.DesktopStyle)));
+				if (desktopStyle != state.Style)
+				{
+					state.Style = desktopStyle;
+					bool flag = DesktopScenes.Shows(isOn, desktopStyle, host == null && s.LiveAlways, hasMusic, allowed);
+					if (shown && flag)
+					{
+						ChangeStyle();
+					}
+					SetShown(flag);
+					return;
+				}
+			}
 			if (shown)
 			{
 				Layout(null);
