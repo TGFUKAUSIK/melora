@@ -3,6 +3,8 @@
     <img src="docs/preview.gif" alt="Melora's pill, expanded island, lyrics, lock screen, and wallpaper gallery in motion — click for the 45-second tour" width="100%" />
   </a>
   <br />
+  <sub><a href="https://github.com/TGFUKAUSIK/melora/raw/master/docs/melora-promo.mp4">Watch the full 45-second tour</a></sub>
+  <br />
   <br />
   <h1>Melora</h1>
   <p><strong>A small black pill at the top of your screen that happens to know what you're listening to.</strong></p>
