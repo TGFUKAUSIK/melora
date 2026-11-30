@@ -32,7 +32,7 @@ It also handles the unglamorous parts: media keys, per-app volume, output switch
 
 ## Lyrics, word by word
 
-<img src="docs/lyrics.png" alt="Melora's big-words lyrics style over album art" width="100%" />
+<img src="docs/lyrics.jpg" alt="Melora's big-words lyrics style over album art" width="100%" />
 
 Melora fetches synced lyrics from LRCLIB and falls back to whatever is embedded in the file. There are five styles: plain Lines, Big Words, a Lens that focuses on the current line, Stars that scatter the words, and a Terminal look. Background can be black, white, the album cover, or an aura pulled from the artwork, and the text colour can come from the cover too.
 
