@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/TGFUKAUSIK/melora/raw/master/docs/melora-promo.mp4">
-    <img src="docs/promo.jpg" alt="Melora's desktop lyrics — click to watch the 45-second tour" width="100%" />
+    <img src="docs/preview.gif" alt="Melora's pill, expanded island, lyrics, lock screen, and wallpaper gallery in motion — click for the 45-second tour" width="100%" />
   </a>
   <br />
   <br />
