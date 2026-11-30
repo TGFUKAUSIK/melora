@@ -94,15 +94,15 @@ App SDK install is required.
 
 | Download | Size | What it does |
 | --- | --- | --- |
-| [**Melora-1.0.2-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.2/Melora-1.0.2-Setup.exe) | 141 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
-| [**Melora-1.0.2-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.2/Melora-1.0.2-win-x64.zip) | 144 MB | Portable build. Extract anywhere and run `Melora.exe`. |
+| [**Melora-1.0.3-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.3/Melora-1.0.3-Setup.exe) | 142 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
+| [**Melora-1.0.3-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.3/Melora-1.0.3-win-x64.zip) | 144 MB | Portable build. Extract anywhere and run `Melora.exe`. |
 
 Or browse the [Releases page](https://github.com/TGFUKAUSIK/melora/releases/latest)
 for notes and older versions.
 
 ### Portable zip (recommended)
 
-1. Download **`Melora-1.0.2-win-x64.zip`**.
+1. Download **`Melora-1.0.3-win-x64.zip`**.
 2. Extract it anywhere you like.
 3. Run **`Melora.exe`**.
 
@@ -111,7 +111,7 @@ It creates its data folder at `%LOCALAPPDATA%\Melora.Data` on first run.
 
 ### Installer
 
-Download [**`Melora-1.0.2-Setup.exe`**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.2/Melora-1.0.2-Setup.exe), run it, and Melora installs to
+Download [**`Melora-1.0.3-Setup.exe`**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.3/Melora-1.0.3-Setup.exe), run it, and Melora installs to
 `%LOCALAPPDATA%\Melora` with a Start Menu shortcut. The installer is a
 self-extracting package, so it works without an internet connection.
 
