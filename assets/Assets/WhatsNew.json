@@ -1,39 +1,31 @@
 {
-  "version": "1.0.4",
-  "build": 6,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.4",
+  "version": "1.0.5",
+  "build": 7,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.5",
   "highlights": [
     {
       "symbol": "sparkles",
-      "title": "A Calmer Settings Window",
-      "text": "Neutral tiles let the violet accent mark the active row, and themes, shapes and previews share one selection colour."
+      "title": "The Neon Vinyl",
+      "text": "The logo you picked now sits in the sidebar, About and the app icon, and the Melora wordmark is set tighter."
     },
     {
       "symbol": "waveform",
-      "title": "Your Own Mark",
-      "text": "The vinyl disc is gone: the sidebar and About now carry Melora's violet-to-cyan waveform mark, the same one on the app icon."
-    },
-    {
-      "symbol": "text.alignleft",
-      "title": "Room to Read",
-      "text": "The eight lyric styles sit in a tidy four-by-two grid with their full names, and the keycap buddies are now Niko, Trav, Anu, Luke, Abel and Thala."
+      "title": "Metro, Rebuilt",
+      "text": "Lyrics run as a transit map: one route, evenly spaced stations, labels underneath, and a white glow on the word being sung."
     }
   ],
   "added": [
-    "The sidebar and About show the Melora waveform mark instead of a vinyl disc",
-    "Settings icons stay neutral, so the violet accent marks the active row",
-    "Selection outlines on themes, shapes, displays and the taskbar use the accent",
-    "The eight lyric styles lay out in a four-by-two grid with full labels",
-    "Keycap buddies are renamed Niko, Trav, Anu, Luke, Abel and Thala",
-    "Metro, Wave, and Collage join the lyric styles",
-    "A Timing group in Lyrics adds a Sync slider for every lyric surface",
-    "Melora is now released under the Apache License 2.0"
+    "The neon vinyl mark replaces the waveform in the sidebar, About and the app icon",
+    "The Melora wordmark is tighter and the tagline lines up with it",
+    "Metro draws lyrics as a transit map with a horizontal route and station rings",
+    "Each lyric line gets its own colour, with interchange rings and S-bend connectors",
+    "The word being sung glows white at the playhead",
+    "Past routes fade and thin so the current line reads first"
   ],
   "fixed": [
-    "Collage cards could overlap on long lines",
-    "Line-mode desktop and lock lyrics ignored the timing nudge",
-    "Lyrics on a new song started from a fresh clock guess instead of the known phase",
-    "Lyric style names truncated in the picker and the last tile clipped its edge"
+    "Metro no longer stacked words above and below the route",
+    "Long words keep their labels on the map",
+    "Station rings stay visible in the light theme"
   ],
   "date": "2026-11-30",
   "minimumSystem": "10.0.19041"
