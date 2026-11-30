@@ -103,7 +103,7 @@ public static class SettingsSearch
 		new Place("Keys", "Mini.Page.Keys", new string[1] { "Mini.Keys." }, new Term[2]
 		{
 			new Term("keyboard typing keys clicky mechanical sounds", "Mini.Keys.Sounds"),
-			new Term("michael buddy cat companion speed wpm record", "Mini.Keys.Michael")
+			new Term("niko buddy cat companion speed wpm record", "Mini.Keys.Michael")
 		}),
 		new Place("Displays", "Mini.Page.Displays", new string[1] { "Mini.Displays." }, new Term[1]
 		{

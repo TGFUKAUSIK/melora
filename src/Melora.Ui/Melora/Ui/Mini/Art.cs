@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using Melora.Imaging;
 using Windows.Foundation;
+using Windows.UI;
 
 namespace Melora.Ui.Mini;
 
@@ -113,6 +114,69 @@ public static class Art
 			IsHitTestVisible = false,
 			Children = { (UIElement)image }
 		};
+	}
+
+	public static Grid Mark(double side)
+	{
+		Grid host = new Grid
+		{
+			Width = side,
+			Height = side
+		};
+		host.Children.Add(new Border
+		{
+			CornerRadius = new CornerRadius(side * 0.22),
+			Background = new LinearGradientBrush
+			{
+				StartPoint = new Point(0.0, 0.0),
+				EndPoint = new Point(1.0, 1.0),
+				GradientStops = 
+				{
+					new GradientStop
+					{
+						Color = Look.Rgba(0.13, 0.14, 0.22),
+						Offset = 0.0
+					},
+					new GradientStop
+					{
+						Color = Look.Rgba(0.06, 0.06, 0.1),
+						Offset = 1.0
+					}
+				}
+			},
+			BorderBrush = Look.Brush(Look.White(0.14)),
+			BorderThickness = new Thickness(Math.Max(0.6, side * 0.012))
+		});
+		StackPanel bars = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = side * 0.055,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		double[] heights = new double[5] { 0.3, 0.45, 0.56, 0.4, 0.24 };
+		Color[] tints = new Color[5]
+		{
+			Look.Rgba(0.62, 0.42, 1.0),
+			Look.Rgba(0.58, 0.43, 1.0),
+			Look.Rgba(0.54, 0.45, 1.0),
+			Look.Rgba(0.38, 0.58, 1.0),
+			Look.Rgba(0.22, 0.82, 1.0)
+		};
+		double width = side * 0.105;
+		for (int i = 0; i < heights.Length; i++)
+		{
+			bars.Children.Add(new Border
+			{
+				Width = width,
+				Height = side * heights[i],
+				CornerRadius = new CornerRadius(width / 2.0),
+				Background = Look.Brush(tints[i]),
+				VerticalAlignment = VerticalAlignment.Center
+			});
+		}
+		host.Children.Add(bars);
+		return host;
 	}
 
 	public static Grid Vinyl(ImageSource? art, double d, bool spinning)

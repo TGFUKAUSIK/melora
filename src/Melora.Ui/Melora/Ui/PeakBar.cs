@@ -27,17 +27,17 @@ internal sealed class PeakBar : Grid
 
 	public PeakBar(Look look, bool compact)
 	{
-		base.Height = (compact ? 2.0 : 2.5);
-		base.Margin = (compact ? new Thickness(0.0, 0.0, 0.0, 0.0) : new Thickness(7.5, 1.0, 7.5, 0.0));
+		base.Height = (compact ? 2.0 : 2.0);
+		base.Margin = (compact ? new Thickness(0.0, 0.0, 0.0, 0.0) : new Thickness(7.5, 2.0, 7.5, 0.0));
 		base.Children.Add(new Border
 		{
-			CornerRadius = new CornerRadius(1.25),
-			Background = look.PrimaryBrush(compact ? 0.08 : 0.07)
+			CornerRadius = new CornerRadius(1.0),
+			Background = look.PrimaryBrush(compact ? 0.08 : 0.05)
 		});
 		base.Children.Add(new Border
 		{
-			CornerRadius = new CornerRadius(1.25),
-			Background = (compact ? look.PrimaryBrush(0.55) : Look.Brush(Color.FromArgb(150, look.Accent.R, look.Accent.G, look.Accent.B))),
+			CornerRadius = new CornerRadius(1.0),
+			Background = (compact ? look.PrimaryBrush(0.55) : Look.Brush(Color.FromArgb(96, look.Accent.R, look.Accent.G, look.Accent.B))),
 			RenderTransform = scale,
 			RenderTransformOrigin = new Point(0.0, 0.5)
 		});

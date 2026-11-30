@@ -528,10 +528,8 @@ public static class Kit
 			Width = size,
 			Height = size,
 			CornerRadius = new CornerRadius(size * 0.32),
-			Background = Look.Brush(look.AccentTint(look.Dark ? 0.2 : 0.11)),
-			BorderBrush = Look.Brush(look.AccentTint(look.Dark ? 0.18 : 0.08)),
-			BorderThickness = new Thickness(0.5),
-			Child = Icon(sf, size * 0.48, Look.Brush(look.Accent))
+			Background = Look.Brush(look.Primary(look.Dark ? 0.07 : 0.05)),
+			Child = Icon(sf, size * 0.48, look.Secondary)
 		};
 	}
 
@@ -552,13 +550,13 @@ public static class Kit
 			};
 			stackPanel3.Children.Add(new Border
 			{
-				Width = 3.0,
-				Height = 11.0,
-				CornerRadius = new CornerRadius(1.5),
+				Width = 2.5,
+				Height = 10.0,
+				CornerRadius = new CornerRadius(1.25),
 				Background = Look.Brush(look.Accent),
 				VerticalAlignment = VerticalAlignment.Center
 			});
-			stackPanel3.Children.Add(Text(title, 11.5, Semibold, look.Label));
+			stackPanel3.Children.Add(Text(title, 11.0, Semibold, look.Secondary));
 			stackPanel.Children.Add(stackPanel3);
 		}
 		StackPanel stackPanel2 = new StackPanel();

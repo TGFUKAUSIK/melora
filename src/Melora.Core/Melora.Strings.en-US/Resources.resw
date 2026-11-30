@@ -326,8 +326,8 @@
   <data name="WhatsNew.Title" xml:space="preserve"><value>What's New in Melora {0}</value></data>
   <data name="WhatsNew.All" xml:space="preserve"><value>See All Changes</value></data>
   <data name="WhatsNew.Continue" xml:space="preserve"><value>Continue</value></data>
-  <!-- Michael's tour of the mini app (MiniTour.swift) -->
-  <data name="Tour.Hi" xml:space="preserve"><value>Hi, I'm Michael! Let me show you round Melora's mini app. I'll ask you to try a few things as we go.</value></data>
+  <!-- The keycap buddy's tour of the mini app (MiniTour.swift) -->
+  <data name="Tour.Hi" xml:space="preserve"><value>Hi, I'm Niko! Let me show you round Melora's mini app. I'll ask you to try a few things as we go.</value></data>
   <data name="Tour.Song" xml:space="preserve"><value>This is what's playing: the record peeks out while it spins.</value><comment>Mac: then "Tap the ♥ to keep this song in your Diary." — the diary and its heart went on Windows (owner, 14.11.2026)</comment></data>
   <data name="Tour.SongIdle" xml:space="preserve"><value>This is where your music shows. Play a song in Spotify or any player and it's here.</value><comment>Mac: in Spotify or Music — on Windows any player that shows in the media controls works; Mac's ", with a ♥ to keep it in your Diary" left out (no diary on Windows, owner, 14.11.2026)</comment></data>
   <data name="Tour.Tiles" xml:space="preserve"><value>These turn Melora's big things on and off: Melora Lock over your whole screen, Beat Glow on the screen's edges, the island and the desktop. Click one to try.</value><comment>Mac: the record on your lock screen. Windows (16.11.2026): that tile is Melora Lock's switch</comment></data>
@@ -811,7 +811,7 @@
   <data name="Mini.Keys.SoundsOn" xml:space="preserve"><value>On · {0}</value></data>
   <data name="Mini.Keys.Sound" xml:space="preserve"><value>Sound</value><comment>group title</comment></data>
   <data name="Mini.Keys.Release" xml:space="preserve"><value>Sound on Release</value></data>
-  <data name="Mini.Keys.Michael" xml:space="preserve"><value>Michael</value></data>
+  <data name="Mini.Keys.Michael" xml:space="preserve"><value>Niko</value></data>
   <data name="Mini.Keys.MichaelDetail" xml:space="preserve"><value>A keycap that types along with you</value></data>
   <data name="Mini.Keys.MichaelOn" xml:space="preserve"><value>On · {0} wpm best</value><comment>{0}: the record, words a minute</comment></data>
   <data name="Mini.Keys.TryOff" xml:space="preserve"><value>Turn on Keyboard Sounds to try them here</value></data>

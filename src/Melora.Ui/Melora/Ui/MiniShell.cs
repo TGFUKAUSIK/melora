@@ -969,7 +969,7 @@ public sealed class MiniShell : UserControl
 			binds.Add(delegate
 			{
 				bool flag = ClockInks.Parse(s.DesktopClockColor) == ink;
-				ring.BorderBrush = (flag ? Look.Brush(Look.Pink) : Look.Brush(Look.Rgba(0.0, 0.0, 0.0, 0.0)));
+				ring.BorderBrush = (flag ? Look.Brush(look.Accent) : Look.Brush(Look.Rgba(0.0, 0.0, 0.0, 0.0)));
 				if (ink != ClockInk.Wallpaper)
 				{
 					dot.Fill = ((ink == ClockInk.Cover && track == null) ? ((Brush)new LinearGradientBrush
@@ -2743,12 +2743,12 @@ public sealed class MiniShell : UserControl
 						{
 							new GradientStop
 							{
-								Color = Look.Pink,
+								Color = Look.MeloraViolet,
 								Offset = 0.0
 							},
 							new GradientStop
 							{
-								Color = Look.Violet,
+								Color = Look.MeloraPink,
 								Offset = 1.0
 							}
 						}
@@ -2818,18 +2818,18 @@ public sealed class MiniShell : UserControl
 	{
 		return new LinearGradientBrush
 		{
-			StartPoint = new Point(0.5, 0.0),
-			EndPoint = new Point(0.5, 1.0),
+			StartPoint = new Point(0.0, 0.0),
+			EndPoint = new Point(1.0, 1.0),
 			GradientStops = 
 			{
 				new GradientStop
 				{
-					Color = Look.MeloraPink,
+					Color = Look.MeloraViolet,
 					Offset = 0.0
 				},
 				new GradientStop
 				{
-					Color = LyricsAccent,
+					Color = Look.MeloraPink,
 					Offset = 1.0
 				}
 			}
@@ -2914,30 +2914,43 @@ public sealed class MiniShell : UserControl
 	{
 		Grid grid = new Grid
 		{
-			Padding = new Thickness(0.0, 12.0, 0.0, 12.0)
+			Padding = new Thickness(0.0, 12.0, 0.0, 12.0),
+			ColumnSpacing = 6.0,
+			RowSpacing = 10.0
 		};
 		LyricsStyle[] styles = LyricsLook.Styles;
-		for (int i = 0; i < styles.Length; i++)
+		int columns = 4;
+		for (int i = 0; i < columns; i++)
 		{
 			grid.ColumnDefinitions.Add(new ColumnDefinition());
+		}
+		for (int i = 0; i < (styles.Length + columns - 1) / columns; i++)
+		{
+			grid.RowDefinitions.Add(new RowDefinition
+			{
+				Height = GridLength.Auto
+			});
+		}
+		for (int i = 0; i < styles.Length; i++)
+		{
 			LyricsStyle style = styles[i];
 			StackPanel obj = new StackPanel
 			{
 				Spacing = 5.0,
-				HorizontalAlignment = HorizontalAlignment.Center
+				HorizontalAlignment = HorizontalAlignment.Stretch
 			};
 			Border tile = new Border
 			{
-				Width = 40.0,
-				Height = 40.0,
-				CornerRadius = new CornerRadius(11.0),
+				Width = 42.0,
+				Height = 42.0,
+				CornerRadius = new CornerRadius(12.0),
 				HorizontalAlignment = HorizontalAlignment.Center
 			};
 			Border shadow = new Border
 			{
-				Width = 40.0,
-				Height = 40.0,
-				CornerRadius = new CornerRadius(11.0),
+				Width = 42.0,
+				Height = 42.0,
+				CornerRadius = new CornerRadius(12.0),
 				HorizontalAlignment = HorizontalAlignment.Center,
 				Translation = new Vector3(0f, 2f, 0f)
 			};
@@ -2950,15 +2963,16 @@ public sealed class MiniShell : UserControl
 				}
 			};
 			obj.Children.Add(item);
-			TextBlock name = Kit.Text(LyricsText("Style." + style.Key()), 11.0, Kit.Regular, look.Secondary);
+			TextBlock name = Kit.Text(LyricsText("Style." + style.Key()), 10.5, Kit.Regular, look.Secondary);
 			name.HorizontalAlignment = HorizontalAlignment.Center;
+			name.TextTrimming = TextTrimming.CharacterEllipsis;
 			obj.Children.Add(name);
 			binds.Add(delegate
 			{
 				bool flag = LyricsStyleNow == style;
 				tile.Background = (flag ? ((Brush)AccentGradient()) : ((Brush)look.PrimaryBrush(0.07)));
-				tile.Child = Kit.Icon(style.Symbol(), 15.0, flag ? Look.Brush(Colors.White) : look.PrimaryBrush(0.8));
-				shadow.Background = Look.Brush(flag ? Color.FromArgb(51, LyricsAccent.R, LyricsAccent.G, LyricsAccent.B) : Colors.Transparent);
+				tile.Child = Kit.Icon(style.Symbol(), 15.0, flag ? Look.Brush(Colors.White) : look.PrimaryBrush(0.72));
+				shadow.Background = Look.Brush(flag ? Color.FromArgb(45, LyricsAccent.R, LyricsAccent.G, LyricsAccent.B) : Colors.Transparent);
 				name.FontWeight = (flag ? Kit.Semibold : Kit.Regular);
 				name.Foreground = (flag ? look.Label : look.Secondary);
 			});
@@ -2972,7 +2986,8 @@ public sealed class MiniShell : UserControl
 					});
 				}
 			});
-			Grid.SetColumn(stackPanel, i);
+			Grid.SetColumn(stackPanel, i % columns);
+			Grid.SetRow(stackPanel, i / columns);
 			grid.Children.Add(stackPanel);
 		}
 		return grid;
@@ -3334,7 +3349,7 @@ public sealed class MiniShell : UserControl
 	{
 		if (!(aboutRecord == null))
 		{
-			aboutRecord.Child = Art.Vinyl(art, 66.0, wasShown && (track?.Track.Playing ?? false));
+			aboutRecord.Child = Art.Mark(66.0);
 		}
 	}
 
@@ -4339,7 +4354,7 @@ public sealed class MiniShell : UserControl
 		binds.Add(delegate
 		{
 			bool flag = s.IslandShape == shape;
-			edge.BorderBrush = (flag ? Look.Brush(Look.Orange) : look.PrimaryBrush(0.14));
+			edge.BorderBrush = (flag ? Look.Brush(look.Accent) : look.PrimaryBrush(0.14));
 			edge.BorderThickness = new Thickness(flag ? 2.0 : 0.5);
 			name.FontWeight = (flag ? Kit.Semibold : Kit.Regular);
 		});
@@ -4580,7 +4595,7 @@ public sealed class MiniShell : UserControl
 		binds.Add(delegate
 		{
 			bool flag = s.MiniTheme == name;
-			edge.BorderBrush = (flag ? Look.Brush(Look.Orange) : look.PrimaryBrush(0.14));
+			edge.BorderBrush = (flag ? Look.Brush(look.Accent) : look.PrimaryBrush(0.14));
 			edge.BorderThickness = new Thickness(flag ? 2.0 : 0.5);
 			label.FontWeight = (flag ? Kit.Semibold : Kit.Regular);
 		});
@@ -6093,7 +6108,7 @@ public sealed class MiniShell : UserControl
 
 	private void TrackChanged()
 	{
-		logo.Child = Art.Vinyl(art, 24.0, track?.Track.Playing ?? false);
+		logo.Child = Art.Mark(26.0);
 		ShowAboutRecord();
 		if (theme == "album")
 		{
@@ -6196,10 +6211,10 @@ public sealed class MiniShell : UserControl
 		});
 		logo = new Border
 		{
-			Width = 24.0,
-			Height = 24.0,
+			Width = 26.0,
+			Height = 26.0,
 			VerticalAlignment = VerticalAlignment.Center,
-			Child = Art.Vinyl(art, 24.0, track?.Track.Playing ?? false)
+			Child = Art.Mark(26.0)
 		};
 		brand.Children.Add(logo);
 		TextBlock textBlock = Kit.Text(Strings.Get("App.Name"), 14.5, Kit.Bold, look.Label);
@@ -6207,8 +6222,8 @@ public sealed class MiniShell : UserControl
 		Grid.SetColumn(textBlock, 1);
 		brand.Children.Add(textBlock);
 		stackPanel2.Children.Add(brand);
-		TextBlock tagline = Kit.Text(Strings.Get("Mini.Tagline"), 9.5, Kit.Regular, look.Tertiary);
-		tagline.Margin = new Thickness(33.0, 0.0, 0.0, 0.0);
+		TextBlock tagline = Kit.Text(Strings.Get("Mini.Tagline"), 9.5, Kit.Regular, look.Secondary);
+		tagline.Margin = new Thickness(35.0, 0.0, 0.0, 0.0);
 		stackPanel2.Children.Add(tagline);
 		stackPanel.Children.Add(stackPanel2);
 		UIElementCollection children = stackPanel.Children;
@@ -7161,12 +7176,12 @@ public sealed class MiniShell : UserControl
 
 	private void Flash(Grid host, Thickness margin, double corner)
 	{
-		Color blue = Look.Blue;
+		Color accent = look.Accent;
 		Border glow = new Border
 		{
 			CornerRadius = new CornerRadius(corner),
 			Margin = margin,
-			Background = Look.Brush(Color.FromArgb((byte)Math.Round(255.0 * (look.Dark ? 0.22 : 0.16)), blue.R, blue.G, blue.B)),
+			Background = Look.Brush(Color.FromArgb((byte)Math.Round(255.0 * (look.Dark ? 0.24 : 0.14)), accent.R, accent.G, accent.B)),
 			IsHitTestVisible = false,
 			Opacity = 0.0
 		};
@@ -8635,7 +8650,7 @@ public sealed class MiniShell : UserControl
 			var (fill2, flag2, _) = TaskbarPreview.Paint(mode, argb, CoverColor ?? Look.Rgba(0.85, 0.45, 0.4));
 			fill.Fill = fill2;
 			blur.Opacity = (flag2 ? 1 : 0);
-			edge.BorderBrush = (flag ? Look.Brush(Look.Orange) : look.PrimaryBrush(0.14));
+			edge.BorderBrush = (flag ? Look.Brush(look.Accent) : look.PrimaryBrush(0.14));
 			edge.BorderThickness = new Thickness(flag ? 2.0 : 0.5);
 			name.FontWeight = (flag ? Kit.Semibold : Kit.Regular);
 		});
@@ -8722,7 +8737,7 @@ public sealed class MiniShell : UserControl
 			Ellipse ellipse = new Ellipse
 			{
 				StrokeThickness = 1.5,
-				Stroke = Look.Brush(Look.Orange)
+				Stroke = Look.Brush(look.Accent)
 			};
 			grid.Children.Add(ellipse);
 			rings.Add((ellipse, c));

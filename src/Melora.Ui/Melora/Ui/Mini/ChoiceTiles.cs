@@ -166,8 +166,8 @@ public sealed class ChoiceTiles : Grid
 			base.IsTabStop = lit;
 			Look look = owner.look;
 			bool dark = look.Dark;
-			Color to = ((!lit) ? (dark ? Look.White(0.04) : Look.Black(0.03)) : (dark ? Look.White(0.16) : Look.White(0.95)));
-			Color to2 = ((!lit) ? (dark ? Look.White(0.1) : Look.Black(0.08)) : (dark ? Look.White(0.42) : Look.Black(0.28)));
+			Color to = ((!lit) ? (dark ? Look.White(0.04) : Look.Black(0.03)) : look.AccentTint(dark ? 0.22 : 0.12));
+			Color to2 = ((!lit) ? (dark ? Look.White(0.1) : Look.Black(0.08)) : look.AccentTint(dark ? 0.5 : 0.34));
 			Color to3 = look.Primary(lit ? 1.0 : 0.55);
 			Kit.EaseColor(fill, to, seconds);
 			Kit.EaseColor(edge, to2, seconds);
