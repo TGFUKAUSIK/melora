@@ -2848,6 +2848,7 @@ internal static class RenderCli
 		{
 			UiMessage uiMessage = State();
 			uiMessage.Settings.MiniTheme = "album";
+			uiMessage.Settings.Other = new Dictionary<string, JsonElement> { ["miniTourSeen"] = JsonSerializer.SerializeToElement(value: true) };
 			uiMessage.Settings.Performance = Environment.GetCommandLineArgs().SkipWhile((string a) => !a.StartsWith("--render-timing", StringComparison.Ordinal)).Skip(2)
 				.FirstOrDefault() ?? "best";
 			uiMessage.Track = new TrackState(Track.Demo with

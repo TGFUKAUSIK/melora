@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using System.Threading.Tasks;
 using Melora.Desktop;
 using Melora.Diagnostics;
@@ -102,7 +103,7 @@ internal sealed class WallpaperEffects : IDisposable
 
 		private readonly RawMouse.Listener listener;
 
-		private readonly Action<int, int> moved;
+		private readonly Action moved;
 
 		private volatile bool lowPower;
 
@@ -130,7 +131,7 @@ internal sealed class WallpaperEffects : IDisposable
 			}
 		}
 
-		public ParallaxPointer(Action<int, int> moved)
+		public ParallaxPointer(Action moved)
 		{
 			this.moved = moved;
 			listener = RawMouse.Shared.Listen(Report, delegate
@@ -174,7 +175,7 @@ internal sealed class WallpaperEffects : IDisposable
 			}
 			if (flag)
 			{
-				moved(p.X, p.Y);
+				moved();
 			}
 			if (resting && !listener.After(lowPower ? Parallax.LowPowerRest : Parallax.Rest, delegate
 			{
@@ -313,6 +314,8 @@ internal sealed class WallpaperEffects : IDisposable
 	private readonly HashSet<string> decoding = new HashSet<string>();
 
 	private ParallaxPointer? pointer;
+
+	private int pointerQueued;
 
 	private ImplicitAnimationCollection? slide;
 
@@ -1213,15 +1216,26 @@ internal sealed class WallpaperEffects : IDisposable
 		bool flag3 = parallaxOn && allowed && views.Any((View v) => v.Running && (v.Picture != null || UnderLive(v)));
 		if (flag3 && pointer == null)
 		{
-			pointer = new ParallaxPointer(delegate(int x, int y)
+			pointer = new ParallaxPointer(delegate
 			{
-				queue.TryEnqueue(delegate
+				if (Interlocked.Exchange(ref pointerQueued, 1) != 0)
 				{
+					return;
+				}
+				if (!queue.TryEnqueue(delegate
+				{
+					Volatile.Write(ref pointerQueued, 0);
 					Guard.Run("wallpaper effects: the pointer", delegate
 					{
-						PointerMoved(x, y);
+						if (Native.GetCursorPos(out var p))
+						{
+							PointerMoved(p.X, p.Y);
+						}
 					});
-				});
+				}))
+				{
+					Volatile.Write(ref pointerQueued, 0);
+				}
 			});
 		}
 		if (pointer != null)

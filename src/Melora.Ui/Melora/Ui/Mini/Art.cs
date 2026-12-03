@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -129,7 +131,7 @@ public static class Art
 		};
 		Border tile = new Border
 		{
-			CornerRadius = new CornerRadius(side * 0.21)
+			CornerRadius = new CornerRadius(side * 0.5)
 		};
 		ImageSource image = MarkImage();
 		if (image != null)
@@ -248,24 +250,35 @@ public static class Art
 		RotateTransform target = (RotateTransform)(grid2.RenderTransform = new RotateTransform());
 		if (spinning)
 		{
-			DoubleAnimation doubleAnimation = new DoubleAnimation
-			{
-				From = 0.0,
-				To = 360.0,
-				Duration = TimeSpan.FromSeconds(1.8),
-				RepeatBehavior = RepeatBehavior.Forever
-			};
-			Storyboard.SetTarget(doubleAnimation, target);
-			Storyboard.SetTargetProperty(doubleAnimation, "Angle");
-			Storyboard s = new Storyboard();
-			s.Children.Add(doubleAnimation);
+			DispatcherQueueTimer? spin = null;
+			long began = 0L;
 			grid2.Loaded += delegate
 			{
-				s.Begin();
+				if (spin != null)
+				{
+					return;
+				}
+				DispatcherQueue queue = grid2.DispatcherQueue;
+				if (queue == null)
+				{
+					return;
+				}
+				DispatcherQueueTimer timer = queue.CreateTimer();
+				timer.Interval = TimeSpan.FromMilliseconds(33L);
+				timer.IsRepeating = true;
+				began = Stopwatch.GetTimestamp();
+				timer.Tick += delegate
+				{
+					double seconds = (double)(Stopwatch.GetTimestamp() - began) / (double)Stopwatch.Frequency;
+					target.Angle = seconds / 1.8 * 360.0 % 360.0;
+				};
+				spin = timer;
+				timer.Start();
 			};
 			grid2.Unloaded += delegate
 			{
-				s.Stop();
+				spin?.Stop();
+				spin = null;
 			};
 		}
 		grid.Children.Add(Layer('h', d, d, new Thickness(0.0)));

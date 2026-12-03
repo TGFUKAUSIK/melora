@@ -3668,6 +3668,7 @@ internal sealed class App
 
 	private void DisplaysChanged()
 	{
+		Monitors.Forget();
 		island.Place();
 		MeloraLock.DisplayChanged();
 		desktop.DisplayChanged();

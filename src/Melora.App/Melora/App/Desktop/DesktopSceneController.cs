@@ -100,17 +100,21 @@ internal sealed class DesktopSceneController : IDisposable
 
 	private readonly Dictionary<string, (SpriteVisual Visual, string Key, PiecePose Pose)> visuals = new Dictionary<string, (SpriteVisual, string, PiecePose)>();
 
-	private CompositionPropertySet? clock;
-
 	private readonly HashSet<Visual> creepingArms = new HashSet<Visual>();
 
 	private readonly HashSet<Visual> spinners = new HashSet<Visual>();
+
+	private double driftSeconds;
+
+	private long driftMark;
 
 	private IDesktopWords? words;
 
 	private readonly DesktopCovered covered;
 
 	private readonly DispatcherQueueTimer tick;
+
+	private readonly DispatcherQueueTimer drift;
 
 	private readonly DispatcherQueueTimer settle;
 
@@ -331,6 +335,7 @@ internal sealed class DesktopSceneController : IDisposable
 		this.liveSupport = liveSupport;
 		state.LyricsShown = lyricsShown;
 		tick = Timer(TimeSpan.FromSeconds(1L), Refresh, repeating: true);
+		drift = Timer(TimeSpan.FromSeconds(1.0 / 30.0), DriftStep, repeating: true);
 		settle = Timer(DesktopLayout.SettleDelay, delegate
 		{
 			if (shown)
@@ -400,6 +405,10 @@ internal sealed class DesktopSceneController : IDisposable
 
 	public void ShiftLive((Vector2 Fraction, float Zoom) shift)
 	{
+		if (shift.Fraction == liveShift.Fraction && shift.Zoom == liveShift.Zoom)
+		{
+			return;
+		}
 		Safely("live parallax", delegate
 		{
 			liveShift = shift;
@@ -1175,7 +1184,7 @@ internal sealed class DesktopSceneController : IDisposable
 					}
 					if (item4.Drift >= 0)
 					{
-						Drift(spriteVisual, item4.Drift);
+						DriftNow(spriteVisual, item4.Drift);
 					}
 					if (item4.Name == "lyrics" && spring.HasValue)
 					{
@@ -1810,31 +1819,27 @@ internal sealed class DesktopSceneController : IDisposable
 		v.StartAnimation("RotationAngleInDegrees", scalarKeyFrameAnimation);
 	}
 
-	private void Drift(Visual v, int i)
+	private void DriftNow(Visual v, int i)
 	{
-		if (clock == null)
+		v.Offset = new Vector3(ScenePieces.Orbit(i, driftSeconds, state.Width, state.Height), 0f);
+		v.RotationAngleInDegrees = (float)ScenePieces.DriftAngle(i, driftSeconds);
+	}
+
+	// The aura's layers drift at their own pace rather than off the compositor's clock: full-screen copies
+	// at 60 a second leave the desktop compositor no room for the cursor, and these move slowly enough
+	// that 30 a second looks the same.
+	private void DriftStep()
+	{
+		long now = Stopwatch.GetTimestamp();
+		double dt = ((driftMark == 0) ? (1.0 / 30.0) : ((double)(now - driftMark) / (double)Stopwatch.Frequency));
+		driftMark = now;
+		driftSeconds += Math.Clamp(dt, 0.0, 0.25);
+		for (int i = 0; i < ScenePieces.Drifts.Length; i++)
 		{
-			clock = c.CreatePropertySet();
-			clock.InsertScalar("t", 0f);
-			ScalarKeyFrameAnimation scalarKeyFrameAnimation = c.CreateScalarKeyFrameAnimation();
-			scalarKeyFrameAnimation.InsertKeyFrame(0f, 0f, c.CreateLinearEasingFunction());
-			scalarKeyFrameAnimation.InsertKeyFrame(1f, 86400f, c.CreateLinearEasingFunction());
-			scalarKeyFrameAnimation.Duration = TimeSpan.FromDays(1);
-			scalarKeyFrameAnimation.IterationBehavior = AnimationIterationBehavior.Forever;
-			clock.StartAnimation("t", scalarKeyFrameAnimation);
-		}
-		(double, double, double, double, double, double, double) tuple = ScenePieces.Drifts[i];
-		string value = state.Width.ToString(CultureInfo.InvariantCulture);
-		string value2 = state.Height.ToString(CultureInfo.InvariantCulture);
-		ExpressionAnimation expressionAnimation = c.CreateExpressionAnimation($"Vector3({value} * (0.5 + {F(tuple.Item1)} * Sin(6.283185307 * clock.t / {F(tuple.Item3)} + {F(tuple.Item5)})), {value2} * (0.5 + {F(tuple.Item2)} * Cos(6.283185307 * clock.t / {F(tuple.Item4)} + {F(tuple.Item5 * 1.7)})), 0)");
-		expressionAnimation.SetReferenceParameter("clock", clock);
-		v.StartAnimation("Offset", expressionAnimation);
-		ExpressionAnimation expressionAnimation2 = c.CreateExpressionAnimation(F(tuple.Item6) + " * clock.t + " + F(tuple.Item7));
-		expressionAnimation2.SetReferenceParameter("clock", clock);
-		v.StartAnimation("RotationAngleInDegrees", expressionAnimation2);
-		static string F(double x)
-		{
-			return x.ToString("R", CultureInfo.InvariantCulture);
+			if (visuals.TryGetValue($"aura-{i}", out var value))
+			{
+				DriftNow(value.Visual, i);
+			}
 		}
 	}
 
@@ -1856,17 +1861,16 @@ internal sealed class DesktopSceneController : IDisposable
 				}
 			}
 		}
-		AnimationController animationController2 = clock?.TryGetAnimationController("t");
-		if ((object)animationController2 != null)
+		bool flag2 = visuals.ContainsKey("aura-0");
+		if (flag && flag2 && !drift.IsRunning)
 		{
-			if (flag)
-			{
-				animationController2.Resume();
-			}
-			else
-			{
-				animationController2.Pause();
-			}
+			driftMark = 0;
+			drift.Start();
+		}
+		else if ((!flag || !flag2) && drift.IsRunning)
+		{
+			drift.Stop();
+			driftMark = 0;
 		}
 	}
 
@@ -1963,7 +1967,7 @@ internal sealed class DesktopSceneController : IDisposable
 
 	public void Dispose()
 	{
-		DispatcherQueueTimer[] array = new DispatcherQueueTimer[6] { tick, settle, hideDone, reattach, nextLine, lyricsRest };
+		DispatcherQueueTimer[] array = new DispatcherQueueTimer[7] { tick, drift, settle, hideDone, reattach, nextLine, lyricsRest };
 		for (int i = 0; i < array.Length; i++)
 		{
 			array[i].Stop();
@@ -1994,14 +1998,6 @@ internal sealed class DesktopSceneController : IDisposable
 			fills.Clear();
 			spinners.Clear();
 			creepingArms.Clear();
-			try
-			{
-				clock?.Dispose();
-			}
-			catch (ObjectDisposedException)
-			{
-			}
-			clock = null;
 		}
 	}
 }

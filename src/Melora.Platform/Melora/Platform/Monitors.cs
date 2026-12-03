@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Melora.Displays;
@@ -9,25 +10,69 @@ namespace Melora.Platform;
 
 public static class Monitors
 {
+	private static readonly object cacheGate = new object();
+
+	private static readonly TimeSpan CacheLife = TimeSpan.FromSeconds(5L);
+
+	private static List<MonitorInfo>? cache;
+
+	private static long cacheAt;
+
+	public static void Forget()
+	{
+		lock (cacheGate)
+		{
+			cache = null;
+		}
+	}
+
 	public unsafe static IReadOnlyList<MonitorInfo> All()
 	{
+		lock (cacheGate)
+		{
+			if (cache != null && Stopwatch.GetElapsedTime(cacheAt) < CacheLife)
+			{
+				return cache;
+			}
+		}
 		List<nint> list = new List<nint>();
 		Native.EnumDisplayMonitors(0, 0, delegate(nint m, nint _, Native.RECT* _, nint _)
 		{
 			list.Add(m);
 			return 1;
 		}, 0);
-		return list.Select(Describe).ToList();
+		List<MonitorInfo> list2 = list.Select(Describe).ToList();
+		lock (cacheGate)
+		{
+			cache = list2;
+			cacheAt = Stopwatch.GetTimestamp();
+		}
+		return list2;
 	}
 
 	public static MonitorInfo Primary()
 	{
-		return Describe(Native.MonitorFromPoint(default(Native.POINT), 1u));
+		IReadOnlyList<MonitorInfo> readOnlyList = All();
+		foreach (MonitorInfo item in readOnlyList)
+		{
+			if (item.Primary)
+			{
+				return item;
+			}
+		}
+		return (readOnlyList.Count > 0) ? readOnlyList[0] : Describe(Native.MonitorFromPoint(default(Native.POINT), 1u));
 	}
 
 	public static MonitorInfo UnderCursor()
 	{
 		Native.GetCursorPos(out var p);
+		foreach (MonitorInfo item in All())
+		{
+			if (p.X >= item.Bounds.Left && p.X < item.Bounds.Right && p.Y >= item.Bounds.Top && p.Y < item.Bounds.Bottom)
+			{
+				return item;
+			}
+		}
 		return Describe(Native.MonitorFromPoint(p, 2u));
 	}
 

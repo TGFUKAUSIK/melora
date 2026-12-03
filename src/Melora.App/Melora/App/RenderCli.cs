@@ -3609,10 +3609,12 @@ public static class RenderCli
 		SmoothLyrics(Performance.Best, LyricsStyle.Stars, TimeSpan.FromSeconds(1L), period, "warm", delegate
 		{
 		});
-		(string, PerformanceBudget, LyricsStyle, LyricsStatus)[] array = new(string, PerformanceBudget, LyricsStyle, LyricsStatus)[6]
+		(string, PerformanceBudget, LyricsStyle, LyricsStatus)[] array = new(string, PerformanceBudget, LyricsStyle, LyricsStatus)[8]
 		{
 			("stars on black, Best (the owner's)", Performance.Best, LyricsStyle.Stars, LyricsStatus.Synced),
 			("big words on black, Best", Performance.Best, LyricsStyle.BigWords, LyricsStatus.Synced),
+			("metro on black, Best", Performance.Best, LyricsStyle.Metro, LyricsStatus.Synced),
+			("metro on black, Balanced", Performance.Balanced, LyricsStyle.Metro, LyricsStatus.Synced),
 			("stars on black, Light", Performance.Light, LyricsStyle.Stars, LyricsStatus.Synced),
 			("big words on black, Balanced", Performance.Balanced, LyricsStyle.BigWords, LyricsStatus.Synced),
 			("lines on black, Balanced (Melora Lock)", Performance.Balanced, LyricsStyle.Lines, LyricsStatus.Synced),

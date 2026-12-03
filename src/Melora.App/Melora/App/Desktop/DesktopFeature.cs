@@ -602,8 +602,17 @@ internal sealed class DesktopFeature : IDisposable
 
 	private void ArrangePlayers(MeloraSettings s)
 	{
-		if (!s.DesktopPlayer && players.Count == 0)
+		if (!s.DesktopPlayer || Looks.DesktopPlayerOpacity(s) <= 0.001)
 		{
+			if (players.Count > 0)
+			{
+				foreach (DesktopPlayerController player in players)
+				{
+					player.Dispose();
+				}
+				players.Clear();
+				playersFor = null;
+			}
 			return;
 		}
 		string text = DesktopPlayerRules.Choice(s);

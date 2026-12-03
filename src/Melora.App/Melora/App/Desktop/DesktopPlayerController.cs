@@ -234,9 +234,10 @@ internal sealed class DesktopPlayerController : IDisposable
 		{
 			(MeloraSettings, Track, Func<DateTimeOffset, double>, bool, bool, ClockBlock?, bool) valueOrDefault = tuple.GetValueOrDefault();
 			bool flag = DesktopPlayerRules.Shows(valueOrDefault.Item1.DesktopPlayer, valueOrDefault.Item5, valueOrDefault.Item4, valueOrDefault.Item2 != null, underLock, covered: false, valueOrDefault.Item7);
-			MonitorInfo monitorInfo = (flag ? Monitors.Pick(MonitorChoice) : null);
+			bool wantsCard = flag && Looks.DesktopPlayerOpacity(valueOrDefault.Item1) > 0.001;
+			MonitorInfo monitorInfo = (wantsCard ? Monitors.Pick(MonitorChoice) : null);
 			covered.Watch(monitorInfo?.Handle ?? 0);
-			if (flag && !covered.Covered)
+			if (wantsCard && !covered.Covered)
 			{
 				view.SetTrack(valueOrDefault.Item2);
 				view.SetArtwork(art);
@@ -244,7 +245,7 @@ internal sealed class DesktopPlayerController : IDisposable
 			}
 			else
 			{
-				Hide(!flag);
+				Hide(!wantsCard);
 			}
 			Arm();
 		}

@@ -234,6 +234,24 @@ public sealed class MiniShell : UserControl
 
 	private Page? builtPage;
 
+	private sealed record CachedPage(StackPanel Stack, List<Action> Binds, Dictionary<string, FrameworkElement> Spots, Border? HomeCard, StackPanel? PlayerControls, MixerView? Mixer, Action? Tick, Border? AboutRecord);
+
+	private readonly Dictionary<Page, CachedPage> cachedPages = new Dictionary<Page, CachedPage>();
+
+	private readonly List<Page> cacheOrder = new List<Page>();
+
+	private const int KeptPages = 12;
+
+	private long pagesEpoch;
+
+	private long builtEpoch;
+
+	private string settingsSeen = "";
+
+	private string pageWorldSeen = "";
+
+	private string pageLicenceSeen = "";
+
 	private static readonly Dictionary<string, string> RowGroups = new Dictionary<string, string>
 	{
 		["Mini.Lock.Glass"] = "lockPlayer",
@@ -3326,7 +3344,7 @@ public sealed class MiniShell : UserControl
 			HorizontalAlignment = HorizontalAlignment.Center,
 			Children = 
 			{
-				(UIElement)Art.CoverShadow(66.0, 13.9, 8.0),
+				(UIElement)Art.CoverShadow(66.0, 33.0, 8.0),
 				(UIElement)aboutRecord
 			}
 		};
@@ -5752,7 +5770,21 @@ public sealed class MiniShell : UserControl
 		UiMessage m = App.State;
 		if (m.Settings != null)
 		{
-			s = Copy(m.Settings);
+			string text = JsonSerializer.Serialize(m.Settings);
+			if (text != settingsSeen)
+			{
+				settingsSeen = text;
+				DropPages();
+			}
+			s = JsonSerializer.Deserialize<MeloraSettings>(text) ?? new MeloraSettings();
+		}
+		string text2 = World();
+		string text3 = App.State.Licence?.Status ?? "";
+		if (text2 != pageWorldSeen || text3 != pageLicenceSeen)
+		{
+			pageWorldSeen = text2;
+			pageLicenceSeen = text3;
+			DropPages();
 		}
 		if (TourSeen)
 		{
@@ -5914,6 +5946,8 @@ public sealed class MiniShell : UserControl
 		items.Clear();
 		sideRows.Clear();
 		spots.Clear();
+		builtPage = null;
+		DropPages();
 		root.Children.Add(backdrop);
 		Backdrop(animate: false);
 		Grid grid = new Grid();
@@ -6193,8 +6227,7 @@ public sealed class MiniShell : UserControl
 		{
 			Spacing = 1.0,
 			Padding = new Thickness(8.0, 0.0, 8.0, 0.0),
-			Height = rowHeight,
-			Margin = new Thickness(0.0, 0.0, 0.0, 6.0),
+			Margin = new Thickness(0.0, 10.0, 0.0, 10.0),
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		Grid brand = new Grid
@@ -6570,39 +6603,66 @@ public sealed class MiniShell : UserControl
 	private void BuildPage(Page target, bool animate)
 	{
 		pagesBuilt++;
-		builtPage = target;
-		binds.Clear();
-		string[] pageSpots = PageSpots;
-		foreach (string key in pageSpots)
+		bool canKeep = !Picturing && tour == null;
+		if (canKeep && builtPage.HasValue && builtPage.Value != target && builtEpoch == pagesEpoch)
 		{
-			spots.Remove(key);
+			KeepPage(builtPage.Value);
 		}
-		homeCard = null;
-		playerControls = null;
-		mixer = null;
-		tick = null;
-		aboutRecord = null;
-		pageStack = new StackPanel
+		if (canKeep && cachedPages.TryGetValue(target, out CachedPage kept))
 		{
-			Padding = new Thickness(20.0, 10.0, 20.0, 20.0)
-		};
-		UIElementCollection children = pageStack.Children;
-		children.Add(target switch
+			cachedPages.Remove(target);
+			cacheOrder.Remove(target);
+			binds.Clear();
+			binds.AddRange(kept.Binds);
+			spots.Clear();
+			foreach (KeyValuePair<string, FrameworkElement> spot in kept.Spots)
+			{
+				spots[spot.Key] = spot.Value;
+			}
+			pageStack = kept.Stack;
+			homeCard = kept.HomeCard;
+			playerControls = kept.PlayerControls;
+			mixer = kept.Mixer;
+			tick = kept.Tick;
+			aboutRecord = kept.AboutRecord;
+		}
+		else
 		{
-			Page.Home => HomePage(), 
-			Page.Island => IslandPage(), 
-			Page.General => GeneralPage(), 
-			Page.Sound => SoundPage(), 
-			Page.Taskbar => TaskbarPage(), 
-			Page.Lyrics => LyricsPage(), 
-			Page.BeatGlow => BeatGlowPage(), 
-			Page.LockScreen => LockScreenPage(), 
-			Page.Keys => KeysPage(), 
-			Page.Desktop => DesktopAndTaskbar(), 
-			Page.Displays => DisplaysPage(), 
-			Page.WallpaperEffects => WallpaperEffectsPage(), 
-			_ => LaterPage(null, null, null, null, null), 
-		});
+			binds.Clear();
+			string[] pageSpots = PageSpots;
+			foreach (string key in pageSpots)
+			{
+				spots.Remove(key);
+			}
+			homeCard = null;
+			playerControls = null;
+			mixer = null;
+			tick = null;
+			aboutRecord = null;
+			pageStack = new StackPanel
+			{
+				Padding = new Thickness(20.0, 10.0, 20.0, 20.0)
+			};
+			UIElementCollection children = pageStack.Children;
+			children.Add(target switch
+			{
+				Page.Home => HomePage(),
+				Page.Island => IslandPage(),
+				Page.General => GeneralPage(),
+				Page.Sound => SoundPage(),
+				Page.Taskbar => TaskbarPage(),
+				Page.Lyrics => LyricsPage(),
+				Page.BeatGlow => BeatGlowPage(),
+				Page.LockScreen => LockScreenPage(),
+				Page.Keys => KeysPage(),
+				Page.Desktop => DesktopAndTaskbar(),
+				Page.Displays => DisplaysPage(),
+				Page.WallpaperEffects => WallpaperEffectsPage(),
+				_ => LaterPage(null, null, null, null, null),
+			});
+		}
+		builtPage = target;
+		builtEpoch = pagesEpoch;
 		scroller.Content = pageStack;
 		scroller.ChangeView(null, 0.0, null, disableAnimation: true);
 		if (animate)
@@ -6631,6 +6691,29 @@ public sealed class MiniShell : UserControl
 			After(0.25, ShowTourStep);
 		}
 		Seen(((App)Application.Current).MiniShown);
+	}
+
+	private void KeepPage(Page kept)
+	{
+		if (cachedPages.Remove(kept))
+		{
+			cacheOrder.Remove(kept);
+		}
+		cachedPages[kept] = new CachedPage(pageStack, new List<Action>(binds), new Dictionary<string, FrameworkElement>(spots), homeCard, playerControls, mixer, tick, aboutRecord);
+		cacheOrder.Add(kept);
+		while (cacheOrder.Count > KeptPages)
+		{
+			Page oldest = cacheOrder[0];
+			cacheOrder.RemoveAt(0);
+			cachedPages.Remove(oldest);
+		}
+	}
+
+	private void DropPages()
+	{
+		cachedPages.Clear();
+		cacheOrder.Clear();
+		pagesEpoch++;
 	}
 
 	internal void Pose(Page target, string? spot = null)

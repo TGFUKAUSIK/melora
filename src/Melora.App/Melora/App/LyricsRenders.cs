@@ -66,6 +66,8 @@ internal static class LyricsRenders
 				await Draw("n-metro", LyricsStyle.Metro, LyricsBackdrop.Black, At("Melora", 0.35));
 				await Draw("n2-metro-white", LyricsStyle.Metro, LyricsBackdrop.White, At("lights", 0.25));
 				await Draw("n3-metro-long", LyricsStyle.Metro, LyricsBackdrop.Black, At("arrives", 0.2));
+				await Draw("n4-metro-train", LyricsStyle.Metro, LyricsBackdrop.Black, At("find", -0.12));
+				await Draw("n5-metro-turn", LyricsStyle.Metro, LyricsBackdrop.Black, At("Every", -0.1));
 				await Draw("o-wave", LyricsStyle.Waveform, LyricsBackdrop.Black, At("Melora", 0.3));
 				await Draw("o2-wave-white", LyricsStyle.Waveform, LyricsBackdrop.White, At("lights", 0.3));
 				await Draw("p-collage", LyricsStyle.Collage, LyricsBackdrop.Black, At("Melora", 0.3));

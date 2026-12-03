@@ -1,32 +1,31 @@
 {
-  "version": "1.0.5",
-  "build": 7,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.5",
+  "version": "1.0.6",
+  "build": 8,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.6",
   "highlights": [
     {
-      "symbol": "sparkles",
-      "title": "The Neon Vinyl",
-      "text": "The logo you picked now sits in the sidebar, About and the app icon, and the Melora wordmark is set tighter."
+      "symbol": "tram.fill",
+      "title": "Metro, Exactly",
+      "text": "Metro is now Needle's transit map, rebuilt line for line: the same routes, stations, trains, reveals and camera moves."
     },
     {
-      "symbol": "waveform",
-      "title": "Metro, Rebuilt",
-      "text": "Lyrics run as a transit map: one route, evenly spaced stations, labels underneath, and a white glow on the word being sung."
+      "symbol": "cursorarrow.motionlines",
+      "title": "A Lighter Desktop",
+      "text": "Lyrics, Aura and Live no longer fight the cursor. Parallax work is batched, monitors are cached, and the spinning record is gentler on the compositor."
     }
   ],
   "added": [
-    "The neon vinyl mark replaces the waveform in the sidebar, About and the app icon",
-    "The Melora wordmark is tighter and the tagline lines up with it",
-    "Metro draws lyrics as a transit map with a horizontal route and station rings",
-    "Each lyric line gets its own colour, with interchange rings and S-bend connectors",
-    "The word being sung glows white at the playhead",
-    "Past routes fade and thin so the current line reads first"
+    "Metro follows Needle's planner, including 45-degree bends, interchange rings, line reveals and a train that runs ahead of the playhead",
+    "The map pans and zooms to keep the sung line in view",
+    "Station labels use the same weighted faces and optical spacing as Needle"
   ],
   "fixed": [
-    "Metro no longer stacked words above and below the route",
-    "Long words keep their labels on the map",
-    "Station rings stay visible in the light theme"
+    "Moving the cursor over Lyrics, Aura or Live no longer queues a redraw for every mouse report",
+    "The desktop player is not built while its opacity is zero",
+    "Monitor lookups no longer walk the displays on every desktop update",
+    "The spinning record no longer runs a compositor animation all day",
+    "Sidebar pages are kept while switching, so returning to a page is instant"
   ],
-  "date": "2026-11-30",
+  "date": "2026-12-03",
   "minimumSystem": "10.0.19041"
 }
