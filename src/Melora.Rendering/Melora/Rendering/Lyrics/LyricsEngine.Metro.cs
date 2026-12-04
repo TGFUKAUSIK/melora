@@ -6,8 +6,8 @@ using Melora.Lyrics;
 
 namespace Melora.Rendering.Lyrics;
 
-// Metro, ported from Needle's layout and shader so both apps draw the same
-// routes, stations, trains and camera moves.
+// Metro's transit-map look: routes, stations, trains and a camera that
+// follows the sung line, with weighted labels and optical spacing.
 public sealed partial class LyricsEngine
 {
 	private enum MetroShape

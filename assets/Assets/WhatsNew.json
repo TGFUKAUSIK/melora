@@ -28,7 +28,7 @@
   ],
   "fixed": [
     "Metro held frames are compared with their effects, so a piece that changes cannot be skipped",
-    "Tighter Metro camera and route windows avoid needless frames before a line",
+    "Tighter Metro camera and route windows avoid wasted frames before a line",
     "The lyrics stage no longer builds its swap chain on the UI thread"
   ],
   "date": "2026-12-04",

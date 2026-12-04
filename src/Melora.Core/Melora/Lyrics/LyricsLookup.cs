@@ -37,8 +37,6 @@ public sealed class LyricsLookup
 
 	public const string DefaultAppId = "ymE-fHEvOBfqmSIWXitUc8tcMeiYldopU_FTfmTwYfw";
 
-	public const string DefaultMirror = "https://needlemac.com/lrclib";
-
 	private static readonly TimeSpan HedgeWait = TimeSpan.FromSeconds(2L);
 
 	private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(6L);

@@ -46,7 +46,7 @@ internal sealed class LyricsHost
 		feed = new LyricsFeed(demo ? new LyricsFeed.Finder(DemoFind) : ((LyricsFeed.Finder)delegate(string title, string artist, double duration, CancellationToken cancel)
 		{
 			MeloraSettings s = settings();
-			string text = Text(s, "lyricsMirror") ?? LyricsLookup.DefaultMirror;
+			string text = Text(s, "lyricsMirror") ?? "";
 			string text2 = Text(s, "lrclibAppID") ?? "ymE-fHEvOBfqmSIWXitUc8tcMeiYldopU_FTfmTwYfw";
 			if (lyricsHost.lookup != null)
 			{
@@ -141,7 +141,7 @@ internal sealed class LyricsHost
 		LyricsCache lyricsCache = new LyricsCache(LyricsCache.DefaultFolder);
 		LyricsLookup.Result? result2 = lyricsCache.Load(text, artist);
 		bool flag = result2 == null || result2.Status == LyricsStatus.Plain;
-		LyricsLookup.Result? result3 = flag ? new LyricsLookup(http, MeloraIdentity.UserAgent, LyricsLookup.DefaultMirror).FindAsync(text, artist, result).GetAwaiter().GetResult() : null;
+		LyricsLookup.Result? result3 = flag ? new LyricsLookup(http, MeloraIdentity.UserAgent).FindAsync(text, artist, result).GetAwaiter().GetResult() : null;
 		LyricsLookup.Result result4 = result2 ?? result3!;
 		if (result2 == null)
 		{
