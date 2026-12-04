@@ -135,6 +135,14 @@ public sealed class LyricsStage : IDisposable
 
 	private double time;
 
+	private long cursorMovedAt;
+
+	private int cursorX;
+
+	private int cursorY;
+
+	private bool cursorKnown;
+
 	private bool lost;
 
 	private bool failing;
@@ -172,6 +180,13 @@ public sealed class LyricsStage : IDisposable
 	}
 
 	public FrameTimes? Timing { get; set; }
+
+	/// <summary>
+	/// Leaves out frames that would be pixel-for-pixel the same, and lets a still scene sleep
+	/// until the next word rather than waking the compositor every frame. The desktop layer
+	/// keeps this on so a held lyric line costs the cursor nothing.
+	/// </summary>
+	public bool SkipIdentical { get; set; }
 
 	public (int Presented, int Skipped) Frames => (Presented: Volatile.Read(in presented), Skipped: Volatile.Read(in skipped));
 
@@ -218,8 +233,12 @@ public sealed class LyricsStage : IDisposable
 		});
 	}
 
-	public static void Release(LyricsStage stage)
+	public static void Release(LyricsStage? stage)
 	{
+		if (stage == null)
+		{
+			return;
+		}
 		Task.Run(delegate
 		{
 			try
@@ -388,18 +407,21 @@ public sealed class LyricsStage : IDisposable
 				if (lyricsFrame.HasValue)
 				{
 					valueOrDefault2 = lyricsFrame.GetValueOrDefault();
-					if (valueOrDefault2.Running)
+					double num10 = (valueOrDefault2.Running ? ((double)(num8 - timestamp) / (double)frequency) : 0.0);
+					double scenePosition = valueOrDefault2.Scene.Position + num10;
+					bool still = Still(valueOrDefault2, scenePosition);
+					if (valueOrDefault2.Running && !still)
 					{
 						time += num9;
 					}
-					double num10 = (valueOrDefault2.Running ? ((double)(num8 - timestamp) / (double)frequency) : 0.0);
 					scene = valueOrDefault2.Scene with
 					{
 						Time = valueOrDefault2.Scene.Time + time,
-						Position = valueOrDefault2.Scene.Position + num10
+						Position = scenePosition
 					};
 					current = Performance.Current;
-					state.SkipSame = current.SkipSameFrames;
+					state.SkipSame = current.SkipSameFrames || SkipIdentical;
+					state.Still = still;
 					using (ID3D11Texture2D resource = swapChain.GetBuffer<ID3D11Texture2D>(0u))
 					{
 						using ID3D11RenderTargetView target = engine.Device.CreateRenderTargetView(resource);
@@ -427,8 +449,34 @@ public sealed class LyricsStage : IDisposable
 				IL_039c:
 				failing = false;
 				double num11 = FrameSeconds(scene, valueOrDefault2.Running, current);
+				// The desktop layer is the only stage that opts into SkipIdentical. Its
+				// cover backdrop can ask for 60 a second, but a desktop behind the person's
+				// work does not need it. While the pointer is moving, the words ease back
+				// further: the desktop compositor is shared by every window, so the frame
+				// the cursor is waiting on matters more than the one behind it.
+				if (SkipIdentical && num11 > 0.0)
+				{
+					num11 = Math.Max(num11, CursorMoving() ? 1.0 / 15.0 : 1.0 / 30.0);
+				}
 				long timestamp2 = Stopwatch.GetTimestamp();
 				Timing?.Add(timestamp2, (double)(timestamp2 - timestamp) * 1000.0 / (double)frequency, num9, (num11 < 0.0) ? (-1.0) : (num11 * 1000.0), state.Skipped);
+				if (state.Skipped && SkipIdentical)
+				{
+					double until = MotionIn(scene, scene.Position);
+					if (until < 0.0)
+					{
+						num2 = null;
+						continue;
+					}
+					if (until > 0.001)
+					{
+						// Wake at the event itself. Waking early made the stage skip every
+						// few milliseconds until the window opened, which cost more than
+						// the frame it was trying to save.
+						num2 = timestamp + (long)(until * (double)frequency);
+						continue;
+					}
+				}
 				if (num11 < 0.0)
 				{
 					num2 = null;
@@ -479,6 +527,126 @@ public sealed class LyricsStage : IDisposable
 			Log.Error("lyrics stage: device lost", e);
 		}
 		return true;
+	}
+
+	// The scene only needs the compositor while something on it is actually changing.
+	// Between word events the art, the cover glass and the shader clock are all holding
+	// still, so the stage can leave them be until the next event is due. Metro is the
+	// fussy one: each line opens with a train and a camera that settle for about a second
+	// and a half, and the next route starts drawing before its first word is sung.
+	private bool Still(LyricsFrame current, double position)
+	{
+		if (!SkipIdentical || !current.Running || state.Previous != null)
+		{
+			return false;
+		}
+		if (current.Scene.Status == LyricsStatus.Loading)
+		{
+			return false;
+		}
+		return MotionIn(current.Scene, position) != 0.0;
+	}
+
+	// -1 means nothing else is scheduled; 0 means something is moving right now; anything
+	// else is the time until the next window of movement.
+	private static double MotionIn(LyricsScene scene, double position)
+	{
+		if (scene.Status == LyricsStatus.Loading)
+		{
+			return 0.0;
+		}
+		if (scene.Status != LyricsStatus.Synced || scene.Words.Count == 0)
+		{
+			return -1.0;
+		}
+		// These breathe on the shader clock, type character by character, or drift on it,
+		// so they never hold.
+		if (scene.Style == LyricsStyle.Waveform || scene.Style == LyricsStyle.Stars || scene.Style == LyricsStyle.Terminal || scene.Backdrop == LyricsBackdrop.Aura)
+		{
+			return 0.0;
+		}
+		bool metro = scene.Style == LyricsStyle.Metro;
+		WordClock clock = new WordClock(scene.Words, position);
+		int index = clock.Index;
+		double next;
+		if (index < 0)
+		{
+			LyricWord first = scene.Words[0];
+			next = (metro ? Window(first.Start - 1.1, 1.9, position) : Window(first.Start - 0.45, 1.65, position));
+		}
+		else
+		{
+			LyricWord word = scene.Words[index];
+			next = Window(word.Start, (metro ? 0.8 : 0.6), position);
+			if (metro)
+			{
+				// The shot for this line is still easing, and the route after it may start
+				// its reveal a third of a second into the line.
+				int line = clock.LineOf(index).Start;
+				next = Math.Min(next, Window(scene.Words[line].Start, 1.8, position));
+			}
+			if (index + 1 < scene.Words.Count)
+			{
+				LyricWord after = scene.Words[index + 1];
+				bool pause = after.Start - word.End > 1.8;
+				if (metro)
+				{
+					next = Math.Min(next, (after.Line != word.Line) ? Window(after.Start - 1.7, 2.5, position) : Window(after.Start - 0.8, 1.6, position));
+				}
+				else
+				{
+					next = Math.Min(next, Window(after.Start - 0.45, 1.05, position));
+				}
+				if (pause)
+				{
+					next = Math.Min(next, Window(word.End + 0.7, 0.4, position));
+					if (metro)
+					{
+						next = Math.Min(next, Window(after.Start - 1.05, 0.45, position));
+					}
+				}
+			}
+			else
+			{
+				next = Math.Min(next, Window(word.End + 0.7, 0.4, position));
+			}
+		}
+		if (double.IsPositiveInfinity(next))
+		{
+			return -1.0;
+		}
+		return next;
+	}
+
+	private static double Window(double start, double length, double position)
+	{
+		if (position < start)
+		{
+			return start - position;
+		}
+		if (position < start + length)
+		{
+			return 0.0;
+		}
+		return double.PositiveInfinity;
+	}
+
+	private bool CursorMoving()
+	{
+		if (!GetCursorPos(out CursorPoint point))
+		{
+			return false;
+		}
+		long now = Stopwatch.GetTimestamp();
+		bool moved = !cursorKnown || point.X != cursorX || point.Y != cursorY;
+		cursorKnown = true;
+		cursorX = point.X;
+		cursorY = point.Y;
+		if (moved)
+		{
+			cursorMovedAt = now;
+		}
+		return (double)(now - cursorMovedAt) / (double)Stopwatch.Frequency < 0.3;
 	}
 
 	private double FrameSeconds(LyricsScene scene, bool running, PerformanceBudget budget)
@@ -541,6 +709,17 @@ public sealed class LyricsStage : IDisposable
 		timer.Dispose();
 		poke.Dispose();
 	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct CursorPoint
+	{
+		public int X;
+
+		public int Y;
+	}
+
+	[DllImport("user32.dll", ExactSpelling = true)]
+	private static extern bool GetCursorPos(out CursorPoint point);
 
 	[DllImport("kernel32.dll")]
 	private static extern uint WaitForSingleObject(nint handle, int ms);

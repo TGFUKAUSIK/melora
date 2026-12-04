@@ -38,6 +38,10 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 
 	private int rebuilds;
 
+	private int generation;
+
+	private bool making;
+
 	private bool shown;
 
 	private bool disposed;
@@ -62,34 +66,75 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 
 	private void MakeStage()
 	{
-		stage = LyricsStage.TryCreate(Frame, pixelWidth, pixelHeight, fonts);
-		if (stage == null)
+		if (disposed || making)
+		{
+			return;
+		}
+		making = true;
+		int gen = ++generation;
+		int w = pixelWidth;
+		int h = pixelHeight;
+		if (queue == null)
+		{
+			Made(LyricsStage.TryCreate(Frame, w, h, fonts, visible: false), gen);
+			return;
+		}
+		// The device and swap chain take a moment to make. Doing that on the UI thread used
+		// to freeze the island and the cursor for half a second on the first track.
+		LyricsStage.CreateOn(queue, Frame, w, h, fonts, visible: false, delegate(LyricsStage? made)
+		{
+			Made(made, gen);
+		});
+	}
+
+	private void Made(LyricsStage? made, int gen)
+	{
+		making = false;
+		if (gen != generation || disposed)
+		{
+			LyricsStage.Release(made);
+			return;
+		}
+		if (made == null)
 		{
 			root.Brush = null;
 			return;
 		}
-		LyricsStage made = stage;
-		stage.Visible = shown;
-		stage.DeviceLost += delegate
+		try
 		{
-			queue?.TryEnqueue(delegate
+			made.SkipIdentical = true;
+			made.Resize(pixelWidth, pixelHeight);
+			made.DeviceLost += delegate
 			{
-				Guard.Run("desktop lyrics: device lost", delegate
+				queue?.TryEnqueue(delegate
 				{
-					Remake(made);
+					Guard.Run("desktop lyrics: device lost", delegate
+					{
+						Remake(made);
+					});
 				});
-			});
-		};
-		root.Brush = stage.Brush(compositor);
+			};
+			root.Brush = made.Brush(compositor);
+			made.Visible = shown;
+			stage = made;
+		}
+		catch (Exception e)
+		{
+			Log.Error("desktop words: the stage would not attach", e);
+			root.Brush = null;
+			LyricsStage.Release(made);
+		}
 	}
 
 	private void Remake(LyricsStage lostOne)
 	{
 		if (!disposed && stage == lostOne)
 		{
-			lostOne.Dispose();
 			stage = null;
 			root.Brush = null;
+			generation++;
+			making = false;
+			LyricsStage.Release(lostOne);
 			if (++rebuilds > 3)
 			{
 				Log.Warn("desktop words: the graphics device keeps getting lost; no words until Melora restarts");
@@ -184,8 +229,12 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 	public void Dispose()
 	{
 		disposed = true;
+		generation++;
+		making = false;
 		lyrics.Changed -= Poke;
-		stage?.Dispose();
-		stage = null;
+		root.Brush = null;
+		LyricsStage stage = this.stage;
+		this.stage = null;
+		LyricsStage.Release(stage);
 	}
 }

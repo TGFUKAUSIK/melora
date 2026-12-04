@@ -45,9 +45,9 @@ internal sealed class LyricsLastFrame
 		{
 			Vector2? stretch = a.Stretch;
 			Vector2? stretch2 = b.Stretch;
-			if (stretch.HasValue == stretch2.HasValue && (!stretch.HasValue || stretch.GetValueOrDefault() == stretch2.GetValueOrDefault()) && a.Glow == b.Glow && a.Shape == b.Shape && a.Stroke == b.Stroke && a.Taper == b.Taper)
+			if (stretch.HasValue == stretch2.HasValue && (!stretch.HasValue || stretch.GetValueOrDefault() == stretch2.GetValueOrDefault()) && a.Glow == b.Glow && a.Shape == b.Shape && a.Stroke == b.Stroke && a.Taper == b.Taper && a.Piece == b.Piece && a.Effect == b.Effect)
 			{
-				return a.Radius == b.Radius;
+				return a.Radius == b.Radius && a.Fx == b.Fx;
 			}
 		}
 		return false;

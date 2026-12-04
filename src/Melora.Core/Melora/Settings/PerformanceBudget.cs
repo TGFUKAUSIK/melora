@@ -15,13 +15,22 @@ public sealed record PerformanceBudget(PerformanceStop Stop, int GlowFps, bool S
 		return Math.Min(LiveFps, 30);
 	}
 
+	// The stage's own surface is scaled too. A live wallpaper is a soft, moving picture; asking
+	// the desktop compositor to blend 1080p when the scene is already drawn at three quarters of
+	// that only costs the cursor. The scene keeps its render resolution: LiveDrawSize no longer
+	// applies LiveScale a second time.
+	public (int Width, int Height) LiveStageSize(int width, int height)
+	{
+		(int Width, int Height) tuple = Performance.LiveCapped(width, height);
+		double num = Math.Clamp(LiveScale, 0.5, 1.0);
+		return (Width: Math.Max(16, (int)Math.Round((double)tuple.Width * num)), Height: Math.Max(16, (int)Math.Round((double)tuple.Height * num)));
+	}
+
 	public (int Width, int Height) LiveDrawSize(int width, int height, double lookScale)
 	{
 		(int Width, int Height) tuple = Performance.LiveCapped(width, height);
-		int item = tuple.Width;
-		int item2 = tuple.Height;
-		double num = LiveScale * Math.Clamp(double.IsFinite(lookScale) ? lookScale : 1.0, 0.5, 1.0);
-		return (Width: Math.Max(16, (int)Math.Round((double)item * num)), Height: Math.Max(16, (int)Math.Round((double)item2 * num)));
+		double num = Math.Clamp(double.IsFinite(lookScale) ? lookScale : 1.0, 0.5, 1.0);
+		return (Width: Math.Max(16, (int)Math.Round((double)tuple.Width * num)), Height: Math.Max(16, (int)Math.Round((double)tuple.Height * num)));
 	}
 
 	public double LyricsFrameSeconds(LyricsMotion motion)

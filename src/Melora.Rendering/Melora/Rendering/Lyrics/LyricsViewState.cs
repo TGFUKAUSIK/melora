@@ -27,6 +27,12 @@ public sealed class LyricsViewState : IDisposable
 
 	public bool SkipSame { get; set; }
 
+	/// <summary>
+	/// Set by the stage when the desktop layer is between words: the backdrop can then be
+	/// compared like any other drawing instead of being re-rendered just because it could move.
+	/// </summary>
+	internal bool Still { get; set; }
+
 	public bool Skipped { get; private set; }
 
 	internal void Skip(bool skipped)

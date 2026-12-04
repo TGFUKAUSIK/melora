@@ -38,6 +38,10 @@ public sealed class LiveStage : IDisposable
 
 	private int wantedHeight;
 
+	private int monitorWidth;
+
+	private int monitorHeight;
+
 	private bool visible;
 
 	private bool closing;
@@ -168,7 +172,9 @@ public sealed class LiveStage : IDisposable
 		this.ended = ended;
 		this.pictured = pictured;
 		this.name = name;
-		(int, int) tuple = Performance.LiveCapped(monitorWidth, monitorHeight);
+		this.monitorWidth = Math.Max(monitorWidth, 1);
+		this.monitorHeight = Math.Max(monitorHeight, 1);
+		(int, int) tuple = Performance.Current.LiveStageSize(this.monitorWidth, this.monitorHeight);
 		wantedWidth = tuple.Item1;
 		wantedHeight = tuple.Item2;
 		thread = new Thread(Run)
@@ -248,9 +254,11 @@ public sealed class LiveStage : IDisposable
 
 	public void Resize(int monitorWidth, int monitorHeight)
 	{
-		var (num, num2) = Performance.LiveCapped(monitorWidth, monitorHeight);
+		var (num, num2) = Performance.Current.LiveStageSize(Math.Max(monitorWidth, 1), Math.Max(monitorHeight, 1));
 		lock (gate)
 		{
+			this.monitorWidth = Math.Max(monitorWidth, 1);
+			this.monitorHeight = Math.Max(monitorHeight, 1);
 			wantedWidth = num;
 			wantedHeight = num2;
 			Poke();
@@ -486,8 +494,10 @@ public sealed class LiveStage : IDisposable
 				}
 				flag4 = visible;
 				onBattery = lowPower;
-				num4 = wantedWidth;
-				num5 = wantedHeight;
+				PerformanceBudget stageBudget = (software ? Performance.LiveSoftware : Performance.Current);
+				(int, int) stageSize = stageBudget.LiveStageSize(monitorWidth, monitorHeight);
+				num4 = stageSize.Item1;
+				num5 = stageSize.Item2;
 				liveSceneKind = wantedKind;
 				num6 = switchedAt;
 				num7 = reaction;

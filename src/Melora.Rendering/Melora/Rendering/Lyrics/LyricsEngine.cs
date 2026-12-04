@@ -1722,7 +1722,7 @@ public sealed partial class LyricsEngine : IDisposable
 			}
 			flag3 = flag4;
 		}
-		bool flag6 = flag3;
+		bool flag6 = flag3 && !state.Still;
 		if (!state.SkipSame || flag6)
 		{
 			state.Last.Forget();

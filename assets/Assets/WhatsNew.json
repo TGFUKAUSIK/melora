@@ -1,31 +1,36 @@
 {
-  "version": "1.0.6",
-  "build": 8,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.6",
+  "version": "1.0.7",
+  "build": 9,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.7",
   "highlights": [
     {
-      "symbol": "tram.fill",
-      "title": "Metro, Exactly",
-      "text": "Metro is now Needle's transit map, rebuilt line for line: the same routes, stations, trains, reveals and camera moves."
+      "symbol": "cursorarrow.motionlines",
+      "title": "The Cursor Comes First",
+      "text": "The desktop layer now gives the compositor back to the pointer: held lines stop drawing, moving words run at 30 fps, and while the pointer moves they ease to 15."
     },
     {
-      "symbol": "cursorarrow.motionlines",
-      "title": "A Lighter Desktop",
-      "text": "Lyrics, Aura and Live no longer fight the cursor. Parallax work is batched, monitors are cached, and the spinning record is gentler on the compositor."
+      "symbol": "sparkles",
+      "title": "Live, Lighter",
+      "text": "Live's wallpaper surface is 25% smaller while the scene keeps its detail, so the same look costs the compositor and the GPU less."
+    },
+    {
+      "symbol": "bolt.fill",
+      "title": "No First-Track Stall",
+      "text": "The word stage is built off the UI thread, so the island and the cursor no longer freeze when the first track starts."
     }
   ],
   "added": [
-    "Metro follows Needle's planner, including 45-degree bends, interchange rings, line reveals and a train that runs ahead of the playhead",
-    "The map pans and zooms to keep the sung line in view",
-    "Station labels use the same weighted faces and optical spacing as Needle"
+    "Held desktop lyrics stop presenting instead of waking the compositor every frame",
+    "The desktop layer eases to 15 fps while the pointer is moving, then returns to 30",
+    "The desktop word stage is created asynchronously",
+    "Live renders its stage at 0.75 scale in Best, 0.6 in Balanced and 0.5 in Light",
+    "Turntable rotation is driven by a 30 fps timer instead of a forever composition animation"
   ],
   "fixed": [
-    "Moving the cursor over Lyrics, Aura or Live no longer queues a redraw for every mouse report",
-    "The desktop player is not built while its opacity is zero",
-    "Monitor lookups no longer walk the displays on every desktop update",
-    "The spinning record no longer runs a compositor animation all day",
-    "Sidebar pages are kept while switching, so returning to a page is instant"
+    "Metro held frames are compared with their effects, so a piece that changes cannot be skipped",
+    "Tighter Metro camera and route windows avoid needless frames before a line",
+    "The lyrics stage no longer builds its swap chain on the UI thread"
   ],
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "minimumSystem": "10.0.19041"
 }

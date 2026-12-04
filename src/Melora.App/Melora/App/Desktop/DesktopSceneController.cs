@@ -108,6 +108,10 @@ internal sealed class DesktopSceneController : IDisposable
 
 	private long driftMark;
 
+	private double spinSeconds;
+
+	private long spinMark;
+
 	private IDesktopWords? words;
 
 	private readonly DesktopCovered covered;
@@ -115,6 +119,8 @@ internal sealed class DesktopSceneController : IDisposable
 	private readonly DispatcherQueueTimer tick;
 
 	private readonly DispatcherQueueTimer drift;
+
+	private readonly DispatcherQueueTimer spin;
 
 	private readonly DispatcherQueueTimer settle;
 
@@ -336,6 +342,9 @@ internal sealed class DesktopSceneController : IDisposable
 		state.LyricsShown = lyricsShown;
 		tick = Timer(TimeSpan.FromSeconds(1L), Refresh, repeating: true);
 		drift = Timer(TimeSpan.FromSeconds(1.0 / 30.0), DriftStep, repeating: true);
+		// A forever composition animation recomposes the whole desktop on every refresh,
+		// even though a record at 33 rpm only needs 30 tiny steps a second.
+		spin = Timer(TimeSpan.FromSeconds(1.0 / 30.0), SpinStep, repeating: true);
 		settle = Timer(DesktopLayout.SettleDelay, delegate
 		{
 			if (shown)
@@ -1811,12 +1820,27 @@ internal sealed class DesktopSceneController : IDisposable
 
 	private void Spin(Visual v)
 	{
-		ScalarKeyFrameAnimation scalarKeyFrameAnimation = c.CreateScalarKeyFrameAnimation();
-		scalarKeyFrameAnimation.InsertKeyFrame(0f, 0f, c.CreateLinearEasingFunction());
-		scalarKeyFrameAnimation.InsertKeyFrame(1f, 360f, c.CreateLinearEasingFunction());
-		scalarKeyFrameAnimation.Duration = TimeSpan.FromSeconds(1.8);
-		scalarKeyFrameAnimation.IterationBehavior = AnimationIterationBehavior.Forever;
-		v.StartAnimation("RotationAngleInDegrees", scalarKeyFrameAnimation);
+		v.StopAnimation("RotationAngleInDegrees");
+		v.RotationAngleInDegrees = (float)(spinSeconds * (360.0 / 1.8) % 360.0);
+	}
+
+	private void SpinStep()
+	{
+		if (spinners.Count == 0)
+		{
+			spin.Stop();
+			spinMark = 0;
+			return;
+		}
+		long now = Stopwatch.GetTimestamp();
+		double dt = ((spinMark == 0) ? (1.0 / 30.0) : ((double)(now - spinMark) / (double)Stopwatch.Frequency));
+		spinMark = now;
+		spinSeconds += Math.Clamp(dt, 0.0, 0.25);
+		float angle = (float)(spinSeconds * (360.0 / 1.8) % 360.0);
+		foreach (Visual spinner in spinners)
+		{
+			spinner.RotationAngleInDegrees = angle;
+		}
 	}
 
 	private void DriftNow(Visual v, int i)
@@ -1846,20 +1870,15 @@ internal sealed class DesktopSceneController : IDisposable
 	private void Spinning()
 	{
 		bool flag = state.Playing && shown && !underLock;
-		foreach (Visual spinner in spinners)
+		if (flag && spinners.Count > 0 && !spin.IsRunning)
 		{
-			AnimationController animationController = spinner.TryGetAnimationController("RotationAngleInDegrees");
-			if (!(animationController == null))
-			{
-				if (flag)
-				{
-					animationController.Resume();
-				}
-				else
-				{
-					animationController.Pause();
-				}
-			}
+			spinMark = 0;
+			spin.Start();
+		}
+		else if ((!flag || spinners.Count == 0) && spin.IsRunning)
+		{
+			spin.Stop();
+			spinMark = 0;
 		}
 		bool flag2 = visuals.ContainsKey("aura-0");
 		if (flag && flag2 && !drift.IsRunning)
@@ -1967,7 +1986,7 @@ internal sealed class DesktopSceneController : IDisposable
 
 	public void Dispose()
 	{
-		DispatcherQueueTimer[] array = new DispatcherQueueTimer[7] { tick, drift, settle, hideDone, reattach, nextLine, lyricsRest };
+		DispatcherQueueTimer[] array = new DispatcherQueueTimer[8] { tick, drift, spin, settle, hideDone, reattach, nextLine, lyricsRest };
 		for (int i = 0; i < array.Length; i++)
 		{
 			array[i].Stop();
