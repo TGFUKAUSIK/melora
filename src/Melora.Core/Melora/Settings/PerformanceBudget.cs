@@ -33,6 +33,10 @@ public sealed record PerformanceBudget(PerformanceStop Stop, int GlowFps, bool S
 		return (Width: Math.Max(16, (int)Math.Round((double)tuple.Width * num)), Height: Math.Max(16, (int)Math.Round((double)tuple.Height * num)));
 	}
 
+	// A lyrics fps of 0 means "at the display's refresh rate" (the Max stop): the
+	// stage then presents on every refresh instead of taking a fixed interval.
+	public bool LyricsAtRefresh => LyricsWordsFps <= 0;
+
 	public double LyricsFrameSeconds(LyricsMotion motion)
 	{
 		int num = motion switch

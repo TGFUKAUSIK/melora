@@ -458,14 +458,26 @@ public sealed class LyricsStage : IDisposable
 				IL_039c:
 				failing = false;
 				double num11 = FrameSeconds(scene, valueOrDefault2.Running, current);
-				// The desktop layer is the only stage that opts into SkipIdentical. Its
-				// cover backdrop can ask for 60 a second, but a desktop behind the person's
-				// work does not need it. While the pointer is moving, the words ease back
-				// further: the desktop compositor is shared by every window, so the frame
-				// the cursor is waiting on matters more than the one behind it.
-				if (SkipIdentical && num11 > 0.0)
+				// The desktop layer is the only stage that opts into SkipIdentical, and
+				// its cap follows the performance stop the person picked (Max at the
+				// display's refresh rate, Best at 60, Balanced at 30, Light at 20)
+				// rather than one hardcoded rate. While the pointer is moving the
+				// rate halves:
+				// the desktop compositor is shared by every window, so the frame the
+				// cursor is waiting on matters more than the one behind it - except
+				// during a line change, which keeps the picked rate so the hand-over
+				// stays smooth instead of stepping.
+				if (SkipIdentical && num11 >= 0.0 && (num11 > 0.0 || current.LyricsAtRefresh))
 				{
-					num11 = Math.Max(num11, CursorMoving() ? 1.0 / 15.0 : 1.0 / 30.0);
+					// Max picked no fixed rate (LyricsAtRefresh): present every refresh,
+					// halving to every second refresh while the pointer moves.
+					int capFps = current.LyricsWordsFps;
+					double floor = (capFps > 0) ? (1.0 / (double)capFps) : 0.0;
+					if (!Scrolling(scene) && CursorMoving())
+					{
+						floor = (capFps > 0) ? (2.0 / (double)capFps) : (2.0 * (double)num7 / (double)frequency);
+					}
+					num11 = Math.Max(num11, floor);
 				}
 				long timestamp2 = Stopwatch.GetTimestamp();
 				Timing?.Add(timestamp2, (double)(timestamp2 - timestamp) * 1000.0 / (double)frequency, num9, (num11 < 0.0) ? (-1.0) : (num11 * 1000.0), state.Skipped);
@@ -665,6 +677,23 @@ public sealed class LyricsStage : IDisposable
 		return double.PositiveInfinity;
 	}
 
+	// True while a line change is actually shifting (the first word's landing window,
+	// which is also where the Lens cross-fades run). Within-line word shifts keep the
+	// pointer-moving halving: over the longer landing they are already a glide at the
+	// picked rate, and exempting every word made dense passages present at full rate
+	// almost non-stop.
+	private static bool Scrolling(LyricsScene scene)
+	{
+		if (scene.Status != LyricsStatus.Synced || scene.Words.Count == 0)
+		{
+			return false;
+		}
+		WordClock wordClock = new WordClock(scene.Words, scene.Position);
+		int index = wordClock.Index;
+		return index >= 0 && wordClock.SinceStart >= 0.0 && wordClock.SinceStart < WordClock.MoveSeconds
+			&& (index == 0 || scene.Words[index].Line != scene.Words[index - 1].Line);
+	}
+
 	private bool CursorMoving()
 	{
 		if (!GetCursorPos(out CursorPoint point))
@@ -718,7 +747,7 @@ public sealed class LyricsStage : IDisposable
 			}
 			return budget.LyricsFrameSeconds(LyricsMotion.Backdrop);
 		}
-		if ((wordClock.Index < 0 && scene.Words.Count > 0 && scene.Words[0].Start - scene.Position < 1.0) || (wordClock.Index >= 0 && wordClock.SinceStart < 0.4))
+		if ((wordClock.Index < 0 && scene.Words.Count > 0 && scene.Words[0].Start - scene.Position < 1.0) || (wordClock.Index >= 0 && wordClock.SinceStart < 0.5))
 		{
 			return budget.LyricsFrameSeconds(LyricsMotion.Words);
 		}

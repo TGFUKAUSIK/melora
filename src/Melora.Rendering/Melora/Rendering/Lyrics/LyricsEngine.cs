@@ -1185,12 +1185,16 @@ public sealed partial class LyricsEngine : IDisposable
 				if (i == wordClock.Index)
 				{
 					num6 = 0f;
-					num7 = MathF.Min(num5 / 0.05f, 1f);
+					// The new line used to pop in over 0.05 s while the old one vanished
+					// over 0.1 s - at desktop frame rates that is a cut, not a move.
+					// Cross-fading both over a fifth of a second reads as the line
+					// handing over instead.
+					num7 = MathF.Min(num5 / 0.12f, 1f);
 				}
 				else if (i < wordClock.Index)
 				{
 					num6 = i - wordClock.Index + 1;
-					num7 = MathF.Max(1f - num5 / 0.1f, 0f);
+					num7 = MathF.Max(1f - num5 / 0.22f, 0f);
 				}
 			}
 			else if (flag3 && wordClock.Index >= 0 && i < wordClock.Index && word.Line != words[wordClock.Index].Line)
@@ -1268,6 +1272,41 @@ public sealed partial class LyricsEngine : IDisposable
 							Alpha = alpha * amount,
 							Angle = tilt + swing
 						});
+					}
+				}
+			}
+		}
+
+		// Interlude: in a long gap between lines the word stack is empty (the last
+		// line has faded, the next has not appeared yet), so count down to it
+		// instead of leaving a bare backdrop. Same windows the words use: the
+		// previous line is gone by End+1.05, the next fades in from Start-0.45.
+		LyricWord? nextWord = null;
+		double gapStart = 0.0;
+		if (wordClock.Index < 0 && words.Count > 0)
+		{
+			nextWord = words[0];
+		}
+		else if (wordClock.Index + 1 < words.Count)
+		{
+			nextWord = words[wordClock.Index + 1];
+			gapStart = words[wordClock.Index].End;
+		}
+		if (nextWord != null)
+		{
+			double gap = nextWord.Start - gapStart;
+			double remaining = nextWord.Start - position;
+			if (gap > 1.8 && remaining > 0.45 && remaining < gap - 1.0)
+			{
+				float fadeIn = Math.Clamp((float)((position - gapStart - 1.0) / 0.3), 0f, 1f);
+				float fadeOut = Math.Clamp((float)((remaining - 0.45) / 0.3), 0f, 1f);
+				float alpha = 0.75f * MathF.Min(fadeIn, fadeOut) * weight;
+				if (alpha > 0.01f)
+				{
+					Glyph glyph = TextGlyph(((int)Math.Ceiling(remaining)).ToString(), Face.Word, num3 * 0.34f);
+					if (glyph != null)
+					{
+						output.Add(Plain(glyph, new Vector2(width / 2f, height * (float)scene.Centre), num3 * 0.34f, vector, alpha, 0f, shadow));
 					}
 				}
 			}

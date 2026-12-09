@@ -371,6 +371,8 @@ internal sealed class App
 
 	private TaskbarController? taskbar;
 
+	private JamService? jam;
+
 	private readonly LockController MeloraLock;
 
 	private readonly DispatcherQueueTimer hudEnd;
@@ -2992,6 +2994,20 @@ internal sealed class App
 					SetFlag("taskbarCantChange", cant);
 				}
 			};
+			jam = new JamService(queue, delegate
+			{
+				Track? t = model.Track;
+				return new JamService.Local(t?.Title ?? "", t?.Artist ?? "", t?.Album ?? "", t?.Duration ?? 0.0, (t == null) ? 0.0 : model.PositionAt(DateTimeOffset.Now), t?.Playing ?? false);
+			}, delegate
+			{
+				PlayPause();
+			}, delegate(double seconds)
+			{
+				Seek(seconds);
+			}, () => settings, delegate
+			{
+				ui?.Publish();
+			});
 			try
 			{
 				hotkey = new Hotkey
@@ -3142,6 +3158,7 @@ internal sealed class App
 				previews?.Clear();
 			});
 			taskbar?.Dispose();
+			jam?.Dispose();
 			systemVolume.Dispose();
 			hotkey?.Dispose();
 			MeloraLock.Dispose();
@@ -3255,6 +3272,13 @@ internal sealed class App
 				bool byHand = SpanIncoming(MeloraSettings);
 				LetPlayerGo(MeloraSettings);
 				KeepDesktopFallback(MeloraSettings, settings);
+				// A sync-slider move while a song plays is that song's trim, not the
+				// global one: remember it per track (host-side Other survives the
+				// UI's settings round-trips, and is carried over just below).
+				if (model.Track != null && Math.Abs(MeloraSettings.LyricsSync - settings.LyricsSync) > 0.0005)
+				{
+					LyricsOffset.Set(settings, model.Track.Title, model.Track.Artist, MeloraSettings.LyricsSyncSeconds);
+				}
 				MeloraSettings.Other = settings.Other;
 				taskbar?.Update(MeloraSettings.Taskbar, MeloraSettings.Other);
 				WantBeat();
@@ -3333,6 +3357,24 @@ internal sealed class App
 			{
 			case "playpause":
 				PlayPause();
+				break;
+			case "jam.host":
+				jam?.Host();
+				break;
+			case "jam.join":
+				if (m.Text != null)
+				{
+					jam?.Join(m.Text);
+				}
+				break;
+			case "jam.leave":
+				jam?.Leave();
+				break;
+			case "jam.queue.add":
+				jam?.QueueAddCurrent();
+				break;
+			case "jam.queue.next":
+				jam?.QueueNext();
 				break;
 			case "next":
 				Skip(forward: true);

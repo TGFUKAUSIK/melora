@@ -282,7 +282,16 @@ public sealed class XamlTaskbar : ITaskbarEngine, IDisposable
 							continue;
 						}
 					}
-					int num3 = Initialize(export, $"VisualDiagConnection{i}", explorerPid, dll);
+					// XAML diagnostics initializes once per thread; later calls on
+					// the same thread return S_OK without doing anything. Give each
+					// endpoint its own thread, or only the first attempt is real.
+					int num3 = -2147023728;
+					Thread initThread = new Thread(new ThreadStart(delegate
+					{
+						num3 = Initialize(export, $"VisualDiagConnection{i}", explorerPid, dll);
+					}));
+					initThread.Start();
+					initThread.Join();
 					if (num3 != -2147023728)
 					{
 						list.Add($"{i}: 0x{num3:X8}");
@@ -293,6 +302,10 @@ public sealed class XamlTaskbar : ITaskbarEngine, IDisposable
 							{
 								joined.Add(i);
 							}
+							// One consumer at a time: the first endpoint that
+							// connects is the taskbar's; connecting to more
+							// endpoints only creates duplicate parts in Explorer.
+							break;
 						}
 						else
 						{

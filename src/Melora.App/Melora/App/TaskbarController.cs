@@ -140,7 +140,22 @@ public sealed class TaskbarController : IDisposable
 
 	private double? Behind => sceneLuma ?? wallpaperLuma;
 
-	public TaskbarEngine Engine => TaskbarSupport.EngineFor(build);
+	// The XAML part (Melora.TaskbarXaml.dll) is what lets Windows 11's taskbar be
+	// restyled deeply (hide-line, tray theme). It is not present in every install,
+	// and when it is missing the accent engine still tints the taskbar window on
+	// Windows 11 - verified on build 26300 - so fall back to it instead of leaving
+	// the options dead. Only the XAML-only touches drop out in that case.
+	public TaskbarEngine Engine => EffectiveEngine(build);
+
+	private static TaskbarEngine EffectiveEngine(int build)
+	{
+		TaskbarEngine preferred = TaskbarSupport.EngineFor(build);
+		if (preferred == TaskbarEngine.Xaml && !XamlTaskbar.DllPresent)
+		{
+			return (build >= TaskbarSupport.AccentMinBuild) ? TaskbarEngine.Accent : TaskbarEngine.None;
+		}
+		return preferred;
+	}
 
 	public bool WantsBeat
 	{
@@ -226,7 +241,7 @@ public sealed class TaskbarController : IDisposable
 		};
 		scan.Changed += Soon;
 		window = new ShellWindow(this);
-		Log.Info($"taskbar: Windows build {build}, engine {Engine}{((Engine == TaskbarEngine.Xaml && !XamlTaskbar.DllPresent) ? " (Melora.TaskbarXaml.dll missing)" : "")}");
+		Log.Info($"taskbar: Windows build {build}, engine {Engine}{((TaskbarSupport.EngineFor(build) == TaskbarEngine.Xaml && !XamlTaskbar.DllPresent) ? " (Melora.TaskbarXaml.dll missing, accent fallback)" : "")}");
 		if (Engine == TaskbarEngine.Xaml)
 		{
 			Task.Run(() => XamlTaskbar.CleanCopies());
@@ -256,7 +271,7 @@ public sealed class TaskbarController : IDisposable
 			fuse.Reset();
 			other?.Remove("taskbarFuse");
 		}
-		bool flag2 = allowed && next.Enabled && Engine != TaskbarEngine.None && (Engine != TaskbarEngine.Xaml || XamlTaskbar.DllPresent);
+		bool flag2 = allowed && next.Enabled && Engine != TaskbarEngine.None;
 		if (flag2 && (engine == null || flag))
 		{
 			conflicts = TaskbarConflicts.Find();
@@ -518,7 +533,7 @@ public sealed class TaskbarController : IDisposable
 				obj = null;
 			}
 			bool? flag = obj;
-			engine.Apply(list, settings.HideLine && TaskbarSupport.CanHideLine(build), flag);
+			engine.Apply(list, settings.HideLine && Engine == TaskbarEngine.Xaml, flag);
 			TellTrayTheme((engine is XamlTaskbar && xamlWorks) ? flag : ((bool?)null));
 		}
 		catch (Exception e)

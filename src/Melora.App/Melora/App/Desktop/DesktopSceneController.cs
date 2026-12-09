@@ -602,7 +602,7 @@ internal sealed class DesktopSceneController : IDisposable
 		bool flag = desktopStyle != state.Style;
 		bool flag2 = track?.Title != state.Track?.Title || track?.Playing != state.Track?.Playing || track?.Duration != state.Track?.Duration;
 		playChanged = track?.Title == state.Track?.Title && track?.Playing != state.Track?.Playing;
-		int num = state.Lyrics.Current(state.Position, state.Track?.Duration ?? 0.0, settingsNow?.LyricsSyncSeconds ?? 0.15);
+		int num = state.Lyrics.Current(state.Position, state.Track?.Duration ?? 0.0, LeadNow());
 		state.Track = track;
 		coverSong.Song(track);
 		state.Position = position(DateTimeOffset.Now);
@@ -626,7 +626,7 @@ internal sealed class DesktopSceneController : IDisposable
 		}
 		else if (shown && !flag && state.Style == DesktopStyle.Aura && state.LyricsShown)
 		{
-			if (state.Lyrics.Current(state.Position, track?.Duration ?? 0.0, settingsNow?.LyricsSyncSeconds ?? 0.15) != num)
+			if (state.Lyrics.Current(state.Position, track?.Duration ?? 0.0, LeadNow()) != num)
 			{
 				Layout(DesktopLayout.LyricsGlide);
 			}
@@ -1247,7 +1247,7 @@ internal sealed class DesktopSceneController : IDisposable
 			{
 				try
 				{
-					auraLyrics?.Show(state.Lyrics, state.Lyrics.Current(state.Position, state.Track?.Duration ?? 0.0, settingsNow?.LyricsSyncSeconds ?? 0.15), spring.HasValue, entering);
+					auraLyrics?.Show(state.Lyrics, state.Lyrics.Current(state.Position, state.Track?.Duration ?? 0.0, LeadNow()), spring.HasValue, entering);
 					lyricsFailing = false;
 				}
 				catch (Exception e2)
@@ -1360,6 +1360,13 @@ internal sealed class DesktopSceneController : IDisposable
 		return result;
 	}
 
+	// The sync lead for the track on screen: its own remembered trim when it has
+	// one, else the global slider value (see LyricsOffset).
+	private double LeadNow()
+	{
+		return (settingsNow != null) ? LyricsOffset.For(settingsNow, state.Track?.Title, state.Track?.Artist) : 0.15;
+	}
+
 	private void PlanNextLine()
 	{
 		nextLine.Stop();
@@ -1367,7 +1374,7 @@ internal sealed class DesktopSceneController : IDisposable
 		if (shown && !underLock && state.Style == DesktopStyle.Aura && state.LyricsShown && state.Playing && lyrics.Status == SceneLyricsStatus.Synced)
 		{
 			double num = positionAt(DateTimeOffset.Now);
-			double lead = settingsNow?.LyricsSyncSeconds ?? 0.15;
+			double lead = LeadNow();
 			int num2 = lyrics.Current(num, state.Track?.Duration ?? 0.0, lead);
 			if (num2 + 1 < lyrics.Lines.Count)
 			{

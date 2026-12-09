@@ -7,7 +7,12 @@ public sealed class WordClock
 {
 	private const double LongPause = 1.8;
 
-	private const double Move = 0.2;
+	// How long one word-slot shift takes. The landing curve is front-loaded (it crosses
+	// 100% at the halfway point), so 0.2 s was really a ~0.1 s hop shown in about three
+	// frames at 30 fps - the line-to-line step people feel. 0.45 s spreads the same
+	// curve over enough frames to read as a glide, and stages present at full rate
+	// while it runs (see LyricsStage). Fast words still cap it at their own length.
+	public const double MoveSeconds = 0.45;
 
 	public IReadOnlyList<LyricWord> Words { get; }
 
@@ -60,7 +65,7 @@ public sealed class WordClock
 			return;
 		}
 		LyricWord lyricWord = words[Index];
-		double t = Math.Min((position - lyricWord.Start) / Math.Min(0.2, Math.Max(lyricWord.End - lyricWord.Start, 0.05)), 1.0);
+		double t = Math.Min((position - lyricWord.Start) / Math.Min(MoveSeconds, Math.Max(lyricWord.End - lyricWord.Start, 0.05)), 1.0);
 		Scroll = (double)(Index - 1) + Landing(t);
 	}
 

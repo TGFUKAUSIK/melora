@@ -931,6 +931,9 @@ public static class RenderCli
 					case "--render-perf":
 						await Perf(graphics, folder);
 						break;
+					case "--render-jamtest":
+						await JamTest(folder);
+						break;
 					case "--render-smooth":
 						await Smooth(graphics, folder);
 						break;
@@ -2964,6 +2967,102 @@ public static class RenderCli
 		}
 	}
 
+	// Jam-lite loopback check: a leader and a follower in one process, real
+	// sockets on 127.0.0.1. Verifies the room code gate, state broadcast,
+	// drift seek, and queue propagation without a second PC.
+	private static async Task JamTest(string folder)
+	{
+		CompositionHost.EnsureDispatcherQueue();
+		DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
+		StringBuilder report = new StringBuilder();
+		var leaderSettings = new MeloraSettings();
+		var followerSettings = new MeloraSettings();
+		var seeks = new List<double>();
+		double followerPosition = 4.0;
+		bool followerPlaying = true;
+		int toggles = 0;
+		using JamService leader = new JamService(queue, () => new JamService.Local("Song A", "Artist A", "Album A", 200.0, 10.0, true), delegate { }, delegate { }, () => leaderSettings, delegate { });
+		leader.Host();
+		await Task.Delay(400);
+		string? code = null;
+		if (leaderSettings.Other != null && leaderSettings.Other.TryGetValue("jamStatus", out var statusElement))
+		{
+			string? status = statusElement.GetString();
+			if (status != null)
+			{
+				foreach (string token in status.Split(' ', '\t'))
+				{
+					string trimmed = token.Trim();
+					if (trimmed.Length == 6 && trimmed.All((char c) => char.IsLetterOrDigit(c)))
+					{
+						code = trimmed;
+						break;
+					}
+				}
+			}
+		}
+		report.AppendLine("room code: " + (code ?? "(none)"));
+		if (code == null)
+		{
+			File.WriteAllText(Path.Combine(folder, "jamtest.txt"), report.ToString());
+			Console.WriteLine(report.ToString());
+			return;
+		}
+		using JamService follower = new JamService(queue, () => new JamService.Local("Song A", "Artist A", "Album A", 200.0, followerPosition, followerPlaying), delegate
+		{
+			toggles++;
+			followerPlaying = !followerPlaying;
+		}, delegate(double seconds)
+		{
+			seeks.Add(seconds);
+			followerPosition = seconds;
+		}, () => followerSettings, delegate { });
+		follower.Join("127.0.0.1|" + code);
+		await Task.Delay(6000);
+		report.AppendLine($"seeks after 6s: {seeks.Count} first={(seeks.Count > 0 ? seeks[0].ToString("F1") : "-")} toggles={toggles}");
+		leader.QueueAddCurrent();
+		await Task.Delay(2500);
+		string? followerQueue = null;
+		if (followerSettings.Other != null && followerSettings.Other.TryGetValue("jamQueue", out var queueElement))
+		{
+			followerQueue = queueElement.GetString();
+		}
+		report.AppendLine("follower queue: " + (followerQueue ?? "(none)"));
+		var discoverySettings = new MeloraSettings();
+		using JamService discoverer = new JamService(queue, () => new JamService.Local("Song A", "Artist A", "Album A", 200.0, 0.0, false), delegate { }, delegate { }, () => discoverySettings, delegate { });
+		discoverer.Join(code);
+		await Task.Delay(7000);
+		string? discoveryStatus = null;
+		string? discoveryQueue = null;
+		if (discoverySettings.Other != null)
+		{
+			if (discoverySettings.Other.TryGetValue("jamStatus", out var discoveryStatusElement))
+			{
+				discoveryStatus = discoveryStatusElement.GetString();
+			}
+			if (discoverySettings.Other.TryGetValue("jamQueue", out var discoveryQueueElement))
+			{
+				discoveryQueue = discoveryQueueElement.GetString();
+			}
+		}
+		report.AppendLine("discovery status: " + (discoveryStatus ?? "(none)") + " queue: " + (discoveryQueue ?? "(none)"));
+		bool discoveryOk = discoveryStatus != null && (discoveryStatus.Contains("sync") || discoveryStatus.Contains("Connected")) && discoveryQueue != null && discoveryQueue.Contains("Song A");
+		var wrongSettings = new MeloraSettings();
+		using JamService wrong = new JamService(queue, () => new JamService.Local("Song A", "Artist A", "Album A", 200.0, 0.0, false), delegate { }, delegate { }, () => wrongSettings, delegate { });
+		wrong.Join("127.0.0.1|ZZZZ99");
+		await Task.Delay(3000);
+		string? wrongStatus = null;
+		if (wrongSettings.Other != null && wrongSettings.Other.TryGetValue("jamStatus", out var wrongElement))
+		{
+			wrongStatus = wrongElement.GetString();
+		}
+		report.AppendLine("wrong-code status: " + (wrongStatus ?? "(none)"));
+		bool pass = seeks.Count >= 1 && seeks[0] > 9.0 && seeks[0] < 25.0 && (followerQueue != null && followerQueue.Contains("Song A")) && wrongStatus != null && wrongStatus.Contains("Wrong room code") && discoveryOk;
+		report.AppendLine(pass ? "PASS" : "FAIL");
+		File.WriteAllText(Path.Combine(folder, "jamtest.txt"), report.ToString());
+		Console.WriteLine(report.ToString());
+	}
+
 	private static async Task Perf(Graphics g, string folder)
 	{
 		StringBuilder report = new StringBuilder();
@@ -4066,6 +4165,7 @@ public static class RenderCli
 		list.Add("--render-bare-card");
 		list.Add("--render-cover-drag");
 		list.Add("--render-perf");
+		list.Add("--render-jamtest");
 		list.Add("--render-smooth");
 		list.AddRange(SceneRenders.Flags);
 		list.AddRange(M9Flags);

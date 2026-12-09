@@ -32,6 +32,18 @@ The bundled `assets/Assets/WhatsNew.json` is what the app shows once after it ha
    dotnet publish src/Melora.App/Melora.App.csproj -c Release -o <release>\app
    ```
 
+   Then build the native taskbar part and drop it into the publish folder (the
+   managed build does not produce it; without it the Windows 11 taskbar options
+   fall back to the accent engine). With Visual Studio Build Tools installed:
+
+   ```powershell
+   .\build-native.ps1 -PublishDir <release>\app
+   ```
+
+   Without VS (the DLL source is unchanged), copy the previously built binary
+   instead: `src\Melora.TaskbarXaml\bin\x64\Release\Melora.TaskbarXaml.dll`
+   into `<release>\app`.
+
 5. Zip the publish folder as `Melora-<version>-win-x64.zip`.
 6. Build the setup with IExpress from a `.sed` whose `FILE2` is that zip and whose `TargetName` is `Melora-<version>-Setup.exe`.
 7. Run the setup once to check it installs and launches.

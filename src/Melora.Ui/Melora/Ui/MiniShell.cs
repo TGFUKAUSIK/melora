@@ -45,6 +45,7 @@ using Melora.Ui.Mini;
 using WinRT;
 using Windows.Foundation;
 using Windows.Media.Core;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Media.Playback;
 using Windows.Storage.Streams;
 using Windows.System;
@@ -493,17 +494,9 @@ public sealed class MiniShell : UserControl
 	{
 		get
 		{
-			int build = Environment.OSVersion.Version.Build;
-			bool result = PosedConflicts != null || PosedDark.HasValue;
-			if (TaskbarSupport.Reason(build) == null)
-			{
-				if (TaskbarSupport.EngineFor(build) == TaskbarEngine.Xaml && !XamlTaskbar.DllPresent)
-				{
-					return result;
-				}
-				return true;
-			}
-			return false;
+			// A missing XAML part no longer hides the page: the accent engine drives
+			// the taskbar tint as a fallback (see TaskbarController.EffectiveEngine).
+			return TaskbarSupport.Reason(Environment.OSVersion.Version.Build) == null;
 		}
 	}
 
@@ -3264,6 +3257,114 @@ public sealed class MiniShell : UserControl
 		return obj;
 	}
 
+	private string OtherText(string key, string fallback)
+	{
+		Dictionary<string, JsonElement>? other = s.Other;
+		if (other != null && other.TryGetValue(key, out var value) && value.ValueKind == JsonValueKind.String)
+		{
+			return value.GetString() ?? fallback;
+		}
+		return fallback;
+	}
+
+	private string JamQueueText()
+	{
+		string queue = OtherText("jamQueue", "");
+		if (queue.Length == 0)
+		{
+			return L("Jam.QueueEmpty");
+		}
+		int index = -1;
+		Dictionary<string, JsonElement>? other = s.Other;
+		if (other != null && other.TryGetValue("jamQueueIndex", out var value) && value.ValueKind == JsonValueKind.Number)
+		{
+			value.TryGetInt32(out index);
+		}
+		string[] lines = queue.Split('\n');
+		System.Text.StringBuilder sb = new System.Text.StringBuilder();
+		for (int i = 0; i < lines.Length; i++)
+		{
+			if (i > 0)
+			{
+				sb.Append('\n');
+			}
+			sb.Append(i == index ? "› " : "  ").Append(lines[i]);
+		}
+		return sb.ToString();
+	}
+
+	private FrameworkElement JamGroup()
+	{
+		TextBlock status = Kit.Text(OtherText("jamStatus", L("Jam.Off")), 11.0, Kit.Regular, look.Secondary, wrap: true);
+		TextBlock queueText = Kit.Text("", 11.0, Kit.Regular, look.Secondary, wrap: true);
+		TextBox codeField = new TextBox
+		{
+			PlaceholderText = L("Jam.CodePlaceholder"),
+			FontSize = 12.0,
+			FontFamily = Kit.Inter,
+			BorderThickness = new Thickness(0.5),
+			BorderBrush = look.PrimaryBrush(0.08),
+			Background = look.PrimaryBrush(0.07),
+			CornerRadius = new CornerRadius(8.0),
+			Padding = new Thickness(10.0, 7.0, 10.0, 5.0),
+			MinHeight = 32.0,
+			Width = 130.0
+		};
+		StackPanel hostRow = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 8.0
+		};
+		hostRow.Children.Add(Kit.Button(look, L("Jam.HostBtn"), delegate
+		{
+			Command("jam.host");
+		}));
+		hostRow.Children.Add(ShownWhen(Kit.Button(look, L("Jam.LeaveBtn"), delegate
+		{
+			Command("jam.leave");
+		}), () => OtherText("jamRole", "").Length > 0));
+		StackPanel joinRow = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 8.0
+		};
+		joinRow.Children.Add(codeField);
+		joinRow.Children.Add(Kit.Button(look, L("Jam.JoinBtn"), delegate
+		{
+			Command("jam.join", null, codeField.Text.Trim().ToUpperInvariant());
+		}));
+		StackPanel queueRow = new StackPanel
+		{
+			Orientation = Orientation.Horizontal,
+			Spacing = 8.0
+		};
+		queueRow.Children.Add(Kit.Button(look, L("Jam.AddCurrent"), delegate
+		{
+			Command("jam.queue.add");
+		}));
+		queueRow.Children.Add(Kit.Button(look, L("Jam.NextBtn"), delegate
+		{
+			Command("jam.queue.next");
+		}));
+		binds.Add(delegate
+		{
+			status.Text = OtherText("jamStatus", L("Jam.Off"));
+			queueText.Text = JamQueueText();
+			queueRow.Visibility = (OtherText("jamRole", "") == "leader") ? Visibility.Visible : Visibility.Collapsed;
+		});
+		StackPanel inner = new StackPanel
+		{
+			Spacing = 10.0,
+			Padding = new Thickness(12.0, 8.0, 12.0, 8.0)
+		};
+		inner.Children.Add(status);
+		inner.Children.Add(hostRow);
+		inner.Children.Add(joinRow);
+		inner.Children.Add(ShownWhen(queueRow, () => OtherText("jamRole", "") == "leader"));
+		inner.Children.Add(queueText);
+		return Kit.Group(look, L("Jam.Title"), L("Jam.Caption"), inner);
+	}
+
 	// Moves every lyric surface by the same lead, in seconds: the platform's
 	// clock can run ahead or behind, so the words meet the beat anyway.
 	// Added by kausik.
@@ -3288,14 +3389,15 @@ public sealed class MiniShell : UserControl
 			},
 			Children = { (UIElement)Kit.Text(LyricsText("Sync"), 12.5, Kit.Regular, look.Label) }
 		};
-		TextBlock value = Kit.Text(SyncText(s.LyricsSync), 10.5, Kit.Regular, look.Secondary);
+		double shownSync = LyricsOffset.For(s, track?.Track.Title, track?.Track.Artist);
+		TextBlock value = Kit.Text(SyncText(shownSync), 10.5, Kit.Regular, look.Secondary);
 		value.HorizontalAlignment = HorizontalAlignment.Right;
 		value.VerticalAlignment = VerticalAlignment.Bottom;
 		value.Margin = new Thickness(6.0, 0.0, 0.0, 0.0);
 		Grid.SetColumn(value, 1);
 		grid.Children.Add(value);
 		obj.Children.Add(grid);
-		MacSlider slider = new MacSlider(look, double.NaN, (Math.Clamp(s.LyricsSync, min, max) - min) / (max - min));
+		MacSlider slider = new MacSlider(look, double.NaN, (Math.Clamp(shownSync, min, max) - min) / (max - min));
 		slider.Changed += delegate(double v)
 		{
 			double seconds = Math.Round(min + v * (max - min), 2);
@@ -3307,12 +3409,13 @@ public sealed class MiniShell : UserControl
 		};
 		binds.Add(delegate
 		{
-			double unit = (Math.Clamp(s.LyricsSync, min, max) - min) / (max - min);
+			double effective = LyricsOffset.For(s, track?.Track.Title, track?.Track.Artist);
+			double unit = (Math.Clamp(effective, min, max) - min) / (max - min);
 			if (Math.Abs(slider.Value - unit) > 0.002)
 			{
 				slider.Set(unit);
 			}
-			value.Text = SyncText(s.LyricsSync);
+			value.Text = SyncText(effective) + (LyricsOffset.Has(s, track?.Track.Title, track?.Track.Artist) ? " · this song" : "");
 		});
 		obj.Children.Add(slider);
 		return obj;
@@ -3321,6 +3424,38 @@ public sealed class MiniShell : UserControl
 	private static string SyncText(double seconds)
 	{
 		return ((seconds >= 0.0) ? "+" : "") + seconds.ToString("0.00", CultureInfo.InvariantCulture) + " s";
+	}
+
+	// Everything a bug report needs, on the clipboard in one tap: version,
+	// build, the shape of the settings, what's playing, and the log tail.
+	private void CopyDiagnostics()
+	{
+		try
+		{
+			System.Text.StringBuilder sb = new System.Text.StringBuilder();
+			sb.AppendLine("Melora " + (App.State.Update?.Current ?? "?"));
+			sb.AppendLine("Windows " + Environment.OSVersion.Version);
+			sb.AppendLine($"Performance: {s.Performance}  Desktop: {s.DesktopStyle}  Lyrics: {s.LyricsStyle}/{s.LyricsBackdrop}  Sync: {s.LyricsSync:0.00}s");
+			TrackState? now = track;
+			sb.AppendLine(now != null ? $"Now: {now.Track.Title} - {now.Track.Artist} ({now.Track.App}) playing={now.Track.Playing}" : "Now: nothing");
+			sb.AppendLine("--- log (tail) ---");
+			string log = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Melora.Data", "logs", "Melora.log");
+			if (System.IO.File.Exists(log))
+			{
+				string[] lines = System.IO.File.ReadAllLines(log);
+				int skip = Math.Max(0, lines.Length - 80);
+				for (int i = skip; i < lines.Length; i++)
+				{
+					sb.AppendLine(lines[i]);
+				}
+			}
+			DataPackage package = new DataPackage();
+			package.SetText(sb.ToString());
+			Clipboard.SetContent(package);
+		}
+		catch (Exception)
+		{
+		}
 	}
 
 	private StackPanel AboutHeader()
@@ -3622,6 +3757,7 @@ public sealed class MiniShell : UserControl
 		};
 		spots["nowPlaying"] = homeCard;
 		obj.Children.Add(homeCard);
+		obj.Children.Add(JamGroup());
 		Grid tiles = new Grid
 		{
 			ColumnSpacing = 8.0,
@@ -4441,6 +4577,9 @@ public sealed class MiniShell : UserControl
 		stackPanel.Children.Add(Kit.Group(look, L("General.Help"), null, Kit.LinkRow(look, L("General.HowToUse"), L("General.HowToUseDetail"), "sparkles", delegate
 		{
 			Command("open", null, "welcome");
+		}), Kit.Divider(look), Kit.LinkRow(look, L("General.CopyDiagnostics"), L("General.CopyDiagnosticsDetail"), "gearshape.fill", delegate
+		{
+			CopyDiagnostics();
 		})));
 		stackPanel.Children.Add(UpdateGroup());
 		StackPanel stackPanel3 = new StackPanel
@@ -5355,13 +5494,23 @@ public sealed class MiniShell : UserControl
 		};
 		stackPanel.Children.Add(slider);
 		Grid grid = new Grid();
-		grid.Children.Add(Kit.Text(L("Performance.best"), 9.5, Kit.Regular, look.Secondary));
-		TextBlock textBlock = Kit.Text(L("Performance.balanced"), 9.5, Kit.Regular, look.Secondary);
-		textBlock.HorizontalAlignment = HorizontalAlignment.Center;
-		grid.Children.Add(textBlock);
-		TextBlock textBlock2 = Kit.Text(L("Performance.light"), 9.5, Kit.Regular, look.Secondary);
-		textBlock2.HorizontalAlignment = HorizontalAlignment.Right;
-		grid.Children.Add(textBlock2);
+		// Centre each label on its stop's knob position. The slider is 168 wide with a
+		// 15-wide knob, so the knob centre travels 7.5 .. 160.5 and the four stops sit
+		// at 7.5 + i * 51. Equal columns put the labels at 21/63/105/147 instead - the
+		// uneven spacing that made the row look wrong. Each label gets a 64-wide box
+		// centred on its stop; the end boxes overhang the track by a few points, which
+		// the card's padding absorbs.
+		string[] stopKeys = new string[4] { "Performance.max", "Performance.best", "Performance.balanced", "Performance.light" };
+		for (int i = 0; i < stopKeys.Length; i++)
+		{
+			double centre = 7.5 + (double)i * (168.0 - 15.0) / 3.0;
+			TextBlock label = Kit.Text(L(stopKeys[i]), 9.5, Kit.Regular, look.Secondary);
+			label.Width = 64.0;
+			label.TextAlignment = TextAlignment.Center;
+			label.HorizontalAlignment = HorizontalAlignment.Left;
+			label.Margin = new Thickness(centre - 32.0, 2.0, 0.0, 0.0);
+			grid.Children.Add(label);
+		}
 		stackPanel.Children.Add(grid);
 		TextBlock detail;
 		Grid grid2 = Kit.Row(look, L("General.Effects"), L("Performance." + Stop()), "bolt.fill", stackPanel, out detail);
@@ -8469,9 +8618,15 @@ public sealed class MiniShell : UserControl
 	{
 		int build = Environment.OSVersion.Version.Build;
 		TaskbarEngine taskbarEngine = TaskbarSupport.EngineFor(build);
+		if (taskbarEngine == TaskbarEngine.Xaml && !XamlTaskbar.DllPresent)
+		{
+			// Fall back to the accent engine (see TaskbarController): the options stay
+			// usable; only XAML-only touches (hide-line below) drop out.
+			taskbarEngine = TaskbarEngine.Accent;
+		}
 		bool flag = PosedConflicts != null || PosedDark.HasValue;
 		string text = TaskbarSupport.Reason(build);
-		string reason = ((text != null) ? Strings.Get(text) : ((taskbarEngine == TaskbarEngine.Xaml && !XamlTaskbar.DllPresent && !flag) ? TB("MissingPart") : null));
+		string reason = (text != null) ? Strings.Get(text) : null;
 		IReadOnlyList<string> readOnlyList = PosedConflicts;
 		if (readOnlyList == null)
 		{
@@ -8486,7 +8641,7 @@ public sealed class MiniShell : UserControl
 			}
 		}
 		IReadOnlyList<string> readOnlyList3 = readOnlyList;
-		bool flag2 = TaskbarSupport.CanHideLine(build);
+		bool flag2 = TaskbarSupport.CanHideLine(build) && XamlTaskbar.DllPresent;
 		StackPanel stackPanel = new StackPanel
 		{
 			Spacing = 14.0

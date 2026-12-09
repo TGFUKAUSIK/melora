@@ -44,6 +44,10 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 
 	private bool shown;
 
+	private bool? lastPlaying;
+
+	private float fadedTo = 1f;
+
 	private bool disposed;
 
 	private volatile Anchor anchor = new Anchor(null, 0.0, DateTimeOffset.Now);
@@ -159,7 +163,35 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 	{
 		DateTimeOffset now = DateTimeOffset.Now;
 		anchor = new Anchor(track, (track == null) ? 0.0 : positionAt(now), now);
+		bool playing = track?.Playing ?? false;
+		if (lastPlaying != playing)
+		{
+			lastPlaying = playing;
+			FadeTo(playing ? 1f : 0.35f);
+		}
 		Poke();
+	}
+
+	// Paused words step back instead of freezing at full brightness; on resume
+	// they return. The whole surface (backdrop included) eases together.
+	private void FadeTo(float target)
+	{
+		if (Math.Abs(target - fadedTo) < 0.01f)
+		{
+			return;
+		}
+		fadedTo = target;
+		try
+		{
+			ScalarKeyFrameAnimation animation = compositor.CreateScalarKeyFrameAnimation();
+			animation.InsertKeyFrame(1f, target);
+			animation.Duration = TimeSpan.FromSeconds(0.6);
+			root.StartAnimation("Opacity", animation);
+		}
+		catch (Exception)
+		{
+			root.Opacity = target;
+		}
 	}
 
 	public void SetArtwork(object? artwork)
@@ -197,7 +229,7 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 	{
 		bool flag = a.Track?.Playing ?? false;
 		MeloraSettings MeloraSettings = settings();
-		double position = a.Position + (flag ? (now - a.At).TotalSeconds : 0.0) + ((a.Track != null) ? MeloraSettings.LyricsSyncSeconds : 0.0);
+		double position = a.Position + (flag ? (now - a.At).TotalSeconds : 0.0) + ((a.Track != null) ? LyricsOffset.For(MeloraSettings, a.Track.Title, a.Track.Artist) : 0.0);
 		LyricsStatus status = ((!(a.Track == null)) ? snap.Status : LyricsStatus.None);
 		return LyricsScene.From(MeloraSettings, snap.Words, position, art, 0.0, 0.5, DesktopStyle(LyricsLook.Style(MeloraSettings.LyricsStyle)), status);
 	}

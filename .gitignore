@@ -8,3 +8,5 @@ obj/
 *.bak
 *.orig
 TestResults/
+
+overrides.json
