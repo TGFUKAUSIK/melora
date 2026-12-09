@@ -787,13 +787,15 @@ internal static class RenderCli
 
 	private static UiMessage State(LicenceState? licence = null, UpdateState? update = null)
 	{
+		Version? assembly = typeof(RenderCli).Assembly.GetName().Version;
+		string here = (assembly == null) ? "1.0.8" : $"{assembly.Major}.{assembly.Minor}.{assembly.Build}";
 		return new UiMessage
 		{
 			Type = "state",
 			Settings = Settings(),
 			Login = true,
 			Licence = (licence ?? new LicenceState("free", 0, null, null)),
-			Update = (update ?? new UpdateState("upToDate", "1.0.4", null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
+			Update = (update ?? new UpdateState("upToDate", here, null, 0L, 0L, null, new DateTimeOffset(DateTime.Today.AddHours(14.0).AddMinutes(59.0)).ToUnixTimeMilliseconds(), AutoCheck: true)),
 			Mixer = PosedMixer()
 		};
 	}

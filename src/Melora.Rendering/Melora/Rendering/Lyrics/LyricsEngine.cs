@@ -1147,20 +1147,19 @@ public sealed partial class LyricsEngine : IDisposable
 		}
 	}
 
-	private List<Draw> Draws(LyricsScene scene, float width, float height, double position, float weight)
+	private void Draws(LyricsScene scene, float width, float height, double position, float weight, List<Draw> output)
 	{
-		List<Draw> output = new List<Draw>();
 		IReadOnlyList<LyricWord> words = scene.Words;
 		if (words.Count == 0)
 		{
-			return output;
+			return;
 		}
 		WordClock wordClock = new WordClock(words, position);
 		int num = Math.Max(wordClock.Index - 2, 0);
 		int num2 = Math.Min(wordClock.Index + 2, words.Count - 1);
 		if (num > num2)
 		{
-			return output;
+			return;
 		}
 		Vector3 vector = Rgb(scene.Inks.Now);
 		Vector3 b = Rgb(scene.Inks.Past);
@@ -1273,7 +1272,6 @@ public sealed partial class LyricsEngine : IDisposable
 				}
 			}
 		}
-		return output;
 	}
 
 	private List<Draw> Terminal(LyricsScene scene, float width, float height)
@@ -1879,7 +1877,9 @@ public sealed partial class LyricsEngine : IDisposable
 		double num = ((scene.Style == LyricsStyle.Lens) ? 0.05 : 0.03);
 		for (int i = 0; i < samples; i++)
 		{
-			list.AddRange(Draws(scene, w, h, scene.Position - (double)i / (double)samples * num, weight));
+			// Append straight into the one list: near a word's start this runs nine times a
+			// frame, and nine throwaway lists (plus their copies) a frame was steady garbage.
+			Draws(scene, w, h, scene.Position - (double)i / (double)samples * num, weight, list);
 		}
 		return list;
 	}

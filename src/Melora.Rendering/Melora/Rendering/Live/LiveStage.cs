@@ -62,6 +62,14 @@ public sealed class LiveStage : IDisposable
 
 	private float speed = 1f;
 
+	private long cursorMovedAt;
+
+	private int cursorX;
+
+	private int cursorY;
+
+	private bool cursorKnown;
+
 	private LivePalette palette = LivePalette.Plain;
 
 	private Artwork? cover;
@@ -77,6 +85,10 @@ public sealed class LiveStage : IDisposable
 	private LiveFilm? film;
 
 	private IDXGISwapChain1? swapChain;
+
+	private IDXGISwapChain3? swapChain3;
+
+	private readonly ID3D11RenderTargetView?[] targets = new ID3D11RenderTargetView?[2];
 
 	private nint frameReady;
 
@@ -380,6 +392,7 @@ public sealed class LiveStage : IDisposable
 			using IDXGIFactory2 iDXGIFactory = iDXGIAdapter.GetParent<IDXGIFactory2>();
 			SwapChainDescription1 desc = new SwapChainDescription1((uint)width, (uint)height, Format.B8G8R8A8_UNorm, stereo: false, Usage.RenderTargetOutput, 2u, Scaling.Stretch, SwapEffect.FlipSequential, AlphaMode.Premultiplied, SwapChainFlags.FrameLatencyWaitableObject);
 			swapChain = iDXGIFactory.CreateSwapChainForComposition(gpu.Device, desc);
+			swapChain3 = swapChain.QueryInterfaceOrNull<IDXGISwapChain3>();
 			using (IDXGISwapChain2 iDXGISwapChain = swapChain.QueryInterfaceOrNull<IDXGISwapChain2>())
 			{
 				if (iDXGISwapChain != null)
@@ -559,6 +572,7 @@ public sealed class LiveStage : IDisposable
 				{
 					if (num4 != width || num5 != height)
 					{
+						DropTargets();
 						iDXGISwapChain.ResizeBuffers(2u, (uint)num4, (uint)num5, Format.B8G8R8A8_UNorm, SwapChainFlags.FrameLatencyWaitableObject).CheckError();
 						width = num4;
 						height = num5;
@@ -597,6 +611,15 @@ public sealed class LiveStage : IDisposable
 					}
 					PerformanceBudget performanceBudget = (software ? Performance.LiveSoftware : Performance.Current);
 					int num11 = performanceBudget.LiveFrameRate(onBattery);
+					// A live wallpaper is soft, moving light behind the person's work. While the
+					// pointer is moving, the compositor frame the cursor is waiting on matters
+					// more: ease the wallpaper back to 15 a second (its step still uses the real
+					// elapsed time, so nothing slows down, it just presents less often), and let
+					// it return to full rate the moment the pointer settles.
+					if (CursorMoving())
+					{
+						num11 = Math.Min(num11, 15);
+					}
 					if (frameReady != 0 && !flag2)
 					{
 						flag2 = WaitForSingleObject(frameReady, 100) == 0;
@@ -609,11 +632,8 @@ public sealed class LiveStage : IDisposable
 					scene.Speed = num8;
 					scene.Step(levels(), dt);
 					var (drawWidth, drawHeight) = performanceBudget.LiveDrawSize(width, height, scene.Look.RenderScale);
-					using (ID3D11Texture2D resource = iDXGISwapChain.GetBuffer<ID3D11Texture2D>(0u))
-					{
-						using ID3D11RenderTargetView target = liveGpu.Device.CreateRenderTargetView(resource);
-						liveFilm.Frame(scene, target, width, height, drawWidth, drawHeight, performanceBudget.LiveSamples);
-					}
+					ID3D11RenderTargetView target = Target();
+					liveFilm.Frame(scene, target, width, height, drawWidth, drawHeight, performanceBudget.LiveSamples);
 					trimmed = false;
 					if (Closing)
 					{
@@ -714,6 +734,48 @@ public sealed class LiveStage : IDisposable
 		}
 	}
 
+	private ID3D11RenderTargetView Target()
+	{
+		int index = Math.Clamp((int)(swapChain3?.CurrentBackBufferIndex ?? 0u), 0, targets.Length - 1);
+		ID3D11RenderTargetView? target = targets[index];
+		if (target == null)
+		{
+			// The flip chain alternates two buffers. Keep one view for each so a live
+			// wallpaper frame is a draw, not a new wrapper and view every time.
+			using ID3D11Texture2D resource = swapChain.GetBuffer<ID3D11Texture2D>((uint)index);
+			target = gpu.Device.CreateRenderTargetView(resource);
+			targets[index] = target;
+		}
+		return target;
+	}
+
+	private void DropTargets()
+	{
+		for (int i = 0; i < targets.Length; i++)
+		{
+			targets[i]?.Dispose();
+			targets[i] = null;
+		}
+	}
+
+	private bool CursorMoving()
+	{
+		if (!GetCursorPos(out CursorPoint point))
+		{
+			return false;
+		}
+		long now = Stopwatch.GetTimestamp();
+		bool moved = !cursorKnown || point.X != cursorX || point.Y != cursorY;
+		cursorKnown = true;
+		cursorX = point.X;
+		cursorY = point.Y;
+		if (moved)
+		{
+			cursorMovedAt = now;
+		}
+		return (double)(now - cursorMovedAt) / (double)Stopwatch.Frequency < 0.3;
+	}
+
 	private bool Lost(Result hr)
 	{
 		if (hr != Vortice.DXGI.ResultCode.DeviceRemoved && hr != Vortice.DXGI.ResultCode.DeviceReset && !gpu.Removed)
@@ -753,6 +815,7 @@ public sealed class LiveStage : IDisposable
 		{
 			scene?.Dispose();
 		});
+		Quietly(DropTargets);
 		Quietly(delegate
 		{
 			film?.Dispose();
@@ -770,6 +833,10 @@ public sealed class LiveStage : IDisposable
 		});
 		Quietly(delegate
 		{
+			swapChain3?.Dispose();
+		});
+		Quietly(delegate
+		{
 			gpu?.Dispose();
 		});
 		Quietly(timer.Dispose);
@@ -777,6 +844,7 @@ public sealed class LiveStage : IDisposable
 		scene = null;
 		film = null;
 		swapChain = null;
+		swapChain3 = null;
 		gpu = null;
 		frameReady = 0;
 	}
@@ -804,6 +872,17 @@ public sealed class LiveStage : IDisposable
 			}
 		}
 	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct CursorPoint
+	{
+		public int X;
+
+		public int Y;
+	}
+
+	[DllImport("user32.dll", ExactSpelling = true)]
+	private static extern bool GetCursorPos(out CursorPoint point);
 
 	[DllImport("kernel32.dll")]
 	private static extern uint WaitForSingleObject(nint handle, int ms);

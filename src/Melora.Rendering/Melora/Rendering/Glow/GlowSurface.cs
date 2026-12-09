@@ -23,7 +23,9 @@ public sealed class GlowSurface : IDisposable
 
 	private readonly nint frameReady;
 
-	private ID3D11RenderTargetView? view;
+	private readonly ID3D11RenderTargetView?[] views = new ID3D11RenderTargetView?[2];
+
+	private IDXGISwapChain3? chain3;
 
 	private int width;
 
@@ -58,6 +60,7 @@ public sealed class GlowSurface : IDisposable
 			Scaling = Scaling.Stretch,
 			Flags = SwapChainFlags.FrameLatencyWaitableObject
 		});
+		chain3 = chain.QueryInterfaceOrNull<IDXGISwapChain3>();
 		try
 		{
 			using (IDXGISwapChain2 iDXGISwapChain = chain.QueryInterface<IDXGISwapChain2>())
@@ -77,6 +80,7 @@ public sealed class GlowSurface : IDisposable
 			{
 				CloseHandle(frameReady);
 			}
+			chain3?.Dispose();
 			chain.Dispose();
 			throw;
 		}
@@ -90,8 +94,7 @@ public sealed class GlowSurface : IDisposable
 			{
 				width = Math.Max(1, w);
 				height = Math.Max(1, h);
-				view?.Dispose();
-				view = null;
+				DropViews();
 				chain.ResizeBuffers(2u, (uint)width, (uint)height, Format.B8G8R8A8_UNorm, SwapChainFlags.FrameLatencyWaitableObject);
 			}
 		}
@@ -107,26 +110,29 @@ public sealed class GlowSurface : IDisposable
 		{
 			try
 			{
+				// One view per back buffer, kept for the surface's life. The glow presents at up
+				// to 60 a second; making (and throwing away) a view every frame cost more than
+				// the edges it draws.
+				int index = Math.Clamp((int)(chain3?.CurrentBackBufferIndex ?? 0u), 0, views.Length - 1);
+				ID3D11RenderTargetView? view = views[index];
 				if (view == null)
 				{
-					using ID3D11Texture2D resource = chain.GetBuffer<ID3D11Texture2D>(0u);
+					using ID3D11Texture2D resource = chain.GetBuffer<ID3D11Texture2D>((uint)index);
 					view = device.CreateRenderTargetView(resource);
+					views[index] = view;
 				}
 				shader.Draw(view, width, height, frame, scale);
 				Result result = chain.Present(1u, PresentFlags.None);
 				if (result == Vortice.DXGI.ResultCode.DeviceRemoved || result == Vortice.DXGI.ResultCode.DeviceReset)
 				{
+					DropViews();
 					throw new GlowDeviceLostException(device.DeviceRemovedReason.Code);
 				}
 			}
 			catch (SharpGenException) when (Removed)
 			{
+				DropViews();
 				throw new GlowDeviceLostException(device.DeviceRemovedReason.Code);
-			}
-			finally
-			{
-				view?.Dispose();
-				view = null;
 			}
 		}
 	}
@@ -142,16 +148,26 @@ public sealed class GlowSurface : IDisposable
 		Present(new GlowFrame(GlowStyle.Edges, 0.0, 0.0, 0.0, default(GlowRimLook), default(Rgb), default(Rgb)), 1.0);
 	}
 
+	private void DropViews()
+	{
+		for (int i = 0; i < views.Length; i++)
+		{
+			views[i]?.Dispose();
+			views[i] = null;
+		}
+	}
+
 	public void Dispose()
 	{
 		using (gate.EnterScope())
 		{
-			view?.Dispose();
+			DropViews();
 			Brush.Dispose();
 			if (frameReady != 0)
 			{
 				CloseHandle(frameReady);
 			}
+			chain3?.Dispose();
 			chain.Dispose();
 		}
 	}

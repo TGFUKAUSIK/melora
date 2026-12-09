@@ -57,6 +57,8 @@ public sealed class LyricsStage : IDisposable
 
 		private readonly Handle? handle;
 
+		private readonly WaitHandle[] waits = new WaitHandle[2];
+
 		public FrameTimer()
 		{
 			nint num = CreateWaitableTimerExW(0, null, 2u, 2031619u);
@@ -78,7 +80,11 @@ public sealed class LyricsStage : IDisposable
 				long due = -Math.Max(1L, num * 10000000 / Stopwatch.Frequency);
 				if (handle != null && SetWaitableTimer(handle.SafeWaitHandle, ref due, 0, 0, 0, resume: false))
 				{
-					WaitHandle.WaitAny(new WaitHandle[2] { poke, handle });
+					// Waiting is on the render thread every frame. A fresh array here showed up as
+					// steady garbage on the cursor's thread, so the two handles are kept in place.
+					waits[0] = poke;
+					waits[1] = handle;
+					WaitHandle.WaitAny(waits);
 				}
 				else
 				{
@@ -106,6 +112,10 @@ public sealed class LyricsStage : IDisposable
 	private readonly IDXGISwapChain1 swapChain;
 
 	private readonly LyricsViewState state = new LyricsViewState();
+
+	private readonly ID3D11RenderTargetView?[] targets = new ID3D11RenderTargetView?[2];
+
+	private IDXGISwapChain3? swapChain3;
 
 	private readonly Thread thread;
 
@@ -264,6 +274,7 @@ public sealed class LyricsStage : IDisposable
 		using IDXGIFactory2 iDXGIFactory = iDXGIAdapter.GetParent<IDXGIFactory2>();
 		SwapChainDescription1 desc = new SwapChainDescription1((uint)this.width, (uint)this.height, Format.B8G8R8A8_UNorm, stereo: false, Usage.RenderTargetOutput, 2u, Scaling.Stretch, SwapEffect.FlipSequential, AlphaMode.Premultiplied, SwapChainFlags.FrameLatencyWaitableObject);
 		swapChain = iDXGIFactory.CreateSwapChainForComposition(engine.Device, desc);
+		swapChain3 = swapChain.QueryInterfaceOrNull<IDXGISwapChain3>();
 		using (IDXGISwapChain2 iDXGISwapChain = swapChain.QueryInterfaceOrNull<IDXGISwapChain2>())
 		{
 			if (iDXGISwapChain != null)
@@ -378,6 +389,7 @@ public sealed class LyricsStage : IDisposable
 			{
 				if (num4 != width || num5 != height)
 				{
+					DropTargets();
 					state.Dispose();
 					swapChain.ResizeBuffers(2u, (uint)num4, (uint)num5, Format.B8G8R8A8_UNorm, SwapChainFlags.FrameLatencyWaitableObject).CheckError();
 					width = num4;
@@ -422,11 +434,8 @@ public sealed class LyricsStage : IDisposable
 					current = Performance.Current;
 					state.SkipSame = current.SkipSameFrames || SkipIdentical;
 					state.Still = still;
-					using (ID3D11Texture2D resource = swapChain.GetBuffer<ID3D11Texture2D>(0u))
-					{
-						using ID3D11RenderTargetView target = engine.Device.CreateRenderTargetView(resource);
-						engine.Render(scene, state, target, width, height, num9);
-					}
+					ID3D11RenderTargetView target = Target();
+					engine.Render(scene, state, target, width, height, num9);
 					if (state.Skipped)
 					{
 						Interlocked.Increment(ref skipped);
@@ -502,6 +511,31 @@ public sealed class LyricsStage : IDisposable
 					failing = true;
 				}
 			}
+		}
+	}
+
+	private ID3D11RenderTargetView Target()
+	{
+		int index = Math.Clamp((int)(swapChain3?.CurrentBackBufferIndex ?? 0u), 0, targets.Length - 1);
+		ID3D11RenderTargetView? target = targets[index];
+		if (target == null)
+		{
+			// A flip chain rotates its back buffers. Asking for the one that is actually
+			// current and keeping a view for each means the frame loop no longer creates a
+			// texture wrapper and a view thirty times a second.
+			using ID3D11Texture2D resource = swapChain.GetBuffer<ID3D11Texture2D>((uint)index);
+			target = engine.Device.CreateRenderTargetView(resource);
+			targets[index] = target;
+		}
+		return target;
+	}
+
+	private void DropTargets()
+	{
+		for (int i = 0; i < targets.Length; i++)
+		{
+			targets[i]?.Dispose();
+			targets[i] = null;
 		}
 	}
 
@@ -699,11 +733,13 @@ public sealed class LyricsStage : IDisposable
 		}
 		poke.Set();
 		thread.Join(2000);
+		DropTargets();
 		state.Dispose();
 		if (frameReady != 0)
 		{
 			CloseHandle(frameReady);
 		}
+		swapChain3?.Dispose();
 		swapChain.Dispose();
 		engine.Dispose();
 		timer.Dispose();

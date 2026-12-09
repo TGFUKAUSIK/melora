@@ -1,36 +1,32 @@
 {
-  "version": "1.0.7",
-  "build": 9,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.7",
+  "version": "1.0.8",
+  "build": 10,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.8",
   "highlights": [
     {
       "symbol": "cursorarrow.motionlines",
-      "title": "The Cursor Comes First",
-      "text": "The desktop layer now gives the compositor back to the pointer: held lines stop drawing, moving words run at 30 fps, and while the pointer moves they ease to 15."
-    },
-    {
-      "symbol": "sparkles",
-      "title": "Live, Lighter",
-      "text": "Live's wallpaper surface is 25% smaller while the scene keeps its detail, so the same look costs the compositor and the GPU less."
+      "title": "Live Eases for the Pointer",
+      "text": "While the pointer is moving, a Live wallpaper now presents at 15 fps instead of 30, handing the shared compositor back to the cursor. It returns to full rate the moment the pointer settles, and the scene's own timing is untouched."
     },
     {
       "symbol": "bolt.fill",
-      "title": "No First-Track Stall",
-      "text": "The word stage is built off the UI thread, so the island and the cursor no longer freeze when the first track starts."
+      "title": "Same Look, Less Work",
+      "text": "The words, Live and the beat glow each keep one render view per swap-chain buffer instead of making a new one on every frame. The picture is identical; the frame loop just stops doing driver work it never needed to redo."
+    },
+    {
+      "symbol": "sparkles",
+      "title": "Quieter Frames",
+      "text": "Lens and Big Words layout no longer builds a pile of throwaway lists near a word's start, and the frame timer reuses its wait handles, so there is less garbage for the runtime to chase while music plays."
     }
   ],
   "added": [
-    "Held desktop lyrics stop presenting instead of waking the compositor every frame",
-    "The desktop layer eases to 15 fps while the pointer is moving, then returns to 30",
-    "The desktop word stage is created asynchronously",
-    "Live renders its stage at 0.75 scale in Best, 0.6 in Balanced and 0.5 in Light",
-    "Turntable rotation is driven by a 30 fps timer instead of a forever composition animation"
+    "Live wallpapers ease to 15 fps while the pointer is moving, then return to full rate",
+    "Lyrics, Live and glow surfaces reuse one render target view per swap-chain buffer"
   ],
   "fixed": [
-    "Metro held frames are compared with their effects, so a piece that changes cannot be skipped",
-    "Tighter Metro camera and route windows avoid wasted frames before a line",
-    "The lyrics stage no longer builds its swap chain on the UI thread"
+    "The frame timer no longer allocates a wait-handle array on every frame",
+    "Word layout appends into one list instead of building throwaway lists per frame"
   ],
-  "date": "2026-12-04",
+  "date": "2026-12-09",
   "minimumSystem": "10.0.19041"
 }
