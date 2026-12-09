@@ -1,31 +1,37 @@
 {
-  "version": "1.0.8",
-  "build": 10,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.8",
+  "version": "1.0.9",
+  "build": 11,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.9",
   "highlights": [
     {
-      "symbol": "cursorarrow.motionlines",
-      "title": "Live Eases for the Pointer",
-      "text": "While the pointer is moving, a Live wallpaper now presents at 15 fps instead of 30, handing the shared compositor back to the cursor. It returns to full rate the moment the pointer settles, and the scene's own timing is untouched."
-    },
-    {
-      "symbol": "bolt.fill",
-      "title": "Same Look, Less Work",
-      "text": "The words, Live and the beat glow each keep one render view per swap-chain buffer instead of making a new one on every frame. The picture is identical; the frame loop just stops doing driver work it never needed to redo."
+      "symbol": "dock.rectangle",
+      "title": "The Taskbar, Restyled Properly",
+      "text": "Melora now builds its own Windows 11 taskbar part in-tree: transparent, blurred and tinted looks, hide-the-line, and dark/light icon theming all work again — with the accent engine as an automatic fallback."
     },
     {
       "symbol": "sparkles",
-      "title": "Quieter Frames",
-      "text": "Lens and Big Words layout no longer builds a pile of throwaway lists near a word's start, and the frame timer reuses its wait handles, so there is less garbage for the runtime to chase while music plays."
+      "title": "Smoother Lines",
+      "text": "Line changes glide instead of stepping, long gaps count down to the next line, paused words step back quietly, and the sync slider now remembers its trim per song."
+    },
+    {
+      "symbol": "bolt.fill",
+      "title": "Max Opens, and Jam Arrives",
+      "text": "A new Max performance stop runs the lyrics at your display's refresh rate (Best 60, Balanced 30, Light 20 follow the slider), and Jam rooms let two Melora PCs listen together with synced playback and a shared queue."
     }
   ],
   "added": [
-    "Live wallpapers ease to 15 fps while the pointer is moving, then return to full rate",
-    "Lyrics, Live and glow surfaces reuse one render target view per swap-chain buffer"
+    "Jam-lite rooms: host or join a shared listening room on your network with just a code — synced play state and a shared queue",
+    "New Max performance stop: lyrics present at the display's refresh rate",
+    "Interlude countdown during long gaps between lines (Lens and Big Words)",
+    "Per-song sync trim: the sync slider remembers its value for the playing track",
+    "Desktop words fade back while paused and return on play",
+    "Copy Diagnostics in General, for one-tap bug reports",
+    "Native Windows 11 taskbar part (Melora.TaskbarXaml) built in-tree"
   ],
   "fixed": [
-    "The frame timer no longer allocates a wait-handle array on every frame",
-    "Word layout appends into one list instead of building throwaway lists per frame"
+    "Line-to-line lyric movement no longer steps: longer landing curve and full-rate line changes",
+    "The performance slider labels sit evenly under their stops",
+    "Taskbar options no longer dead-end when the XAML part is absent (accent fallback)"
   ],
   "date": "2026-12-09",
   "minimumSystem": "10.0.19041"
