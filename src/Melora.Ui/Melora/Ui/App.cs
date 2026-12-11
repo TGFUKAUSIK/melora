@@ -53,6 +53,8 @@ public partial class App : Application
 
 	private WallpaperWindow? wallpapers;
 
+	private JamWindow? jamPlayer;
+
 	private int[]? trayAnchor;
 
 	private bool prestarted;
@@ -92,7 +94,7 @@ public partial class App : Application
 
 	private bool AnyWindowShown => ShownCount > 0;
 
-	private int ShownCount => new bool?[8]
+	private int ShownCount => new bool?[9]
 	{
 		mini?.Shown,
 		code?.Shown,
@@ -101,7 +103,8 @@ public partial class App : Application
 		invite?.Shown,
 		update?.Shown,
 		mixer?.Shown,
-		wallpapers?.Shown
+		wallpapers?.Shown,
+		jamPlayer?.Shown
 	}.Count((bool? s) => s == true);
 
 	public bool MiniShown => mini?.OnScreen ?? false;
@@ -466,6 +469,14 @@ public partial class App : Application
 			mixer?.Unhook();
 			try
 			{
+				jamPlayer?.Close_();
+			}
+			catch (Exception ex)
+			{
+				Log.Warn("ui: the jam player's mode stayed on (" + ex.Message + ")");
+			}
+			try
+			{
 				Exit();
 			}
 			catch (Exception e)
@@ -612,6 +623,9 @@ public partial class App : Application
 			welcome.Open(anchor);
 			break;
 		}
+		case "jam":
+			OpenJamPlayer();
+			break;
 		case "mixer":
 			trayAnchor = anchor ?? trayAnchor;
 			if ((object)mixer == null)
@@ -675,6 +689,30 @@ public partial class App : Application
 	internal MiniWindow PoseMini()
 	{
 		return Mini();
+	}
+
+	public void OpenJamPlayer()
+	{
+		try
+		{
+			idle.Stop();
+			prestarted = false;
+			idle.Interval = IdleExit;
+			jamPlayer ??= new JamWindow();
+			jamPlayer.Closed_ -= WindowClosed;
+			jamPlayer.Closed_ += WindowClosed;
+			jamPlayer.Open();
+			Send(new UiMessage
+			{
+				Type = "shown",
+				Name = "jam",
+				Ms = Startup.Now
+			});
+		}
+		catch (Exception e)
+		{
+			Log.Error("ui: jam player", e);
+		}
 	}
 
 	private MiniWindow Mini()

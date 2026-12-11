@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -22,6 +23,13 @@ namespace Melora.App;
 /// state. Audio never travels - everyone plays the same track from their own
 /// player, matched by title/artist; the leader's state (track, position,
 /// playing) is broadcast and followers correct drift beyond 2 seconds.
+/// The shared-YouTube room reuses the same transport with the leader as the
+/// authority (like the reference web app's server): it holds the queue, the
+/// current video and a position anchor; any member may send play/pause/seek/
+/// skip/add/remove requests, the leader applies them in order and broadcasts
+/// the new sync state to everyone. Each client plays YouTube in its own
+/// embedded player and hard-seeks beyond ~2 s of drift, soft-correcting its
+/// playback rate below that.
 ///
 /// Transport is a minimal WebSocket (RFC 6455) over a raw TcpListener so there
 /// are no package dependencies and no HttpListener URL reservations. All state
@@ -42,6 +50,7 @@ internal sealed class JamService : IDisposable
 		public SemaphoreSlim SendLock = new SemaphoreSlim(1, 1);
 		public string Name = "";
 		public JamMessage? LastState;
+		public JamMessage? LastYt;
 	}
 
 	private readonly DispatcherQueue queue;
@@ -83,6 +92,21 @@ internal sealed class JamService : IDisposable
 	private int queueIndex = -1;
 	private readonly HashSet<Peer> votes = new HashSet<Peer>();
 	private string leaderName = "";
+
+	// Shared YouTube room (the leader is the authority, like the reference web
+	// app's server): queue + current video + an anchor (position at anchorMs)
+	// everyone extrapolates from. Any member may send controls; the leader
+	// applies them in order and broadcasts the new sync state to all.
+	private bool ytMode;
+	private readonly List<JamYtItem> ytQueue = new List<JamYtItem>();
+	private int ytIndex = -1;
+	private bool ytPlaying;
+	private double ytAnchorPos;
+	private long ytAnchorMs;
+	private int ytVersion;
+	private long lastYtBroadcastTick;
+	private JamMessage? lastYtSync;
+	private JamMessage? ownYtReport;
 
 	public JamService(DispatcherQueue queue, Func<Local> local, Action togglePlayPause, Action<double> seek, Func<MeloraSettings> settings, Action publish)
 	{
@@ -177,6 +201,14 @@ internal sealed class JamService : IDisposable
 		lastRemote = null;
 		queueItems.Clear();
 		queueIndex = -1;
+		ytMode = false;
+		ytQueue.Clear();
+		ytIndex = -1;
+		ytPlaying = false;
+		ytAnchorPos = 0;
+		ytAnchorMs = 0;
+		lastYtSync = null;
+		ownYtReport = null;
 		try
 		{
 			listener?.Stop();
@@ -246,6 +278,313 @@ internal sealed class JamService : IDisposable
 		}
 	}
 
+	public bool YtModeActive => ytMode;
+
+	/// <summary>While the shared-YouTube player is open, the SMTC mirror pauses
+	/// (two players must not drive each other) and followers ask the leader
+	/// for the current room sync.</summary>
+	public void SetYtMode(bool on)
+	{
+		ytMode = on;
+		if (on)
+		{
+			if (hosting)
+			{
+				BroadcastYtSync();
+			}
+			else if (joining)
+			{
+				_ = SendToClientAsync(new JamMessage { T = "yt", Action = "hello" });
+			}
+		}
+		PublishJam();
+	}
+
+	/// <summary>Control request from this person's player window: play, pause,
+	/// seek, add, remove, next, prev, jump, ended. The leader applies it at
+	/// once and broadcasts the resulting sync to everyone (sender included);
+	/// a follower sends it up and gets the same broadcast back.</summary>
+	public void YtControl(string action, string? videoId, string? title, double duration, int index, double position)
+	{
+		if (hosting)
+		{
+			ApplyYtControl(action, videoId, title, duration, index, position, Environment.MachineName);
+			BroadcastYtSync();
+			PublishJam();
+		}
+		else if (joining)
+		{
+			_ = SendToClientAsync(new JamMessage { T = "yt", Action = action, VideoId = videoId, Title = title, Dur = duration, Index = index, Position = position });
+		}
+	}
+
+	/// <summary>Player heartbeat (about once a second): where this client's
+	/// YouTube player is right now, plus title/duration metadata.</summary>
+	public void YtReport(string? videoId, double position, bool playing, double duration, string? title)
+	{
+		JamMessage report = new JamMessage
+		{
+			T = "yt",
+			Action = "report",
+			VideoId = videoId,
+			Position = position,
+			Playing = playing,
+			Dur = duration,
+			Title = title,
+			SentAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+		};
+		ownYtReport = report;
+		if (hosting)
+		{
+			HandleYtReport(null, report);
+		}
+		else if (joining)
+		{
+			_ = SendToClientAsync(report);
+		}
+	}
+
+	private string? CurrentYtId()
+	{
+		return (ytIndex >= 0 && ytIndex < ytQueue.Count) ? ytQueue[ytIndex].VideoId : null;
+	}
+
+	private static bool IsYtId(string id)
+	{
+		if (id.Length != 11)
+		{
+			return false;
+		}
+		foreach (char c in id)
+		{
+			if (!(char.IsLetterOrDigit(c) || c == '-' || c == '_'))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private bool UpdateYtMeta(string? videoId, string? title, double duration)
+	{
+		if (string.IsNullOrEmpty(videoId))
+		{
+			return false;
+		}
+		bool changed = false;
+		foreach (JamYtItem item in ytQueue)
+		{
+			if (item.VideoId == videoId)
+			{
+				if (!string.IsNullOrWhiteSpace(title) && item.Title != title.Trim())
+				{
+					item.Title = title.Trim();
+					changed = true;
+				}
+				if (duration > 0 && Math.Abs(item.Duration - duration) > 0.5)
+				{
+					item.Duration = duration;
+					changed = true;
+				}
+			}
+		}
+		return changed;
+	}
+
+	private void ApplyYtControl(string? action, string? videoId, string? title, double duration, int index, double position, string addedBy)
+	{
+		long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+		switch (action)
+		{
+		case "add":
+		{
+			string id = (videoId ?? "").Trim();
+			if (!IsYtId(id))
+			{
+				return;
+			}
+			ytQueue.Add(new JamYtItem { VideoId = id, Title = string.IsNullOrWhiteSpace(title) ? id : title.Trim(), Duration = duration, AddedBy = addedBy });
+			if (ytIndex < 0)
+			{
+				ytIndex = 0;
+				ytPlaying = true;
+				ytAnchorPos = 0;
+				ytAnchorMs = nowMs;
+			}
+			break;
+		}
+		case "remove":
+			if (index < 0 || index >= ytQueue.Count)
+			{
+				return;
+			}
+			ytQueue.RemoveAt(index);
+			if (ytQueue.Count == 0)
+			{
+				ytIndex = -1;
+				ytPlaying = false;
+				ytAnchorPos = 0;
+				ytAnchorMs = nowMs;
+			}
+			else if (index < ytIndex)
+			{
+				ytIndex--;
+			}
+			else if (index == ytIndex)
+			{
+				ytIndex = Math.Min(index, ytQueue.Count - 1);
+				ytAnchorPos = 0;
+				ytAnchorMs = nowMs;
+			}
+			break;
+		case "next":
+		case "ended":
+			if (ytQueue.Count == 0)
+			{
+				return;
+			}
+			if (ytIndex + 1 < ytQueue.Count)
+			{
+				ytIndex++;
+				ytAnchorPos = 0;
+				ytAnchorMs = nowMs;
+				ytPlaying = true;
+			}
+			else
+			{
+				ytPlaying = false;
+				ytAnchorMs = nowMs;
+			}
+			break;
+		case "prev":
+			if (ytIndex <= 0)
+			{
+				return;
+			}
+			ytIndex--;
+			ytAnchorPos = 0;
+			ytAnchorMs = nowMs;
+			ytPlaying = true;
+			break;
+		case "jump":
+			if (index < 0 || index >= ytQueue.Count)
+			{
+				return;
+			}
+			ytIndex = index;
+			ytAnchorPos = 0;
+			ytAnchorMs = nowMs;
+			ytPlaying = true;
+			break;
+		case "play":
+			ytPlaying = true;
+			ytAnchorPos = Math.Max(0.0, position);
+			ytAnchorMs = nowMs;
+			break;
+		case "pause":
+			ytPlaying = false;
+			ytAnchorPos = Math.Max(0.0, position);
+			ytAnchorMs = nowMs;
+			break;
+		case "seek":
+			ytAnchorPos = Math.Max(0.0, position);
+			ytAnchorMs = nowMs;
+			break;
+		case "meta":
+			UpdateYtMeta(videoId, title, duration);
+			break;
+		default:
+			return;
+		}
+		ytVersion++;
+	}
+
+	private void HandleYtReport(Peer? peer, JamMessage report)
+	{
+		bool metaChanged = UpdateYtMeta(report.VideoId, report.Title, report.Dur);
+		if (peer == null)
+		{
+			// The leader's own player is the clock everyone extrapolates from:
+			// if it has drifted from the anchor (buffering stall, afk tab),
+			// re-anchor to it so the room follows the sound, not the model.
+			string? currentId = CurrentYtId();
+			bool reanchored = false;
+			if (currentId != null && report.VideoId == currentId && report.Playing == ytPlaying)
+			{
+				long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+				double target = ytPlaying ? ytAnchorPos + Math.Max(0.0, (nowMs - ytAnchorMs) / 1000.0) : ytAnchorPos;
+				if (Math.Abs(report.Position - target) > 1.5)
+				{
+					ytAnchorPos = Math.Max(0.0, report.Position);
+					ytAnchorMs = nowMs;
+					ytVersion++;
+					reanchored = true;
+				}
+			}
+			if (reanchored || metaChanged)
+			{
+				BroadcastYtSync();
+			}
+		}
+		else if (metaChanged)
+		{
+			BroadcastYtSync();
+		}
+		PublishJam();
+	}
+
+	private JamMessage YtSyncMessage()
+	{
+		return new JamMessage
+		{
+			T = "yt",
+			Action = "sync",
+			VideoId = CurrentYtId(),
+			Index = ytIndex,
+			Position = ytAnchorPos,
+			Playing = ytPlaying,
+			SentAt = ytAnchorMs,
+			YtVersion = ytVersion,
+			YtItems = ytQueue.ToArray()
+		};
+	}
+
+	private void BroadcastYtSync()
+	{
+		lastYtBroadcastTick = Environment.TickCount64;
+		JamMessage msg = YtSyncMessage();
+		List<Peer> snapshot;
+		lock (peers)
+		{
+			snapshot = new List<Peer>(peers);
+		}
+		foreach (Peer peer in snapshot)
+		{
+			_ = SendAsync(peer, msg);
+		}
+	}
+
+	private string YtViewJson()
+	{
+		try
+		{
+			return JsonSerializer.Serialize(new
+			{
+				version = ytVersion,
+				videoId = CurrentYtId(),
+				index = ytIndex,
+				playing = ytPlaying,
+				anchorPos = ytAnchorPos,
+				anchorMs = ytAnchorMs,
+				items = ytQueue.Select(item => new { videoId = item.VideoId, title = item.Title, duration = item.Duration, addedBy = item.AddedBy }).ToArray()
+			});
+		}
+		catch (Exception)
+		{
+			return "{}";
+		}
+	}
+
 	private void HandlePeerMessage(Peer peer, JamMessage msg)
 	{
 		if (msg.T == "state")
@@ -270,6 +609,24 @@ internal sealed class JamService : IDisposable
 				PublishJam();
 			}
 		}
+		else if (msg.T == "yt")
+		{
+			if (msg.Action == "report")
+			{
+				peer.LastYt = msg;
+				HandleYtReport(peer, msg);
+			}
+			else if (msg.Action == "hello")
+			{
+				_ = SendAsync(peer, YtSyncMessage());
+			}
+			else if (hosting)
+			{
+				ApplyYtControl(msg.Action, msg.VideoId, msg.Title, msg.Dur, msg.Index, msg.Position, peer.Name.Length > 0 ? peer.Name : "Someone");
+				BroadcastYtSync();
+				PublishJam();
+			}
+		}
 	}
 
 	private void Poll()
@@ -282,20 +639,28 @@ internal sealed class JamService : IDisposable
 				lastBeaconTick = nowTick;
 				SendBeacon(roomCode);
 			}
-			Local now = local();
-			string key = JamSync.KeyOf(now.Title, now.Artist);
-			bool changed = key != lastSentKey || now.Playing != lastSentPlaying;
-			bool heartbeat = now.Playing && nowTick - lastSentTick >= 2000;
-			if (changed || heartbeat)
+			if (!ytMode)
 			{
-				if (key != lastSentKey)
+				Local now = local();
+				string key = JamSync.KeyOf(now.Title, now.Artist);
+				bool changed = key != lastSentKey || now.Playing != lastSentPlaying;
+				bool heartbeat = now.Playing && nowTick - lastSentTick >= 2000;
+				if (changed || heartbeat)
 				{
-					votes.Clear();
+					if (key != lastSentKey)
+					{
+						votes.Clear();
+					}
+					lastSentKey = key;
+					lastSentPlaying = now.Playing;
+					lastSentTick = nowTick;
+					BroadcastState(now);
 				}
-				lastSentKey = key;
-				lastSentPlaying = now.Playing;
-				lastSentTick = nowTick;
-				BroadcastState(now);
+			}
+			else if (ytPlaying && nowTick - lastYtBroadcastTick >= 15000)
+			{
+				// Keep stragglers honest: re-send the room anchor now and then.
+				BroadcastYtSync();
 			}
 			return;
 		}
@@ -310,6 +675,12 @@ internal sealed class JamService : IDisposable
 				reconnectAtTick = nowTick + 5000;
 				Task.Run(() => Connect(joinAddress, joinCode ?? ""));
 			}
+			return;
+		}
+		if (ytMode)
+		{
+			// The YouTube player drives sync while it is open; the SMTC mirror
+			// must not seek/toggle the person's music app behind it.
 			return;
 		}
 		Local localNow = local();
@@ -424,6 +795,7 @@ internal sealed class JamService : IDisposable
 			Local now = local();
 			await SendAsync(peer, StateMessage(now));
 			await SendAsync(peer, QueueMessage());
+			await SendAsync(peer, YtSyncMessage());
 			Enqueue(delegate
 			{
 				SetStatus(Strings.Format("Jam.Hosting", roomCode ?? ""));
@@ -608,6 +980,22 @@ internal sealed class JamService : IDisposable
 				queueIndex = msg.Index;
 			}
 			break;
+		case "yt":
+			if (msg.Action == "sync")
+			{
+				lastYtSync = msg;
+				if (msg.YtItems != null)
+				{
+					ytQueue.Clear();
+					ytQueue.AddRange(msg.YtItems);
+				}
+				ytIndex = msg.Index;
+				ytPlaying = msg.Playing;
+				ytAnchorPos = msg.Position;
+				ytAnchorMs = msg.SentAt;
+				ytVersion = msg.YtVersion;
+			}
+			break;
 		case "error":
 			SetStatus(msg.Message ?? Strings.Get("Jam.BadCode"));
 			noReconnect = true;
@@ -713,6 +1101,8 @@ internal sealed class JamService : IDisposable
 			current.Other["jamQueueIndex"] = JsonSerializer.SerializeToElement(queueIndex);
 			current.Other["jamMembers"] = JsonSerializer.SerializeToElement(MembersText());
 			current.Other["jamVotes"] = JsonSerializer.SerializeToElement(votes.Count);
+			current.Other["jamYt"] = JsonSerializer.SerializeToElement(YtViewJson());
+			current.Other["jamYtMode"] = JsonSerializer.SerializeToElement(ytMode ? 1 : 0);
 		}
 		catch (Exception)
 		{
@@ -741,7 +1131,7 @@ internal sealed class JamService : IDisposable
 			}
 			foreach (Peer peer in snapshot)
 			{
-				sb.Append('\n').Append(peer.Name.Length > 0 ? peer.Name : "Someone").Append(PeerSuffix(peer, now));
+				sb.Append('\n').Append(peer.Name.Length > 0 ? peer.Name : "Someone").Append(ytMode ? YtPeerSuffix(peer) : PeerSuffix(peer, now));
 			}
 		}
 		else if (joining)
@@ -749,6 +1139,28 @@ internal sealed class JamService : IDisposable
 			sb.Append(leaderName.Length > 0 ? leaderName : "Host").Append(" (host)\n").Append(Environment.MachineName).Append(" (you)");
 		}
 		return sb.ToString();
+	}
+
+	private string YtPeerSuffix(Peer peer)
+	{
+		JamMessage? report = peer.LastYt;
+		if (report == null)
+		{
+			return " · " + Strings.Get("Jam.PeerConnecting");
+		}
+		string? currentId = CurrentYtId();
+		if (currentId != null && report.VideoId != currentId)
+		{
+			return " · " + Strings.Get("Jam.YtWaiting");
+		}
+		if (report.Playing != ytPlaying)
+		{
+			return " · " + Strings.Get("Jam.PausedPeer");
+		}
+		long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+		double target = ytPlaying ? ytAnchorPos + Math.Max(0.0, (nowMs - ytAnchorMs) / 1000.0) : ytAnchorPos;
+		double drift = Math.Abs(target - report.Position);
+		return drift > 2.0 ? " · " + Strings.Format("Jam.DriftN", drift) : " · " + Strings.Get("Jam.InSync");
 	}
 
 	private string PeerSuffix(Peer peer, Local? now)
@@ -786,6 +1198,8 @@ internal sealed class JamService : IDisposable
 				current.Other.Remove("jamRole");
 				current.Other.Remove("jamQueue");
 				current.Other.Remove("jamQueueIndex");
+				current.Other.Remove("jamYt");
+				current.Other.Remove("jamYtMode");
 			}
 		}
 		catch (Exception)

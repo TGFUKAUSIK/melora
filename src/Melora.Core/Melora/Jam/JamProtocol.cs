@@ -15,10 +15,33 @@ public sealed class JamTrack
 	public double Duration { get; set; }
 }
 
+/// <summary>One shared-YouTube queue entry. Audio comes from YouTube itself on
+/// every client; only this metadata travels.</summary>
+public sealed class JamYtItem
+{
+	public string VideoId { get; set; } = "";
+	public string Title { get; set; } = "";
+	public double Duration { get; set; }
+	public string AddedBy { get; set; } = "";
+}
+
 public sealed class JamMessage
 {
-	/// <summary>hello | state | queue | welcome | error | leave | ping | pong</summary>
+	/// <summary>hello | state | queue | welcome | error | leave | yt</summary>
 	public string T { get; set; } = "";
+
+	/// <summary>For T="yt": sync | play | pause | seek | add | remove | next | prev | jump | ended | meta | report | hello</summary>
+	public string? Action { get; set; }
+
+	public string? VideoId { get; set; }
+
+	public JamYtItem[]? YtItems { get; set; }
+
+	public int YtVersion { get; set; }
+
+	public double Dur { get; set; }
+
+	public string? Title { get; set; }
 
 	public string? Code { get; set; }
 

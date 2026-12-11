@@ -1,0 +1,216 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Melora Jam</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#000; overflow:hidden; }
+  #player { position:absolute; inset:0; }
+  #player iframe { width:100% !important; height:100% !important; border:0; }
+</style>
+<script src="https://www.youtube.com/iframe_api"></script>
+</head>
+<body>
+<div id="player"></div>
+<script>
+(function () {
+  var player = null;
+  var currentId = null;
+  var applying = false;
+  var applyTimer = null;
+  var anchor = null;          // {videoId, pos, at (local ms), playing}
+  var lastPos = 0;
+  var lastLocalSentAt = 0;
+  var tick = 0;
+
+  function post(obj) {
+    try { window.chrome.webview.postMessage(JSON.stringify(obj)); } catch (e) {}
+  }
+
+  function meta() {
+    var m = {};
+    try {
+      var d = player.getVideoData();
+      if (d && d.title) m.title = d.title;
+    } catch (e) {}
+    return m;
+  }
+
+  function anchorTarget() {
+    if (!anchor) return null;
+    var t = anchor.pos;
+    if (anchor.playing) t += Math.max(0, (Date.now() - anchor.at) / 1000);
+    return t;
+  }
+
+  function setApplying(ms) {
+    applying = true;
+    if (applyTimer) clearTimeout(applyTimer);
+    applyTimer = setTimeout(function () { applying = false; }, ms || 800);
+  }
+
+  function sendState(playing, position, seek) {
+    var o = { type: 'state', playing: !!playing, position: position || 0, videoId: currentId };
+    if (seek) o.seek = true;
+    lastLocalSentAt = Date.now();
+    post(o);
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('player', {
+      width: '100%', height: '100%',
+      playerVars: { controls: 1, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+      events: {
+        onReady: function () {
+          post({ type: 'ready' });
+        },
+        onStateChange: function (e) {
+          if (applying) return;
+          var pos = 0;
+          try { pos = player.getCurrentTime() || 0; } catch (err) {}
+          if (e.data === YT.PlayerState.PLAYING) {
+            var m = meta(); m.type = 'meta'; m.videoId = currentId;
+            // Title/duration ride along as a report; the host learns from any client.
+            post({ type: 'meta', videoId: currentId, title: m.title || '', duration: safeDuration() });
+            sendState(true, pos, false);
+          } else if (e.data === YT.PlayerState.PAUSED) {
+            sendState(false, pos, false);
+          } else if (e.data === YT.PlayerState.ENDED) {
+            post({ type: 'ended', videoId: currentId });
+          }
+        },
+        onError: function (e) {
+          post({ type: 'error', code: e.data, videoId: currentId });
+        }
+      }
+    });
+  };
+
+  function safeDuration() {
+    try { return player.getDuration() || 0; } catch (e) { return 0; }
+  }
+
+  function driftCorrect() {
+    if (!player || !anchor || !anchor.videoId || anchor.videoId !== currentId) return;
+    var cur = 0;
+    try { cur = player.getCurrentTime() || 0; } catch (e) { return; }
+    var state = -1;
+    try { state = player.getPlayerState(); } catch (e) {}
+    var target = anchorTarget();
+
+    if (anchor.playing) {
+      if (state === YT.PlayerState.PLAYING) {
+        var drift = cur - target;
+        if (Math.abs(drift) > 2.5) {
+          setApplying(900);
+          try { player.seekTo(target, true); } catch (e) {}
+        } else if (Math.abs(drift) > 0.15) {
+          var rate = drift > 0 ? 0.95 : 1.05;
+          try { if (player.getPlaybackRate() !== rate) player.setPlaybackRate(rate); } catch (e) {}
+        } else {
+          try { if (player.getPlaybackRate() !== 1) player.setPlaybackRate(1); } catch (e) {}
+        }
+      }
+    } else {
+      // Room is paused. If we are somehow playing because of a local tap, the
+      // state-change handler already told the leader; only enforce the pause
+      // when no local control is in flight.
+      if (state === YT.PlayerState.PLAYING && Date.now() - lastLocalSentAt > 1500) {
+        setApplying(600);
+        try { player.pauseVideo(); } catch (e) {}
+      }
+      if (Math.abs(cur - target) > 0.5 && !applying) {
+        setApplying(600);
+        try { player.seekTo(target, true); } catch (e) {}
+      }
+    }
+  }
+
+  // 500 ms loop: manual-seek detection, drift correction, 1 s heartbeat report.
+  setInterval(function () {
+    if (!player || !currentId) return;
+    var cur = 0;
+    try { cur = player.getCurrentTime() || 0; } catch (e) { return; }
+
+    if (!applying && lastPos > 0) {
+      var diff = cur - lastPos;
+      if (Math.abs(diff) > 1.5) {
+        // The person dragged YouTube's own seek bar: tell the room.
+        var st = -1;
+        try { st = player.getPlayerState(); } catch (e) {}
+        sendState(st === YT.PlayerState.PLAYING, cur, true);
+      }
+    }
+    lastPos = cur;
+
+    driftCorrect();
+
+    tick++;
+    if (tick % 2 === 0) {
+      var st2 = -1;
+      try { st2 = player.getPlayerState(); } catch (e) {}
+      var mm = meta();
+      post({
+        type: 'report', videoId: currentId, position: cur,
+        playing: st2 === YT.PlayerState.PLAYING,
+        duration: safeDuration(), title: mm.title || ''
+      });
+    }
+  }, 500);
+
+  // Called from C# with the leader's room sync:
+  // {videoId, index, playing, anchorPos, anchorMs (leader clock), version, items}
+  window.meloraApply = function (s) {
+    if (!s) return;
+    if (!s.videoId) {
+      currentId = null;
+      anchor = null;
+      if (player) { try { player.stopVideo(); } catch (e) {} }
+      return;
+    }
+    var now = Date.now();
+    var elapsed = 0;
+    if (s.playing && s.anchorMs) {
+      var raw = (now - s.anchorMs) / 1000;
+      // LAN clocks are NTP-synced; a wild gap means clock skew - ignore it
+      // and let the drift loop pull us in over the next syncs.
+      if (raw >= 0 && raw < 120) elapsed = raw;
+    }
+    var target = (s.anchorPos || 0) + elapsed;
+    anchor = { videoId: s.videoId, pos: s.anchorPos || 0, at: now - elapsed * 1000, playing: !!s.playing };
+
+    if (!player) return;
+    if (s.videoId !== currentId) {
+      currentId = s.videoId;
+      setApplying(1200);
+      try {
+        if (s.playing) {
+          player.loadVideoById({ videoId: s.videoId, startSeconds: target });
+        } else {
+          player.cueVideoById({ videoId: s.videoId, startSeconds: target });
+        }
+      } catch (e) {}
+      lastPos = target;
+      return;
+    }
+
+    // Same video: align now, the loop keeps us honest after.
+    setApplying(800);
+    var cur = 0;
+    try { cur = player.getCurrentTime() || 0; } catch (e) {}
+    var drift = cur - target;
+    try {
+      if (s.playing) {
+        if (Math.abs(drift) > 0.4) player.seekTo(target, true);
+        player.playVideo();
+      } else {
+        if (Math.abs(drift) > 0.4) player.seekTo(target, true);
+        player.pauseVideo();
+      }
+    } catch (e) {}
+    lastPos = target;
+  };
+})();
+</script>
+</body>
+</html>

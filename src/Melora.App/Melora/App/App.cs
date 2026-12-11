@@ -3406,6 +3406,50 @@ internal sealed class App
 			case "jam.vote":
 				jam?.Vote();
 				break;
+			case "jam.yt":
+			{
+				// The Jam player window's bridge: JSON {action, videoId, title,
+				// duration, index, position, playing}. "mode" toggles the
+				// YouTube room (SMTC mirror pauses while it is on); "report" is
+				// the once-a-second player heartbeat; everything else is a
+				// control anyone in the room may send.
+				try
+				{
+					if (m.Text != null && jam != null)
+					{
+						using JsonDocument doc = JsonDocument.Parse(m.Text);
+						JsonElement root = doc.RootElement;
+						string action = root.TryGetProperty("action", out var actionElement) && actionElement.ValueKind == JsonValueKind.String ? actionElement.GetString() ?? "" : "";
+						if (action == "mode")
+						{
+							jam.SetYtMode(m.Arg != 0.0);
+						}
+						else if (action == "report")
+						{
+							jam.YtReport(
+								root.TryGetProperty("videoId", out var idElement) && idElement.ValueKind == JsonValueKind.String ? idElement.GetString() : null,
+								root.TryGetProperty("position", out var posElement) && posElement.ValueKind == JsonValueKind.Number ? posElement.GetDouble() : 0.0,
+								root.TryGetProperty("playing", out var playElement) && playElement.ValueKind == JsonValueKind.True,
+								root.TryGetProperty("duration", out var durElement) && durElement.ValueKind == JsonValueKind.Number ? durElement.GetDouble() : 0.0,
+								root.TryGetProperty("title", out var titleElement) && titleElement.ValueKind == JsonValueKind.String ? titleElement.GetString() : null);
+						}
+						else if (action.Length > 0)
+						{
+							jam.YtControl(action,
+								root.TryGetProperty("videoId", out var idElement2) && idElement2.ValueKind == JsonValueKind.String ? idElement2.GetString() : null,
+								root.TryGetProperty("title", out var titleElement2) && titleElement2.ValueKind == JsonValueKind.String ? titleElement2.GetString() : null,
+								root.TryGetProperty("duration", out var durElement2) && durElement2.ValueKind == JsonValueKind.Number ? durElement2.GetDouble() : 0.0,
+								root.TryGetProperty("index", out var indexElement) && indexElement.ValueKind == JsonValueKind.Number ? indexElement.GetInt32() : -1,
+								root.TryGetProperty("position", out var posElement2) && posElement2.ValueKind == JsonValueKind.Number ? posElement2.GetDouble() : 0.0);
+						}
+					}
+				}
+				catch (Exception ex)
+				{
+					Log.Warn("jam.yt: " + ex.Message);
+				}
+				break;
+			}
 			case "lyrics.fix.search":
 			{
 				Track? fixTrack = model.Track;

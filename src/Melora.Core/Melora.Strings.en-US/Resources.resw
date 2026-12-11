@@ -248,6 +248,24 @@
   <data name="Jam.Needs" xml:space="preserve"><value>needs {0}</value><comment>Windows only: Jam member suffix, {0} is the leader track title</comment></data>
   <data name="Jam.PeerConnecting" xml:space="preserve"><value>connecting</value><comment>Windows only: Jam member suffix</comment></data>
   <data name="Jam.PausedPeer" xml:space="preserve"><value>paused</value><comment>Windows only: Jam member suffix</comment></data>
+  <data name="Jam.YtWaiting" xml:space="preserve"><value>opening YouTube</value><comment>Windows only: Jam member suffix in YouTube mode while their player is on another video</comment></data>
+  <data name="Mini.Jam.OpenPlayer" xml:space="preserve"><value>Open Jam player</value><comment>Windows only: Jam group button opening the shared YouTube player window</comment></data>
+  <data name="Mini.JamYt.WindowTitle" xml:space="preserve"><value>Melora Jam — YouTube</value><comment>Windows only: Jam player window title</comment></data>
+  <data name="Mini.JamYt.Title" xml:space="preserve"><value>Jam — YouTube</value><comment>Windows only: Jam player window heading</comment></data>
+  <data name="Mini.JamYt.PlayBtn" xml:space="preserve"><value>Play</value><comment>Windows only: Jam player play button</comment></data>
+  <data name="Mini.JamYt.PauseBtn" xml:space="preserve"><value>Pause</value><comment>Windows only: Jam player pause button</comment></data>
+  <data name="Mini.JamYt.PrevBtn" xml:space="preserve"><value>Prev</value><comment>Windows only: Jam player previous button</comment></data>
+  <data name="Mini.JamYt.NextBtn" xml:space="preserve"><value>Next</value><comment>Windows only: Jam player next button</comment></data>
+  <data name="Mini.JamYt.AddBtn" xml:space="preserve"><value>Add to queue</value><comment>Windows only: Jam player add button</comment></data>
+  <data name="Mini.JamYt.AddPlaceholder" xml:space="preserve"><value>Paste a YouTube link…</value><comment>Windows only: Jam player add field placeholder</comment></data>
+  <data name="Mini.JamYt.AddHint" xml:space="preserve"><value>Anyone in the room can add, play, pause, seek, skip and remove.</value><comment>Windows only: Jam player hint under the add field</comment></data>
+  <data name="Mini.JamYt.QueueTitle" xml:space="preserve"><value>Queue</value><comment>Windows only: Jam player queue heading</comment></data>
+  <data name="Mini.JamYt.RemoveBtn" xml:space="preserve"><value>Remove</value><comment>Windows only: Jam player queue row remove button</comment></data>
+  <data name="Mini.JamYt.Empty" xml:space="preserve"><value>Nothing queued yet — paste a YouTube link above to start the room playing.</value><comment>Windows only: Jam player empty queue text</comment></data>
+  <data name="Mini.JamYt.JoinFirst" xml:space="preserve"><value>Host or join a Jam room first (Now Playing page), then open this player.</value><comment>Windows only: Jam player when not in a room</comment></data>
+  <data name="Mini.JamYt.EmbedBlocked" xml:space="preserve"><value>This video can't be played in an embed — try another one.</value><comment>Windows only: Jam player error when YouTube blocks embedding</comment></data>
+  <data name="Mini.JamYt.BadLink" xml:space="preserve"><value>That doesn't look like a YouTube link.</value><comment>Windows only: Jam player error for an unparseable pasted link</comment></data>
+  <data name="Mini.JamYt.PlayerMissing" xml:space="preserve"><value>The Jam player page is missing from this install — reinstall Melora to fix it.</value><comment>Windows only: Jam player fallback error</comment></data>
   <data name="Jam.Hosting" xml:space="preserve"><value>Room {0} open — friends join with just this code</value><comment>Windows only: Jam status while hosting, {0} is the room code</comment></data>
   <data name="Jam.Joined" xml:space="preserve"><value>Connected — syncing to the host</value><comment>Windows only: Jam status after joining</comment></data>
   <data name="Jam.Syncing" xml:space="preserve"><value>In sync with the host</value><comment>Windows only: Jam status when following</comment></data>
