@@ -1,27 +1,27 @@
 {
-  "version": "1.0.12",
-  "build": 14,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.12",
+  "version": "1.0.11",
+  "build": 13,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.11",
   "highlights": [
     {
-      "symbol": "play.fill",
-      "title": "Jam, Now on YouTube",
-      "text": "Open the Jam player in any room and everyone watches the same YouTube video in sync - paste a link to queue it, and the leader keeps every player aligned."
+      "symbol": "bolt.fill",
+      "title": "Cursor-Smooth at Max",
+      "text": "At the Max performance stop the words now present at the full display refresh even while you move the mouse - the pointer-moving halving no longer applies there, and the rate governor can no longer compound on top of it."
     },
     {
       "symbol": "sparkles",
-      "title": "Everyone Drives",
-      "text": "Any member can play, pause, seek, skip, jump and remove - no more loading the same song in your own app first. Videos advance to the next in queue automatically."
+      "title": "Tidy Settings",
+      "text": "The Performance slider's stop labels sit inside their card again, and the Reduce Motion and Translate rows show their icons instead of blank boxes."
     }
   ],
   "added": [
-    "Shared YouTube Jam player window (WebView2) with transport controls, seek bar and queue sidebar",
-    "Room-wide controls for every member: add by pasting a YouTube link, play/pause/seek, next/previous/jump, remove",
-    "Drift correction in every client: hard seek past ~2.5 s, gentle playback-rate correction below that",
-    "Member list shows per-person YouTube sync (in sync / drift / opening YouTube) in YouTube mode"
+    "Max stop presents at full refresh while the pointer moves (governor remains the overload safety net)"
   ],
   "fixed": [
-    "The SMTC mirror no longer seeks or toggles your music app while the Jam player is open"
+    "Cursor and words stepping to 72/36 fps at Max while moving the mouse: cursor halving compounding with the rate governor",
+    "Live wallpaper easing to 15 fps while the pointer moves, also at Max",
+    "Performance slider labels (Light) clipped at the card edge",
+    "Blank icons on the Reduce Motion and Translate rows"
   ],
   "date": "2026-12-11",
   "minimumSystem": "10.0.19041"
