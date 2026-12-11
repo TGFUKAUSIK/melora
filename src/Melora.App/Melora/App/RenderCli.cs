@@ -3058,41 +3058,6 @@ public static class RenderCli
 		}
 		report.AppendLine("queue index after votes: " + (voteIndex?.ToString() ?? "(none)"));
 		bool voteOk = voteIndex == 1;
-		// Shared-YouTube room: any member adds/pauses/skips/removes; the leader
-		// applies and broadcasts, so every client's jamYt state converges.
-		string? YtOf(MeloraSettings st)
-		{
-			return (st.Other != null && st.Other.TryGetValue("jamYt", out var ytElement)) ? ytElement.GetString() : null;
-		}
-		leader.SetYtMode(true);
-		follower.SetYtMode(true);
-		leader.YtControl("add", "dQw4w9WgXcQ", "Song A (video)", 213.0, -1, 0.0);
-		await Task.Delay(2500);
-		string? ytAfterLeaderAdd = YtOf(followerSettings);
-		report.AppendLine("follower yt after leader add: " + (ytAfterLeaderAdd ?? "(none)"));
-		bool ytAddOk = ytAfterLeaderAdd != null && ytAfterLeaderAdd.Contains("dQw4w9WgXcQ") && ytAfterLeaderAdd.Contains("\"index\":0");
-		follower.YtControl("add", "9bZkp7q19f0", "Song B (video)", 200.0, -1, 0.0);
-		await Task.Delay(2500);
-		string? ytAfterFollowerAdd = YtOf(leaderSettings);
-		report.AppendLine("leader yt after follower add: " + (ytAfterFollowerAdd ?? "(none)"));
-		bool ytFollowerAddOk = ytAfterFollowerAdd != null && ytAfterFollowerAdd.Contains("9bZkp7q19f0");
-		follower.YtControl("pause", null, null, 0.0, -1, 12.5);
-		await Task.Delay(2500);
-		string? ytAfterPause = YtOf(leaderSettings);
-		report.AppendLine("leader yt after follower pause: " + (ytAfterPause ?? "(none)"));
-		bool ytPauseOk = ytAfterPause != null && ytAfterPause.Contains("\"playing\":false") && ytAfterPause.Contains("12.5");
-		follower.YtControl("next", null, null, 0.0, -1, 0.0);
-		await Task.Delay(2500);
-		string? ytAfterNext = YtOf(followerSettings);
-		report.AppendLine("follower yt after follower next: " + (ytAfterNext ?? "(none)"));
-		bool ytNextOk = ytAfterNext != null && ytAfterNext.Contains("\"index\":1") && ytAfterNext.Contains("9bZkp7q19f0");
-		discoverer.YtControl("remove", null, null, 0.0, 0, 0.0);
-		await Task.Delay(2500);
-		string? ytAfterRemove = YtOf(followerSettings);
-		report.AppendLine("follower yt after discoverer remove: " + (ytAfterRemove ?? "(none)"));
-		bool ytRemoveOk = ytAfterRemove != null && ytAfterRemove.Contains("9bZkp7q19f0") && !ytAfterRemove.Contains("dQw4w9WgXcQ") && ytAfterRemove.Contains("\"index\":0");
-		bool ytOk = ytAddOk && ytFollowerAddOk && ytPauseOk && ytNextOk && ytRemoveOk;
-		report.AppendLine("yt room: " + (ytOk ? "ok" : "FAILED"));
 		var wrongSettings = new MeloraSettings();
 		using JamService wrong = new JamService(queue, () => new JamService.Local("Song A", "Artist A", "Album A", 200.0, 0.0, false), delegate { }, delegate { }, () => wrongSettings, delegate { });
 		wrong.Join("127.0.0.1|ZZZZ99");
@@ -3103,7 +3068,7 @@ public static class RenderCli
 			wrongStatus = wrongElement.GetString();
 		}
 		report.AppendLine("wrong-code status: " + (wrongStatus ?? "(none)"));
-		bool pass = seeks.Count >= 1 && seeks[0] > 9.0 && seeks[0] < 25.0 && (followerQueue != null && followerQueue.Contains("Song A")) && wrongStatus != null && wrongStatus.Contains("Wrong room code") && discoveryOk && voteOk && ytOk;
+		bool pass = seeks.Count >= 1 && seeks[0] > 9.0 && seeks[0] < 25.0 && (followerQueue != null && followerQueue.Contains("Song A")) && wrongStatus != null && wrongStatus.Contains("Wrong room code") && discoveryOk && voteOk;
 		report.AppendLine(pass ? "PASS" : "FAIL");
 		File.WriteAllText(Path.Combine(folder, "jamtest.txt"), report.ToString());
 		Console.WriteLine(report.ToString());

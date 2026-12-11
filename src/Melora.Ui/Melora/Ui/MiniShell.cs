@@ -3394,15 +3394,6 @@ public sealed class MiniShell : UserControl
 		{
 			Command("jam.queue.next");
 		}));
-		StackPanel playerRow = new StackPanel
-		{
-			Orientation = Orientation.Horizontal,
-			Spacing = 8.0
-		};
-		playerRow.Children.Add(Kit.Button(look, L("Jam.OpenPlayer"), delegate
-		{
-			App.Current_.OpenJamPlayer();
-		}));
 		binds.Add(delegate
 		{
 			status.Text = OtherText("jamStatus", L("Jam.Off"));
@@ -3421,7 +3412,6 @@ public sealed class MiniShell : UserControl
 		inner.Children.Add(membersText);
 		inner.Children.Add(hostRow);
 		inner.Children.Add(joinRow);
-		inner.Children.Add(playerRow);
 		inner.Children.Add(ShownWhen(queueRow, () => OtherText("jamRole", "") == "leader"));
 		inner.Children.Add(queueText);
 		return Kit.Group(look, L("Jam.Title"), L("Jam.Caption"), inner);
