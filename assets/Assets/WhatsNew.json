@@ -1,38 +1,35 @@
 {
-  "version": "1.0.9",
-  "build": 11,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.9",
+  "version": "1.0.10",
+  "build": 12,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.10",
   "highlights": [
     {
-      "symbol": "dock.rectangle",
-      "title": "The Taskbar, Restyled Properly",
-      "text": "Melora now builds its own Windows 11 taskbar part in-tree: transparent, blurred and tinted looks, hide-the-line, and dark/light icon theming all work again — with the accent engine as an automatic fallback."
+      "symbol": "bolt.fill",
+      "title": "No More Micro-Stutters",
+      "text": "Word glyphs now render on a worker thread instead of blocking lyric frames, with an adaptive rate governor at Max, a bigger glyph cache, and leaner glyph textures — frame work spikes at word onsets are gone."
+    },
+    {
+      "symbol": "magnifyingglass",
+      "title": "Wrong Lyrics? Pick Once",
+      "text": "When the automatic match grabs the wrong version, search the alternatives from the Lyrics page and pin your choice — Melora remembers it for that song."
     },
     {
       "symbol": "sparkles",
-      "title": "Smoother Lines",
-      "text": "Line changes glide instead of stepping, long gaps count down to the next line, paused words step back quietly, and the sync slider now remembers its trim per song."
-    },
-    {
-      "symbol": "bolt.fill",
-      "title": "Max Opens, and Jam Arrives",
-      "text": "A new Max performance stop runs the lyrics at your display's refresh rate (Best 60, Balanced 30, Light 20 follow the slider), and Jam rooms let two Melora PCs listen together with synced playback and a shared queue."
+      "title": "Quieter Words, Shared Songs",
+      "text": "An optional translated second line under the words, a Reduce Motion switch, per-app desktop-words exclusions, and a Jam member list with vote-to-advance."
     }
   ],
   "added": [
-    "Jam-lite rooms: host or join a shared listening room on your network with just a code — synced play state and a shared queue",
-    "New Max performance stop: lyrics present at the display's refresh rate",
-    "Interlude countdown during long gaps between lines (Lens and Big Words)",
-    "Per-song sync trim: the sync slider remembers its value for the playing track",
-    "Desktop words fade back while paused and return on play",
-    "Copy Diagnostics in General, for one-tap bug reports",
-    "Native Windows 11 taskbar part (Melora.TaskbarXaml) built in-tree"
+    "Wrong-lyrics picker: search alternatives and pin the right version per song",
+    "Optional translation line under the current lyric (best-effort machine translation, cached per line)",
+    "Jam member list with per-person sync status, and follower vote-to-advance",
+    "Reduce Motion switch (calms lyric scatter/tilt and wallpaper parallax)",
+    "Per-app exclusions: hide desktop words while chosen programs are in front"
   ],
   "fixed": [
-    "Line-to-line lyric movement no longer steps: longer landing curve and full-rate line changes",
-    "The performance slider labels sit evenly under their stops",
-    "Taskbar options no longer dead-end when the XAML part is absent (accent fallback)"
+    "Micro-stutters at lyric word onsets, even at Max: glyph creation moved off the stage thread",
+    "Frame pacing at the display refresh rate is now governed to a sustainable rate instead of missing deadlines"
   ],
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "minimumSystem": "10.0.19041"
 }

@@ -73,8 +73,8 @@ Both downloads are self-contained Windows x64 builds. No .NET runtime and no Win
 
 | Download | Size | What it does |
 | --- | --- | --- |
-| [**Melora-1.0.9-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.9/Melora-1.0.9-Setup.exe) | 143 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
-| [**Melora-1.0.9-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.9/Melora-1.0.9-win-x64.zip) | 145 MB | Portable build. Extract anywhere and run `Melora.exe`. |
+| [**Melora-1.0.10-Setup.exe**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.10/Melora-1.0.10-Setup.exe) | 143 MB | Installs to `%LOCALAPPDATA%\Melora`, adds a Start Menu shortcut, and launches Melora. |
+| [**Melora-1.0.10-win-x64.zip**](https://github.com/TGFUKAUSIK/melora/releases/download/v1.0.10/Melora-1.0.10-win-x64.zip) | 145 MB | Portable build. Extract anywhere and run `Melora.exe`. |
 
 Or grab whatever is newest from [Releases](https://github.com/TGFUKAUSIK/melora/releases/latest).
 
