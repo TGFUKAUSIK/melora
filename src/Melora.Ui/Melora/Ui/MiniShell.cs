@@ -3451,11 +3451,17 @@ public sealed class MiniShell : UserControl
 			Spacing = 10.0,
 			Padding = new Thickness(12.0, 8.0, 12.0, 8.0)
 		};
-		inner.Children.Add(SwitchRow(LyricsText("Translate"), LyricsText("TranslateDetail"), "globe", () => s.TranslateLyrics, delegate(bool v)
+		// The switch row carries its own 12-point inset, so it sits outside the
+		// padded stack below - padding it again put its icon 24 points in while
+		// every other row in the app sits at 12.
+		StackPanel outer = new StackPanel();
+		outer.Children.Add(SwitchRow(LyricsText("Translate"), LyricsText("TranslateDetail"), "globe", () => s.TranslateLyrics, delegate(bool v)
 		{
 			s.Other ??= new Dictionary<string, JsonElement>();
 			s.Other["translateLyrics"] = JsonSerializer.SerializeToElement(v);
 		}));
+		outer.Children.Add(Kit.Divider(look));
+		outer.Children.Add(inner);
 		inner.Children.Add(ShownWhen(Kit.Button(look, L("LyricsFix.SearchBtn"), delegate
 		{
 			Command("lyrics.fix.search");
@@ -3501,7 +3507,7 @@ public sealed class MiniShell : UserControl
 				}
 			}
 		});
-		return Kit.Group(look, L("LyricsFix.Title"), L("LyricsFix.Caption"), inner);
+		return Kit.Group(look, L("LyricsFix.Title"), L("LyricsFix.Caption"), outer);
 	}
 
 	private StackPanel SyncSlider()
@@ -4698,7 +4704,7 @@ public sealed class MiniShell : UserControl
 		}, null, command: true)));
 		stackPanel.Children.Add(ScreenSaverGroup());
 		stackPanel.Children.Add(PerformanceGroup());
-		stackPanel.Children.Add(Kit.Group(look, L("General.Motion"), null, SwitchRow(L("General.ReduceMotion"), L("General.ReduceMotionDetail"), "leaf.fill", () => s.ReduceMotion, delegate(bool v)
+		stackPanel.Children.Add(Kit.Group(look, L("General.Motion"), null, SwitchRow(L("General.ReduceMotion"), L("General.ReduceMotionDetail"), "moon.fill", () => s.ReduceMotion, delegate(bool v)
 		{
 			s.Other ??= new Dictionary<string, JsonElement>();
 			s.Other["reduceMotion"] = JsonSerializer.SerializeToElement(v);
@@ -5608,12 +5614,16 @@ public sealed class MiniShell : UserControl
 
 	private StackPanel PerformanceGroup()
 	{
+		// 216 wide for a 168 slider: 24 of slack each side, centred, so the stop
+		// labels below can overhang the track into the slack instead of being
+		// clipped by the card edge (the old 168 box cut "Light" off at the rim).
 		StackPanel stackPanel = new StackPanel
 		{
 			Spacing = 1.0,
-			Width = 168.0
+			Width = 216.0
 		};
 		MacSlider slider = new MacSlider(look, 168.0, Performance.Position(Performance.Parse(s.Performance)));
+		slider.HorizontalAlignment = HorizontalAlignment.Center;
 		slider.Changed += delegate(double v)
 		{
 			string raw = Performance.Raw(Performance.Nearest(v));
@@ -5636,20 +5646,21 @@ public sealed class MiniShell : UserControl
 		stackPanel.Children.Add(slider);
 		Grid grid = new Grid();
 		// Centre each label on its stop's knob position. The slider is 168 wide with a
-		// 15-wide knob, so the knob centre travels 7.5 .. 160.5 and the four stops sit
-		// at 7.5 + i * 51. Equal columns put the labels at 21/63/105/147 instead - the
-		// uneven spacing that made the row look wrong. Each label gets a 64-wide box
-		// centred on its stop; the end boxes overhang the track by a few points, which
-		// the card's padding absorbs.
+		// 15-wide knob, centred in the 216-wide box, so the knob centre travels
+		// 24 + 7.5 .. 24 + 160.5 and the four stops sit at 31.5 + i * 51. Equal columns
+		// put the labels at 21/63/105/147 instead - the uneven spacing that made the
+		// row look wrong. Each label gets a 60-wide box centred on its stop; the end
+		// boxes overhang the track into the box's slack (1.5 .. 214.5 of 216), so
+		// nothing reaches the card edge any more.
 		string[] stopKeys = new string[4] { "Performance.max", "Performance.best", "Performance.balanced", "Performance.light" };
 		for (int i = 0; i < stopKeys.Length; i++)
 		{
-			double centre = 7.5 + (double)i * (168.0 - 15.0) / 3.0;
+			double centre = 31.5 + (double)i * (168.0 - 15.0) / 3.0;
 			TextBlock label = Kit.Text(L(stopKeys[i]), 9.5, Kit.Regular, look.Secondary);
-			label.Width = 64.0;
+			label.Width = 60.0;
 			label.TextAlignment = TextAlignment.Center;
 			label.HorizontalAlignment = HorizontalAlignment.Left;
-			label.Margin = new Thickness(centre - 32.0, 2.0, 0.0, 0.0);
+			label.Margin = new Thickness(centre - 30.0, 2.0, 0.0, 0.0);
 			grid.Children.Add(label);
 		}
 		stackPanel.Children.Add(grid);

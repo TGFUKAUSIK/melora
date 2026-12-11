@@ -615,8 +615,10 @@ public sealed class LiveStage : IDisposable
 					// pointer is moving, the compositor frame the cursor is waiting on matters
 					// more: ease the wallpaper back to 15 a second (its step still uses the real
 					// elapsed time, so nothing slows down, it just presents less often), and let
-					// it return to full rate the moment the pointer settles.
-					if (CursorMoving())
+					// it return to full rate the moment the pointer settles. Max is exempt, as
+					// on the lyrics stage: easing to 15 a second there is what made the cursor
+					// itself step at a fraction of the display rate.
+					if (performanceBudget.Stop != PerformanceStop.Max && CursorMoving())
 					{
 						num11 = Math.Min(num11, 15);
 					}

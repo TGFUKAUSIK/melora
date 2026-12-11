@@ -3696,6 +3696,9 @@ public static class RenderCli
 		}
 	}
 
+	[DllImport("user32.dll")]
+	private static extern bool SetCursorPos(int x, int y);
+
 	private static async Task Smooth(Graphics g, string folder)
 	{
 		StringBuilder report = new StringBuilder();
@@ -3719,23 +3722,24 @@ public static class RenderCli
 		SmoothLyrics(Performance.Best, LyricsStyle.Stars, TimeSpan.FromSeconds(1L), period, "warm", delegate
 		{
 		});
-		(string, PerformanceBudget, LyricsStyle, LyricsStatus)[] array = new(string, PerformanceBudget, LyricsStyle, LyricsStatus)[8]
+		(string, PerformanceBudget, LyricsStyle, LyricsStatus, bool)[] array = new(string, PerformanceBudget, LyricsStyle, LyricsStatus, bool)[9]
 		{
-			("stars on black, Best (the owner's)", Performance.Best, LyricsStyle.Stars, LyricsStatus.Synced),
-			("big words on black, Best", Performance.Best, LyricsStyle.BigWords, LyricsStatus.Synced),
-			("metro on black, Best", Performance.Best, LyricsStyle.Metro, LyricsStatus.Synced),
-			("metro on black, Balanced", Performance.Balanced, LyricsStyle.Metro, LyricsStatus.Synced),
-			("stars on black, Light", Performance.Light, LyricsStyle.Stars, LyricsStatus.Synced),
-			("big words on black, Balanced", Performance.Balanced, LyricsStyle.BigWords, LyricsStatus.Synced),
-			("lines on black, Balanced (Melora Lock)", Performance.Balanced, LyricsStyle.Lines, LyricsStatus.Synced),
-			("not timed, stars on black, Best", Performance.Best, LyricsStyle.Stars, LyricsStatus.Plain)
+			("big words on black, Max (desktop pacing)", Performance.Max, LyricsStyle.BigWords, LyricsStatus.Synced, true),
+			("stars on black, Best (the owner's)", Performance.Best, LyricsStyle.Stars, LyricsStatus.Synced, false),
+			("big words on black, Best", Performance.Best, LyricsStyle.BigWords, LyricsStatus.Synced, false),
+			("metro on black, Best", Performance.Best, LyricsStyle.Metro, LyricsStatus.Synced, false),
+			("metro on black, Balanced", Performance.Balanced, LyricsStyle.Metro, LyricsStatus.Synced, false),
+			("stars on black, Light", Performance.Light, LyricsStyle.Stars, LyricsStatus.Synced, false),
+			("big words on black, Balanced", Performance.Balanced, LyricsStyle.BigWords, LyricsStatus.Synced, false),
+			("lines on black, Balanced (Melora Lock)", Performance.Balanced, LyricsStyle.Lines, LyricsStatus.Synced, false),
+			("not timed, stars on black, Best", Performance.Best, LyricsStyle.Stars, LyricsStatus.Plain, false)
 		};
 		for (int num = 0; num < array.Length; num++)
 		{
-			var (text, budget, style, status) = array[num];
+			var (text, budget, style, status, desktopLike) = array[num];
 			try
 			{
-				SmoothLyrics(budget, style, TimeSpan.FromSeconds(8L), period, text, Say, status);
+				SmoothLyrics(budget, style, TimeSpan.FromSeconds(8L), period, text, Say, status, desktopLike);
 			}
 			catch (Exception ex)
 			{
@@ -3788,7 +3792,7 @@ public static class RenderCli
 		return WordTiming.Words(list);
 	}
 
-	private static void SmoothLyrics(PerformanceBudget budget, LyricsStyle style, TimeSpan run, double period, string name, Action<string> say, LyricsStatus status = LyricsStatus.Synced)
+	private static void SmoothLyrics(PerformanceBudget budget, LyricsStyle style, TimeSpan run, double period, string name, Action<string> say, LyricsStatus status = LyricsStatus.Synced, bool desktopLike = false)
 	{
 		IReadOnlyList<LyricWord> readOnlyList = FreshSong();
 		IReadOnlyList<LyricWord> readOnlyList3;
@@ -3811,13 +3815,41 @@ public static class RenderCli
 			Performance = Performance.Raw(budget.Stop)
 		});
 		LyricsStage lyricsStage = LyricsStage.TryCreate(Frame, 1920, 1080) ?? throw new InvalidOperationException("no lyrics engine");
+		// Desktop-like runs take the SkipIdentical pacing path the real desktop
+		// words stage uses; with MELORA_SMOOTH_WIGGLE=1 the cursor also circles
+		// for the whole run, exercising the pointer-moving pacing branch.
+		lyricsStage.SkipIdentical = desktopLike;
 		LyricsStage.FrameTimes frameTimes = new LyricsStage.FrameTimes();
 		try
 		{
 			lyricsStage.Timing = frameTimes;
 			TimeSpan totalProcessorTime = Process.GetCurrentProcess().TotalProcessorTime;
 			Stopwatch stopwatch = Stopwatch.StartNew();
+			ManualResetEventSlim? stopWiggle = null;
+			Thread? wiggleThread = null;
+			if (desktopLike && Environment.GetEnvironmentVariable("MELORA_SMOOTH_WIGGLE") == "1")
+			{
+				stopWiggle = new ManualResetEventSlim(false);
+				ManualResetEventSlim capturedStop = stopWiggle;
+				wiggleThread = new Thread((ThreadStart)delegate
+				{
+					double t = 0.0;
+					while (!capturedStop.IsSet)
+					{
+						SetCursorPos(960 + (int)(300.0 * Math.Cos(t)), 540 + (int)(200.0 * Math.Sin(t)));
+						t += 0.04;
+						Thread.Sleep(2);
+					}
+				})
+				{
+					IsBackground = true
+				};
+				wiggleThread.Start();
+			}
 			Thread.Sleep(run);
+			stopWiggle?.Set();
+			wiggleThread?.Join(1000);
+			stopWiggle?.Dispose();
 			TimeSpan timeSpan = Process.GetCurrentProcess().TotalProcessorTime - totalProcessorTime;
 			lyricsStage.Timing = null;
 			double totalSeconds = stopwatch.Elapsed.TotalSeconds;

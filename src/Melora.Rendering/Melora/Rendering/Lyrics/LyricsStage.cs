@@ -471,23 +471,34 @@ public sealed class LyricsStage : IDisposable
 				// The desktop layer is the only stage that opts into SkipIdentical, and
 				// its cap follows the performance stop the person picked (Max at the
 				// display's refresh rate, Best at 60, Balanced at 30, Light at 20)
-				// rather than one hardcoded rate. While the pointer is moving the
-				// rate halves:
-				// the desktop compositor is shared by every window, so the frame the
-				// cursor is waiting on matters more than the one behind it - except
-				// during a line change, which keeps the picked rate so the hand-over
-				// stays smooth instead of stepping.
+				// rather than one hardcoded rate. At a fixed stop the rate halves
+				// while the pointer moves: the desktop compositor is shared by every
+				// window, so the frame the cursor is waiting on matters more than the
+				// one behind it - except during a line change, which keeps the picked
+				// rate so the hand-over stays smooth instead of stepping.
+				// Max is exempt from the halving: presenting every refresh is the Max
+				// promise, and halving there (compounded by the governor below) is
+				// what stepped the words - and, through the shared compositor, the
+				// cursor - to 72/36 fps on a 144 Hz display. At Max the governor is
+				// the only thing allowed to slow presents, and only on real overload.
 				if (SkipIdentical && num11 >= 0.0 && (num11 > 0.0 || current.LyricsAtRefresh))
 				{
-					// Max picked no fixed rate (LyricsAtRefresh): present every refresh,
-					// halving to every second refresh while the pointer moves.
 					int capFps = current.LyricsWordsFps;
-					double floor = (capFps > 0) ? (1.0 / (double)capFps) : 0.0;
-					if (!Scrolling(scene) && CursorMoving())
+					if (capFps > 0)
 					{
-						floor = (capFps > 0) ? (2.0 / (double)capFps) : (2.0 * (double)num7 / (double)frequency);
+						double floor = 1.0 / (double)capFps;
+						if (!Scrolling(scene) && CursorMoving())
+						{
+							floor = 2.0 / (double)capFps;
+						}
+						num11 = Math.Max(num11, floor);
 					}
-					num11 = Math.Max(num11, floor);
+				}
+				if (!current.LyricsAtRefresh)
+				{
+					rateDivisor = 1;
+					calmFrames = 0;
+					overloadStreak = 0;
 				}
 				// Adaptive rate governor: Max asks for the full refresh rate, but
 				// presenting faster than a frame can be built reads as lag - every
@@ -524,7 +535,11 @@ public sealed class LyricsStage : IDisposable
 					}
 					if (rateDivisor > 1)
 					{
-						num11 = ((num11 == 0.0) ? (periodMs / 1000.0) : num11) * rateDivisor;
+						// A floor, never a multiplier: the governor's interval replaces
+						// the refresh interval; compounding it on top of other floors
+						// is what dropped presents to every 4th/8th refresh.
+						double governorInterval = periodMs / 1000.0 * rateDivisor;
+						num11 = Math.Max(num11, governorInterval);
 					}
 				}
 				long timestamp2 = Stopwatch.GetTimestamp();

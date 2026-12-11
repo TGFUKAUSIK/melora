@@ -296,6 +296,43 @@ public static class Kit
 			}
 			return grid;
 		}
+		case "globe":
+		{
+			// No earth glyph in the icon font; draw the meridian grid instead of
+			// returning the empty box the default case used to give this name.
+			double c = num / 2.0;
+			double r = num * 0.42;
+			GeometryGroup geometryGroup = new GeometryGroup();
+			geometryGroup.Children.Add(new EllipseGeometry
+			{
+				Center = new Point(c, c),
+				RadiusX = r,
+				RadiusY = r
+			});
+			geometryGroup.Children.Add(new EllipseGeometry
+			{
+				Center = new Point(c, c),
+				RadiusX = r * 0.48,
+				RadiusY = r
+			});
+			geometryGroup.Children.Add(new LineGeometry
+			{
+				StartPoint = new Point(c - r, c),
+				EndPoint = new Point(c + r, c)
+			});
+			return new Path
+			{
+				Data = geometryGroup,
+				Width = num,
+				Height = num,
+				Stroke = color,
+				StrokeThickness = Math.Max(size * 0.09, 1.0),
+				StrokeStartLineCap = PenLineCap.Round,
+				StrokeEndLineCap = PenLineCap.Round,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center
+			};
+		}
 		default:
 			return new Grid
 			{
