@@ -231,7 +231,10 @@ internal sealed class DesktopLyricsWords : IDesktopWords, IDisposable
 		MeloraSettings MeloraSettings = settings();
 		double position = a.Position + (flag ? (now - a.At).TotalSeconds : 0.0) + ((a.Track != null) ? LyricsOffset.For(MeloraSettings, a.Track.Title, a.Track.Artist) : 0.0);
 		LyricsStatus status = ((!(a.Track == null)) ? snap.Status : LyricsStatus.None);
-		return LyricsScene.From(MeloraSettings, snap.Words, position, art, 0.0, 0.5, DesktopStyle(LyricsLook.Style(MeloraSettings.LyricsStyle)), status);
+		return LyricsScene.From(MeloraSettings, snap.Words, position, art, 0.0, 0.5, DesktopStyle(LyricsLook.Style(MeloraSettings.LyricsStyle)), status) with
+		{
+			Translations = snap.Translations
+		};
 	}
 
 	public static LyricsStyle DesktopStyle(LyricsStyle picked)

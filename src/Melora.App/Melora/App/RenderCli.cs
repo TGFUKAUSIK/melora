@@ -3047,6 +3047,17 @@ public static class RenderCli
 		}
 		report.AppendLine("discovery status: " + (discoveryStatus ?? "(none)") + " queue: " + (discoveryQueue ?? "(none)"));
 		bool discoveryOk = discoveryStatus != null && (discoveryStatus.Contains("sync") || discoveryStatus.Contains("Connected")) && discoveryQueue != null && discoveryQueue.Contains("Song A");
+		leader.QueueAddCurrent();
+		follower.Vote();
+		discoverer.Vote();
+		await Task.Delay(3000);
+		int? voteIndex = null;
+		if (leaderSettings.Other != null && leaderSettings.Other.TryGetValue("jamQueueIndex", out var voteElement) && voteElement.TryGetInt32(out int voteValue))
+		{
+			voteIndex = voteValue;
+		}
+		report.AppendLine("queue index after votes: " + (voteIndex?.ToString() ?? "(none)"));
+		bool voteOk = voteIndex == 1;
 		var wrongSettings = new MeloraSettings();
 		using JamService wrong = new JamService(queue, () => new JamService.Local("Song A", "Artist A", "Album A", 200.0, 0.0, false), delegate { }, delegate { }, () => wrongSettings, delegate { });
 		wrong.Join("127.0.0.1|ZZZZ99");
@@ -3057,7 +3068,7 @@ public static class RenderCli
 			wrongStatus = wrongElement.GetString();
 		}
 		report.AppendLine("wrong-code status: " + (wrongStatus ?? "(none)"));
-		bool pass = seeks.Count >= 1 && seeks[0] > 9.0 && seeks[0] < 25.0 && (followerQueue != null && followerQueue.Contains("Song A")) && wrongStatus != null && wrongStatus.Contains("Wrong room code") && discoveryOk;
+		bool pass = seeks.Count >= 1 && seeks[0] > 9.0 && seeks[0] < 25.0 && (followerQueue != null && followerQueue.Contains("Song A")) && wrongStatus != null && wrongStatus.Contains("Wrong room code") && discoveryOk && voteOk;
 		report.AppendLine(pass ? "PASS" : "FAIL");
 		File.WriteAllText(Path.Combine(folder, "jamtest.txt"), report.ToString());
 		Console.WriteLine(report.ToString());

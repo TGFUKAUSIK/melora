@@ -373,6 +373,10 @@ internal sealed class App
 
 	private JamService? jam;
 
+	private IReadOnlyList<LyricsLookup.Candidate> lyricFixResults = Array.Empty<LyricsLookup.Candidate>();
+
+	private string lyricFixFor = "";
+
 	private readonly LockController MeloraLock;
 
 	private readonly DispatcherQueueTimer hudEnd;
@@ -3008,6 +3012,12 @@ internal sealed class App
 			{
 				ui?.Publish();
 			});
+			if (settings.Other != null)
+			{
+				settings.Other.Remove("lyricFixState");
+				settings.Other.Remove("lyricFixFor");
+				settings.Other.Remove("lyricFixResults");
+			}
 			try
 			{
 				hotkey = new Hotkey
@@ -3272,9 +3282,26 @@ internal sealed class App
 				bool byHand = SpanIncoming(MeloraSettings);
 				LetPlayerGo(MeloraSettings);
 				KeepDesktopFallback(MeloraSettings, settings);
+				// UI-owned feature toggles live in Other; the host's Other wins for
+				// everything else (fuse flags, jam status), so merge just these.
+				if (MeloraSettings.Other != null)
+				{
+					settings.Other ??= new Dictionary<string, JsonElement>();
+					foreach (string key in new string[4] { "reduceMotion", "excludedApps", "translateLyrics", "translateLang" })
+					{
+						if (MeloraSettings.Other.TryGetValue(key, out var merged))
+						{
+							settings.Other[key] = merged;
+						}
+					}
+				}
 				// A sync-slider move while a song plays is that song's trim, not the
 				// global one: remember it per track (host-side Other survives the
 				// UI's settings round-trips, and is carried over just below).
+				if (MeloraSettings.TranslateLyrics && !settings.TranslateLyrics)
+				{
+					lyrics.RefreshTranslations();
+				}
 				if (model.Track != null && Math.Abs(MeloraSettings.LyricsSync - settings.LyricsSync) > 0.0005)
 				{
 					LyricsOffset.Set(settings, model.Track.Title, model.Track.Artist, MeloraSettings.LyricsSyncSeconds);
@@ -3375,6 +3402,57 @@ internal sealed class App
 				break;
 			case "jam.queue.next":
 				jam?.QueueNext();
+				break;
+			case "jam.vote":
+				jam?.Vote();
+				break;
+			case "lyrics.fix.search":
+			{
+				Track? fixTrack = model.Track;
+				if (fixTrack != null)
+				{
+					lyricFixFor = LyricsFeed.KeyOf(fixTrack);
+					PublishLyricFix("searching");
+					Track captured = fixTrack;
+					_ = Task.Run(async delegate
+					{
+						try
+						{
+							IReadOnlyList<LyricsLookup.Candidate> results = await lyrics.SearchFor(captured);
+							queue.TryEnqueue(delegate
+							{
+								lyricFixResults = results;
+								PublishLyricFix(results.Count > 0 ? "results" : "none");
+							});
+						}
+						catch (Exception)
+						{
+							queue.TryEnqueue(delegate { PublishLyricFix("error"); });
+						}
+					});
+				}
+				break;
+			}
+			case "lyrics.fix.pick":
+			{
+				double? pickArg = m.Arg;
+				if (pickArg.HasValue && model.Track != null)
+				{
+					int pickIndex = (int)pickArg.GetValueOrDefault();
+					if (pickIndex >= 0 && pickIndex < lyricFixResults.Count && lyricFixFor == LyricsFeed.KeyOf(model.Track))
+					{
+						lyrics.PinFor(model.Track, lyricFixResults[pickIndex]);
+					}
+					PublishLyricFix("picked");
+				}
+				break;
+			}
+			case "lyrics.fix.clear":
+				if (model.Track != null)
+				{
+					lyrics.ClearPinFor(model.Track);
+				}
+				PublishLyricFix("none");
 				break;
 			case "next":
 				Skip(forward: true);
@@ -3792,6 +3870,21 @@ internal sealed class App
 				lockLyrics.Song = LyricsFeed.KeyOf(model.Track);
 			}
 		});
+	}
+
+	private void PublishLyricFix(string state)
+	{
+		try
+		{
+			settings.Other ??= new Dictionary<string, JsonElement>();
+			settings.Other["lyricFixState"] = JsonSerializer.SerializeToElement(state);
+			settings.Other["lyricFixFor"] = JsonSerializer.SerializeToElement(lyricFixFor);
+			settings.Other["lyricFixResults"] = JsonSerializer.SerializeToElement(string.Join("\n", lyricFixResults.Select((LyricsLookup.Candidate c) => $"{c.TrackName}|{c.ArtistName}|{c.AlbumName}|{(int)Math.Round(c.Duration)}|{(c.Synced ? 1 : 0)}")));
+		}
+		catch (Exception)
+		{
+		}
+		ui?.Publish();
 	}
 
 	private void PlayPause()

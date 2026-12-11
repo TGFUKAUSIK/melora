@@ -75,6 +75,9 @@ internal sealed class LockLyricsFeed : ILockLyrics
 		IReadOnlyList<LyricWord> words = current.Words;
 		double position2 = position + LyricsOffset.ForKey(s, Song);
 		LyricsStatus status = current.Status;
-		return new LyricsFrame(LyricsScene.From(s, words, position2, art, 0.0, 0.5, null, status), playing);
+		return new LyricsFrame(LyricsScene.From(s, words, position2, art, 0.0, 0.5, null, status) with
+		{
+			Translations = current.Translations
+		}, playing);
 	}
 }

@@ -283,11 +283,29 @@ public sealed partial class LyricsEngine : IDisposable
 
 	private const int CoverSide = 1600;
 
-	private static readonly float[] TextBuckets = new float[4] { 96f, 192f, 384f, 640f };
+	// Finer steps than the old 96/192/384/640: a ~200px word used to render (and
+	// blur, and upload) a 384px texture - 4x the pixels it needed, on the stage
+	// thread, at the word's onset. Each bucket still oversamples its users.
+	private static readonly float[] TextBuckets = new float[6] { 96f, 160f, 224f, 320f, 448f, 640f };
 
 	private static readonly float[] SymbolBuckets = new float[3] { 96f, 192f, 384f };
 
-	private int makeLeft = int.MaxValue;
+	// Glyph creation runs on a worker thread (rasterize + blur are CPU work that
+	// used to block the stage thread at word onsets). The stage thread only
+	// uploads finished glyph data and evicts; see Cached/UploadGlyph.
+	private sealed record GlyphData(byte[] Rgba, int Width, int Height, float Pad, Vector2 Size, float FontSize, long CoverageTicks, long BlurTicks);
+
+	private readonly object glyphGate = new object();
+
+	private readonly Dictionary<string, GlyphData> glyphReady = new Dictionary<string, GlyphData>();
+
+	private readonly HashSet<string> glyphPending = new HashSet<string>();
+
+	private readonly System.Collections.Concurrent.BlockingCollection<(string Key, Func<ID2D1DeviceContext, GlyphData?> Make)> glyphJobs = new System.Collections.Concurrent.BlockingCollection<(string, Func<ID2D1DeviceContext, GlyphData?>)>();
+
+	private readonly Thread glyphWorker;
+
+	private volatile bool glyphDisposed;
 
 	private (double start, int count, StarMap map)? starMap;
 
@@ -342,6 +360,12 @@ public sealed partial class LyricsEngine : IDisposable
 		}
 		dc = d2d.CreateDeviceContext(DeviceContextOptions.None);
 		dc.TextAntialiasMode = Vortice.Direct2D1.TextAntialiasMode.Grayscale;
+		glyphWorker = new Thread(GlyphWorkerMain)
+		{
+			IsBackground = true,
+			Name = "Melora glyphs"
+		};
+		glyphWorker.Start();
 		dwrite = DWrite.DWriteCreateFactory<IDWriteFactory>();
 		ownFonts = fonts == null;
 		this.fonts = fonts ?? new Fonts(dwrite);
@@ -656,12 +680,12 @@ public sealed partial class LyricsEngine : IDisposable
 	internal Glyph? TextGlyph(string text, Face face, float pixels)
 	{
 		float bucket = Bucket(TextBuckets, pixels);
-		return Cached($"{face}{bucket}|{text}", delegate
+		return Cached($"{face}{bucket}|{text}", delegate(ID2D1DeviceContext rasterDc)
 		{
 			IDWriteTextLayout layout = Layout(text, bucket, face);
 			try
 			{
-				return MakeGlyph(Measure(layout), bucket, delegate(ID2D1DeviceContext ctx, Vector2 at, ID2D1Brush brush)
+				return MakeGlyphData(rasterDc, Measure(layout), bucket, delegate(ID2D1DeviceContext ctx, Vector2 at, ID2D1Brush brush)
 				{
 					ctx.DrawTextLayout(at, layout, brush, DrawTextOptions.None);
 				});
@@ -679,21 +703,21 @@ public sealed partial class LyricsEngine : IDisposable
 	internal Glyph? SymbolGlyph(string name, float pixels)
 	{
 		float bucket = Bucket(SymbolBuckets, pixels);
-		return Cached($"s{bucket}|{name}", delegate
+		return Cached($"s{bucket}|{name}", delegate(ID2D1DeviceContext rasterDc)
 		{
 			if (name == "sparkle")
 			{
-				return Sparkle(bucket);
+				return SparkleData(rasterDc, bucket);
 			}
 			if (!WordPictureGlyphs.Map.TryGetValue(name, out var value))
 			{
-				return (Glyph?)null;
+				return (GlyphData?)null;
 			}
 			using IDWriteTextFormat format = fonts.IconFormat(bucket * 0.8f * 1.15f, value.Filled);
 			IDWriteTextLayout layout = fonts.Layout(value.Text, format, 100000f, bucket * 4f);
 			try
 			{
-				return MakeGlyph(Measure(layout), bucket, delegate(ID2D1DeviceContext ctx, Vector2 at, ID2D1Brush brush)
+				return MakeGlyphData(rasterDc, Measure(layout), bucket, delegate(ID2D1DeviceContext ctx, Vector2 at, ID2D1Brush brush)
 				{
 					ctx.DrawTextLayout(at, layout, brush, DrawTextOptions.None);
 				});
@@ -708,10 +732,10 @@ public sealed partial class LyricsEngine : IDisposable
 		});
 	}
 
-	private Glyph? Sparkle(float bucket)
+	private GlyphData? SparkleData(ID2D1DeviceContext rasterDc, float bucket)
 	{
 		float side = bucket * 0.8f * 1.05f;
-		return MakeGlyph(new Vector2(side, side), bucket, delegate(ID2D1DeviceContext ctx, Vector2 at, ID2D1Brush brush)
+		return MakeGlyphData(rasterDc, new Vector2(side, side), bucket, delegate(ID2D1DeviceContext ctx, Vector2 at, ID2D1Brush brush)
 		{
 			Vector2 vector = at + new Vector2(side / 2f, side / 2f);
 			float num = side / 2f;
@@ -745,46 +769,147 @@ public sealed partial class LyricsEngine : IDisposable
 		});
 	}
 
-	private Glyph? Cached(string key, Func<Glyph?> make)
+	private void GlyphWorkerMain()
 	{
-		if (glyphs.TryGetValue(key, out Glyph value))
+		ID2D1Device? device = null;
+		ID2D1DeviceContext? ctx = null;
+		try
 		{
-			List<string> list = glyphOrder;
-			if (list[list.Count - 1] != key)
+			D3D11.D3D11CreateDevice(IntPtr.Zero, DriverType.Warp, DeviceCreationFlags.BgraSupport, new Vortice.Direct3D.FeatureLevel[1] { Vortice.Direct3D.FeatureLevel.Level_11_0 }, out ID3D11Device warpD3d, out ID3D11DeviceContext warpContext).CheckError();
+			using (IDXGIDevice warpDxgi = warpD3d.QueryInterface<IDXGIDevice>())
 			{
-				glyphOrder.Remove(key);
-				glyphOrder.Add(key);
+				device = d2dFactory.CreateDevice(warpDxgi);
 			}
-			return value;
+			warpContext.Dispose();
+			warpD3d.Dispose();
+			ctx = device.CreateDeviceContext(DeviceContextOptions.None);
+			ctx.TextAntialiasMode = Vortice.Direct2D1.TextAntialiasMode.Grayscale;
+			foreach ((string key, Func<ID2D1DeviceContext, GlyphData?> make) in glyphJobs.GetConsumingEnumerable())
+			{
+				GlyphData? data = null;
+				try
+				{
+					data = make(ctx);
+				}
+				catch (Exception)
+				{
+				}
+				lock (glyphGate)
+				{
+					glyphPending.Remove(key);
+					if (data != null && !glyphDisposed)
+					{
+						glyphReady[key] = data;
+					}
+				}
+			}
 		}
-		if (makeLeft <= 0)
+		catch (Exception)
+		{
+		}
+		finally
+		{
+			ctx?.Dispose();
+			device?.Dispose();
+		}
+	}
+
+	private Glyph? Cached(string key, Func<ID2D1DeviceContext, GlyphData?> make)
+	{
+		GlyphData? ready = null;
+		lock (glyphGate)
+		{
+			if (glyphs.TryGetValue(key, out Glyph value))
+			{
+				List<string> list = glyphOrder;
+				if (list[list.Count - 1] != key)
+				{
+					glyphOrder.Remove(key);
+					glyphOrder.Add(key);
+				}
+				return value;
+			}
+			if (glyphDisposed)
+			{
+				return null;
+			}
+			if (glyphReady.TryGetValue(key, out GlyphData data))
+			{
+				glyphReady.Remove(key);
+				ready = data;
+			}
+			else
+			{
+				if (!glyphPending.Contains(key))
+				{
+					glyphPending.Add(key);
+					try
+					{
+						glyphJobs.Add((key, make));
+					}
+					catch (InvalidOperationException)
+					{
+						glyphPending.Remove(key);
+					}
+				}
+				return null;
+			}
+		}
+		Glyph? glyph;
+		try
+		{
+			glyph = UploadGlyph(ready);
+		}
+		catch (Exception)
 		{
 			return null;
 		}
-		Glyph glyph = make();
 		if (glyph == null)
 		{
 			return null;
 		}
-		makeLeft--;
-		glyphs[key] = glyph;
-		glyphOrder.Add(key);
-		if (glyphOrder.Count > 40)
+		lock (glyphGate)
 		{
-			string key2 = glyphOrder[0];
-			glyphOrder.RemoveAt(0);
-			if (glyphs.Remove(key2, out Glyph value2))
+			if (glyphDisposed)
 			{
-				needsMips.Remove(value2.view);
-				value2.Dispose();
+				glyph.Dispose();
+				return null;
+			}
+			glyphs[key] = glyph;
+			glyphOrder.Add(key);
+			if (glyphOrder.Count > 128)
+			{
+				string key2 = glyphOrder[0];
+				glyphOrder.RemoveAt(0);
+				if (glyphs.Remove(key2, out Glyph value2))
+				{
+					needsMips.Remove(value2.view);
+					value2.Dispose();
+				}
 			}
 		}
 		return glyph;
 	}
 
-	private Glyph? MakeGlyph(Vector2 size, float fontSize, Action<ID2D1DeviceContext, Vector2, ID2D1Brush> draw)
+	// Env-gated MakeGlyph segment timing (MELORA_GLYPH_TIMING=1): totals are
+	// logged once at Dispose to find where glyph creation time actually goes.
+	private readonly bool glyphTiming = Environment.GetEnvironmentVariable("MELORA_GLYPH_TIMING") != null;
+
+	private long glyphCoverageTicks;
+
+	private long glyphBlurTicks;
+
+	private long glyphUploadTicks;
+
+	private long glyphMaxTicks;
+
+	private int glyphMade;
+
+	private GlyphData? MakeGlyphData(ID2D1DeviceContext rasterDc, Vector2 size, float fontSize, Action<ID2D1DeviceContext, Vector2, ID2D1Brush> draw)
 	{
-		float pad = MathF.Ceiling(fontSize * 0.24f);
+		long gt0 = glyphTiming ? Stopwatch.GetTimestamp() : 0;
+		long gt2 = 0;
+		float pad = MathF.Ceiling(fontSize * 0.15f);
 		int num = (int)(MathF.Ceiling(size.X) + pad * 2f);
 		int num2 = (int)(MathF.Ceiling(size.Y) + pad * 2f);
 		if (num >= 8192 || num2 >= 8192 || num <= 0 || num2 <= 0)
@@ -792,14 +917,14 @@ public sealed partial class LyricsEngine : IDisposable
 			return null;
 		}
 		int num3 = num * num2;
-		byte[] array = Coverage(num, num2, delegate(ID2D1DeviceContext ctx)
+		byte[] array = Coverage(rasterDc, num, num2, delegate(ID2D1DeviceContext ctx)
 		{
 			using ID2D1SolidColorBrush arg = ctx.CreateSolidColorBrush(new Color4(1f, 1f, 1f));
 			draw(ctx, new Vector2(pad, pad), arg);
 		});
+		long gt1 = glyphTiming ? Stopwatch.GetTimestamp() : 0;
 		float[] array2 = ArrayPool<float>.Shared.Rent(num3);
-		byte[] array3 = ArrayPool<byte>.Shared.Rent(num3 * 4);
-		ID3D11Texture2D iD3D11Texture2D;
+		byte[] array3 = new byte[num3 * 4];
 		try
 		{
 			for (int num4 = 0; num4 < num3; num4++)
@@ -808,10 +933,15 @@ public sealed partial class LyricsEngine : IDisposable
 			}
 			float num5 = fontSize * 0.16f / 2f;
 			int num6 = Math.Max(1, (int)MathF.Round(MathF.Sqrt(12f * num5 * num5 / 3f + 1f)));
-			for (int num7 = 0; num7 < 3; num7++)
+			// Two passes read as smooth as three at word scale and cost a third
+			// less; very large glyphs get one. (Blur measured ~9ms of the ~14ms
+			// per-glyph creation cost before this.)
+			int blurPasses = (num3 > 600000) ? 1 : 2;
+			for (int num7 = 0; num7 < blurPasses; num7++)
 			{
 				BoxBlur(array2, num, num2, num6 | 1);
 			}
+			gt2 = glyphTiming ? Stopwatch.GetTimestamp() : 0;
 			for (int num8 = 0; num8 < num3; num8++)
 			{
 				float num9 = (float)(int)array[num8] / 255f;
@@ -821,33 +951,50 @@ public sealed partial class LyricsEngine : IDisposable
 				array3[num8 * 4 + 2] = byte.MaxValue;
 				array3[num8 * 4 + 3] = byte.MaxValue;
 			}
-			iD3D11Texture2D = device.CreateTexture2D(new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)num, (uint)num2, 1u, 0u, BindFlags.ShaderResource | BindFlags.RenderTarget, ResourceUsage.Default, CpuAccessFlags.None, 1u, 0u, ResourceOptionFlags.GenerateMips));
-			context.UpdateSubresource(array3, iD3D11Texture2D, 0u, (uint)(num * 4));
+			// Texture creation + upload happen on the stage thread (UploadGlyph);
+			// this worker half is rasterize + blur only.
 		}
 		finally
 		{
 			ArrayPool<byte>.Shared.Return(array);
 			ArrayPool<float>.Shared.Return(array2);
-			ArrayPool<byte>.Shared.Return(array3);
 		}
-		ID3D11ShaderResourceView iD3D11ShaderResourceView = device.CreateShaderResourceView(iD3D11Texture2D);
-		needsMips.Add(iD3D11ShaderResourceView);
-		float num11 = num;
-		float num12 = num2;
-		return new Glyph(iD3D11Texture2D, iD3D11ShaderResourceView, new Vector2(num11 / fontSize / 2f, num12 / fontSize / 2f), new Vector4(pad / num11, pad / num12, size.X / num11, size.Y / num12));
+		return new GlyphData(array3, num, num2, pad, size, fontSize, glyphTiming ? gt1 - gt0 : 0, glyphTiming ? gt2 - gt1 : 0);
 	}
 
-	private unsafe byte[] Coverage(int width, int height, Action<ID2D1DeviceContext> draw)
+	private Glyph? UploadGlyph(GlyphData data)
 	{
+		long u0 = glyphTiming ? Stopwatch.GetTimestamp() : 0;
+		ID3D11Texture2D texture = device.CreateTexture2D(new Texture2DDescription(Format.R8G8B8A8_UNorm, (uint)data.Width, (uint)data.Height, 1u, 0u, BindFlags.ShaderResource | BindFlags.RenderTarget, ResourceUsage.Default, CpuAccessFlags.None, 1u, 0u, ResourceOptionFlags.GenerateMips));
+		context.UpdateSubresource(data.Rgba, texture, 0u, (uint)(data.Width * 4));
+		ID3D11ShaderResourceView view = device.CreateShaderResourceView(texture);
+		needsMips.Add(view);
+		if (glyphTiming)
+		{
+			long u1 = Stopwatch.GetTimestamp();
+			glyphCoverageTicks += data.CoverageTicks;
+			glyphBlurTicks += data.BlurTicks;
+			glyphUploadTicks += u1 - u0;
+			glyphMade++;
+			glyphMaxTicks = Math.Max(glyphMaxTicks, data.CoverageTicks + data.BlurTicks + (u1 - u0));
+		}
+		return new Glyph(texture, view, new Vector2(data.Width / data.FontSize / 2f, data.Height / data.FontSize / 2f), new Vector4(data.Pad / data.Width, data.Pad / data.Height, data.Size.X / data.Width, data.Size.Y / data.Height));
+	}
+
+	private unsafe byte[] Coverage(ID2D1DeviceContext rasterDc, int width, int height, Action<ID2D1DeviceContext> draw)
+	{
+		// Rasterize on the caller's WARP (software) context - the glyph worker's:
+		// the copy+Map below then touches only CPU memory. On the hardware context
+		// the same steps drained the whole GPU pipeline behind the stage.
 		PixelFormat pixelFormat = new PixelFormat(Format.B8G8R8A8_UNorm, Vortice.DCommon.AlphaMode.Premultiplied);
-		using ID2D1Bitmap1 iD2D1Bitmap = dc.CreateBitmap(new SizeI(width, height), IntPtr.Zero, 0u, new BitmapProperties1(pixelFormat, 96f, 96f, BitmapOptions.Target | BitmapOptions.CannotDraw));
-		using ID2D1Bitmap1 iD2D1Bitmap2 = dc.CreateBitmap(new SizeI(width, height), IntPtr.Zero, 0u, new BitmapProperties1(pixelFormat, 96f, 96f, BitmapOptions.CannotDraw | BitmapOptions.CpuRead));
-		dc.Target = iD2D1Bitmap;
-		dc.BeginDraw();
-		dc.Clear(new Color4(0f, 0f, 0f, 0f));
-		draw(dc);
-		dc.EndDraw();
-		dc.Target = null;
+		using ID2D1Bitmap1 iD2D1Bitmap = rasterDc.CreateBitmap(new SizeI(width, height), IntPtr.Zero, 0u, new BitmapProperties1(pixelFormat, 96f, 96f, BitmapOptions.Target | BitmapOptions.CannotDraw));
+		using ID2D1Bitmap1 iD2D1Bitmap2 = rasterDc.CreateBitmap(new SizeI(width, height), IntPtr.Zero, 0u, new BitmapProperties1(pixelFormat, 96f, 96f, BitmapOptions.CannotDraw | BitmapOptions.CpuRead));
+		rasterDc.Target = iD2D1Bitmap;
+		rasterDc.BeginDraw();
+		rasterDc.Clear(new Color4(0f, 0f, 0f, 0f));
+		draw(rasterDc);
+		rasterDc.EndDraw();
+		rasterDc.Target = null;
 		iD2D1Bitmap2.CopyFromBitmap(iD2D1Bitmap);
 		MappedRectangle mappedRectangle = iD2D1Bitmap2.Map(MapOptions.Read);
 		byte[] array = ArrayPool<byte>.Shared.Rent(width * height);
@@ -1174,6 +1321,12 @@ public sealed partial class LyricsEngine : IDisposable
 		float num5 = (float)Math.Max(wordClock.SinceStart, 0.0);
 		bool flag4 = MathF.Max(vector.X, MathF.Max(vector.Y, vector.Z)) - MathF.Min(vector.X, MathF.Min(vector.Y, vector.Z)) > 0.14f;
 		bool flag5 = flag3 && wordClock.Index >= 0 && (wordClock.Index == 0 || words[wordClock.Index].Line != words[wordClock.Index - 1].Line);
+		string? currentTranslation = null;
+		if (scene.Translations != null && wordClock.Index >= 0 && scene.Translations.TryGetValue(wordClock.LineOf(wordClock.Index).Start, out string? translation) && !string.IsNullOrWhiteSpace(translation))
+		{
+			currentTranslation = translation;
+		}
+		float yLift = (currentTranslation != null) ? num3 * 0.34f : 0f;
 		for (int i = num; i <= num2; i++)
 		{
 			LyricWord word = words[i];
@@ -1216,7 +1369,7 @@ public sealed partial class LyricsEngine : IDisposable
 			float num15 = (1f - num14 * num8) * num13;
 			float num16 = height * (flag3 ? 0.165f : 0.208f);
 			float num17 = height * (flag3 ? 0.148f : 0.208f);
-			float y = height * (float)scene.Centre + ((num6 < 0f) ? (num6 * num16) : (num6 * num17));
+			float y = height * (float)scene.Centre + ((num6 < 0f) ? (num6 * num16) : (num6 * num17)) - yLift;
 			float size = num3 * num15;
 			float num18 = ((!flag6) ? ((Seeded(word.Id, 3) - 0.5f) * 2f * width * scene.Scatter * (0.14f + 0.08f * num8)) : 0f);
 			float tilt = (Seeded(word.Id, 1) - 0.5f) * 2f * scene.Tilt * 0.1f;
@@ -1273,6 +1426,25 @@ public sealed partial class LyricsEngine : IDisposable
 							Angle = tilt + swing
 						});
 					}
+				}
+			}
+		}
+
+		// Translated second line under the current word (stack lifted above when
+		// present), fading out as the line ends so it never fights the next line.
+		if (currentTranslation != null && wordClock.Index >= 0)
+		{
+			int lineEndIndex = wordClock.LineOf(wordClock.Index).End - 1;
+			double lineEnd = (lineEndIndex >= wordClock.Index) ? words[lineEndIndex].End : position;
+			float endFade = Math.Clamp((float)((lineEnd - position) / 0.4), 0f, 1f);
+			float translationAlpha = (float)wordClock.Shown(wordClock.Index) * 0.55f * endFade * weight;
+			if (translationAlpha > 0.01f)
+			{
+				float translationSize = num3 * 0.30f;
+				Glyph? translationGlyph = TextGlyph(currentTranslation, Face.Word, translationSize);
+				if (translationGlyph != null)
+				{
+					output.Add(Plain(translationGlyph, new Vector2(width / 2f, height * (float)scene.Centre + num3 * 0.62f), translationSize, Mix(vector, b, 0.45f), translationAlpha, 0f, shadow * 0.5f));
 				}
 			}
 		}
@@ -1745,7 +1917,10 @@ public sealed partial class LyricsEngine : IDisposable
 		WordClock wordClock = new WordClock(scene.Words, scene.Position);
 		bool flag = scene.Words.Count > 0 && wordClock.Index >= 0 && wordClock.SinceStart < 0.26;
 		bool flag2 = scene.Style.UsesEngine();
-		List<Draw> list = Layout(scene, w, h, (!flag) ? 1 : 9);
+		// The near-word-start trail samples the lookback 9x at low rates; at high
+		// refresh rates consecutive presented frames already smear temporally, so
+		// fewer samples keep the same look without missing deadlines.
+		List<Draw> list = Layout(scene, w, h, (!flag) ? 1 : (step <= 1f / 120f ? 3 : (step <= 1f / 90f ? 5 : 9)));
 		bool flag3 = state.Previous != null;
 		LyricsBackdrop backdrop;
 		if (!flag3)
@@ -1930,37 +2105,28 @@ public sealed partial class LyricsEngine : IDisposable
 			return;
 		}
 		WordClock wordClock = new WordClock(scene.Words, scene.Position);
-		try
+		// Glyph creation itself now happens on the worker thread; this just queues
+		// requests for the next words (and uploads any already finished) within
+		// the deadline, so warming never blocks the stage past its frame.
+		for (int i = 1; i <= 6; i++)
 		{
-			for (int i = 1; i <= 3; i++)
+			int num = wordClock.Index + i;
+			if (num < 0 || num >= scene.Words.Count)
 			{
-				int num = wordClock.Index + i;
-				if (num < 0 || num >= scene.Words.Count)
-				{
-					break;
-				}
-				double[] moments = Moments;
-				foreach (double num2 in moments)
-				{
-					do
-					{
-						if (Stopwatch.GetTimestamp() >= until)
-						{
-							return;
-						}
-						makeLeft = 1;
-						Layout(scene with
-						{
-							Position = scene.Words[num].Start + num2
-						}, width, height, 1);
-					}
-					while (makeLeft == 0);
-				}
+				break;
 			}
-		}
-		finally
-		{
-			makeLeft = int.MaxValue;
+			double[] moments = Moments;
+			foreach (double num2 in moments)
+			{
+				if (Stopwatch.GetTimestamp() >= until)
+				{
+					return;
+				}
+				Layout(scene with
+				{
+					Position = scene.Words[num].Start + num2
+				}, width, height, 1);
+			}
 		}
 	}
 
@@ -1983,6 +2149,30 @@ public sealed partial class LyricsEngine : IDisposable
 
 	public void Dispose()
 	{
+		lock (glyphGate)
+		{
+			glyphDisposed = true;
+		}
+		try
+		{
+			glyphJobs.CompleteAdding();
+		}
+		catch (Exception)
+		{
+		}
+		try
+		{
+			glyphWorker.Join(2000);
+		}
+		catch (Exception)
+		{
+		}
+		glyphJobs.Dispose();
+		if (glyphTiming && glyphMade > 0)
+		{
+			double f = 1000.0 / (double)Stopwatch.Frequency;
+			Log.Info($"glyph timing: made={glyphMade} coverage avg={glyphCoverageTicks * f / glyphMade:F2}ms blur avg={glyphBlurTicks * f / glyphMade:F2}ms upload avg={glyphUploadTicks * f / glyphMade:F2}ms max={glyphMaxTicks * f:F2}ms");
+		}
 		foreach (Glyph value in glyphs.Values)
 		{
 			value.Dispose();

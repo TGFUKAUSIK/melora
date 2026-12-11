@@ -158,6 +158,60 @@ public sealed class LyricsLookup
 		}
 	}
 
+	public sealed record Candidate(string TrackName, string ArtistName, string AlbumName, double Duration, bool Synced);
+
+	/// <summary>
+	/// Search candidates for the wrong-lyrics picker: the same search queries the
+	/// fallback path uses, returned as metadata (no lyrics downloaded yet).
+	/// </summary>
+	public async Task<IReadOnlyList<Candidate>> SearchAsync(string title, string artist, CancellationToken cancel = default(CancellationToken))
+	{
+		string host = Hosts[0];
+		string cleanedTitle = CleanTitle(title);
+		string leadArtist = MainArtist(artist);
+		Dictionary<string, string>[] queries = new Dictionary<string, string>[2]
+		{
+			new Dictionary<string, string> { ["track_name"] = cleanedTitle, ["artist_name"] = leadArtist },
+			new Dictionary<string, string> { ["q"] = cleanedTitle + " " + leadArtist }
+		};
+		foreach (Dictionary<string, string> query in queries)
+		{
+			Reply reply = await Ask(Request(host, "search", query), JsonValueKind.Array, cancel);
+			if (reply.Answer != Answer.Found)
+			{
+				continue;
+			}
+			List<Candidate> candidates = new List<Candidate>();
+			foreach (JsonElement item in reply.Json.EnumerateArray())
+			{
+				if (item.ValueKind != JsonValueKind.Object)
+				{
+					continue;
+				}
+				double duration = 0.0;
+				if (item.TryGetProperty("duration", out var durationElement) && durationElement.ValueKind == JsonValueKind.Number)
+				{
+					durationElement.TryGetDouble(out duration);
+				}
+				candidates.Add(new Candidate(
+					Text(item, "trackName") ?? "",
+					Text(item, "artistName") ?? "",
+					Text(item, "albumName") ?? "",
+					duration,
+					!string.IsNullOrEmpty(Text(item, "syncedLyrics"))));
+				if (candidates.Count >= 8)
+				{
+					break;
+				}
+			}
+			if (candidates.Count > 0)
+			{
+				return candidates;
+			}
+		}
+		return Array.Empty<Candidate>();
+	}
+
 	private async Task<Result> Hedge(Task<Result> first, string host, string title, string artist, double duration, CancellationToken cancel)
 	{
 		Task wait = sleep(HedgeWait, cancel);

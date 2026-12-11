@@ -311,10 +311,16 @@ internal sealed class DesktopSceneController : IDisposable
 
 	public Action? Attached { get; set; }
 
+	private bool excludedNow;
+
 	private bool Seen
 	{
 		get
 		{
+			if (excludedNow)
+			{
+				return false;
+			}
 			if (!covered.Covered)
 			{
 				return !underLock;
@@ -1915,7 +1921,44 @@ internal sealed class DesktopSceneController : IDisposable
 
 	private void Refresh()
 	{
+		excludedNow = ForegroundExcluded();
+		words?.SetShown(Seen);
 		Layout(null);
+	}
+
+	private bool ForegroundExcluded()
+	{
+		string[] excluded = settingsNow?.ExcludedApps ?? Array.Empty<string>();
+		if (excluded.Length == 0)
+		{
+			return false;
+		}
+		try
+		{
+			nint hwnd = Native.GetForegroundWindow();
+			if (hwnd == 0)
+			{
+				return false;
+			}
+			Native.GetWindowThreadProcessId(hwnd, out int pid);
+			if (pid == 0 || pid == Environment.ProcessId)
+			{
+				return false;
+			}
+			using System.Diagnostics.Process proc = System.Diagnostics.Process.GetProcessById((int)pid);
+			string name = proc.ProcessName;
+			foreach (string app in excluded)
+			{
+				if (string.Equals(app, name, StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
+				}
+			}
+		}
+		catch (Exception)
+		{
+		}
+		return false;
 	}
 
 	private void ToggleLyrics()

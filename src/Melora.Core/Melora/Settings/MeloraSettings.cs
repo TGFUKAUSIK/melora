@@ -260,6 +260,60 @@ public sealed class MeloraSettings
 
 	public const double LyricsSyncMax = 0.8;
 
+	// Feature toggles that live in extension data (host-merged in App's settings
+	// handler), so they need no schema migration: reduce-motion, translation,
+	// and the per-app desktop-words exclusion list.
+	[JsonIgnore]
+	public bool ReduceMotion => OtherFlag("reduceMotion");
+
+	[JsonIgnore]
+	public bool TranslateLyrics => OtherFlag("translateLyrics");
+
+	[JsonIgnore]
+	public string TranslateLang => OtherTextValue("translateLang", "en");
+
+	[JsonIgnore]
+	public string[] ExcludedApps
+	{
+		get
+		{
+			string text = OtherTextValue("excludedApps", "");
+			if (text.Length == 0)
+			{
+				return Array.Empty<string>();
+			}
+			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			List<string> apps = new List<string>();
+			foreach (string part in text.Split(new char[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+			{
+				string name = part.Trim();
+				if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+				{
+					name = name.Substring(0, name.Length - 4);
+				}
+				if (name.Length > 0 && seen.Add(name))
+				{
+					apps.Add(name);
+				}
+			}
+			return apps.ToArray();
+		}
+	}
+
+	private bool OtherFlag(string key)
+	{
+		return Other != null && Other.TryGetValue(key, out var value) && value.ValueKind == JsonValueKind.True;
+	}
+
+	private string OtherTextValue(string key, string fallback)
+	{
+		if (Other != null && Other.TryGetValue(key, out var value) && value.ValueKind == JsonValueKind.String)
+		{
+			return value.GetString() ?? fallback;
+		}
+		return fallback;
+	}
+
 	[JsonPropertyName("lyricsCoverInWords")]
 	public bool LyricsCoverInWords { get; set; }
 

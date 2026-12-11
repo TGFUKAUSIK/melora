@@ -41,6 +41,7 @@ internal sealed class JamService : IDisposable
 		public required NetworkStream Stream;
 		public SemaphoreSlim SendLock = new SemaphoreSlim(1, 1);
 		public string Name = "";
+		public JamMessage? LastState;
 	}
 
 	private readonly DispatcherQueue queue;
@@ -80,6 +81,8 @@ internal sealed class JamService : IDisposable
 
 	private readonly List<JamTrack> queueItems = new List<JamTrack>();
 	private int queueIndex = -1;
+	private readonly HashSet<Peer> votes = new HashSet<Peer>();
+	private string leaderName = "";
 
 	public JamService(DispatcherQueue queue, Func<Local> local, Action togglePlayPause, Action<double> seek, Func<MeloraSettings> settings, Action publish)
 	{
@@ -230,8 +233,43 @@ internal sealed class JamService : IDisposable
 			return;
 		}
 		queueIndex = Math.Min(queueIndex + 1, queueItems.Count - 1);
+		votes.Clear();
 		BroadcastQueue();
 		PublishJam();
+	}
+
+	public void Vote()
+	{
+		if (joining)
+		{
+			_ = SendToClientAsync(new JamMessage { T = "vote" });
+		}
+	}
+
+	private void HandlePeerMessage(Peer peer, JamMessage msg)
+	{
+		if (msg.T == "state")
+		{
+			peer.LastState = msg;
+			PublishJam();
+		}
+		else if (msg.T == "vote")
+		{
+			votes.Add(peer);
+			List<Peer> snapshot;
+			lock (peers)
+			{
+				snapshot = new List<Peer>(peers);
+			}
+			if (snapshot.Count > 0 && votes.Count >= snapshot.Count && queueItems.Count > 0 && queueIndex < queueItems.Count - 1)
+			{
+				QueueNext();
+			}
+			else
+			{
+				PublishJam();
+			}
+		}
 	}
 
 	private void Poll()
@@ -250,6 +288,10 @@ internal sealed class JamService : IDisposable
 			bool heartbeat = now.Playing && nowTick - lastSentTick >= 2000;
 			if (changed || heartbeat)
 			{
+				if (key != lastSentKey)
+				{
+					votes.Clear();
+				}
 				lastSentKey = key;
 				lastSentPlaying = now.Playing;
 				lastSentTick = nowTick;
@@ -403,6 +445,9 @@ internal sealed class JamService : IDisposable
 				{
 					break;
 				}
+				Peer capturedPeer = peer;
+				JamMessage capturedMsg = msg;
+				Enqueue(delegate { HandlePeerMessage(capturedPeer, capturedMsg); });
 			}
 		}
 		catch (Exception)
@@ -549,6 +594,7 @@ internal sealed class JamService : IDisposable
 		switch (msg.T)
 		{
 		case "welcome":
+			leaderName = msg.Name ?? "Host";
 			SetStatus(Strings.Get("Jam.Joined"));
 			break;
 		case "state":
@@ -665,11 +711,68 @@ internal sealed class JamService : IDisposable
 			}
 			current.Other["jamQueue"] = JsonSerializer.SerializeToElement(sb.ToString());
 			current.Other["jamQueueIndex"] = JsonSerializer.SerializeToElement(queueIndex);
+			current.Other["jamMembers"] = JsonSerializer.SerializeToElement(MembersText());
+			current.Other["jamVotes"] = JsonSerializer.SerializeToElement(votes.Count);
 		}
 		catch (Exception)
 		{
 		}
 		publish();
+	}
+
+	private string MembersText()
+	{
+		StringBuilder sb = new StringBuilder();
+		if (hosting)
+		{
+			sb.Append(Environment.MachineName).Append(" (host)");
+			Local? now = null;
+			try
+			{
+				now = local();
+			}
+			catch (Exception)
+			{
+			}
+			List<Peer> snapshot;
+			lock (peers)
+			{
+				snapshot = new List<Peer>(peers);
+			}
+			foreach (Peer peer in snapshot)
+			{
+				sb.Append('\n').Append(peer.Name.Length > 0 ? peer.Name : "Someone").Append(PeerSuffix(peer, now));
+			}
+		}
+		else if (joining)
+		{
+			sb.Append(leaderName.Length > 0 ? leaderName : "Host").Append(" (host)\n").Append(Environment.MachineName).Append(" (you)");
+		}
+		return sb.ToString();
+	}
+
+	private string PeerSuffix(Peer peer, Local? now)
+	{
+		JamMessage? state = peer.LastState;
+		if (state == null || state.Track == null)
+		{
+			return " · " + Strings.Get("Jam.PeerConnecting");
+		}
+		if (now == null)
+		{
+			return "";
+		}
+		if (JamSync.KeyOf(state.Track.Title, state.Track.Artist) != JamSync.KeyOf(now.Title, now.Artist))
+		{
+			return " · " + Strings.Format("Jam.Needs", state.Track.Title);
+		}
+		if (state.Playing != now.Playing)
+		{
+			return " · " + Strings.Get("Jam.PausedPeer");
+		}
+		double remotePosition = state.Position + (state.Playing ? Math.Max(0.0, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - state.SentAt) / 1000.0) : 0.0);
+		double drift = Math.Abs(remotePosition - now.Position);
+		return drift > 2.0 ? " · " + Strings.Format("Jam.DriftN", drift) : " · " + Strings.Get("Jam.InSync");
 	}
 
 	private void ClearPublished()
@@ -702,11 +805,16 @@ internal sealed class JamService : IDisposable
 		cts.Cancel();
 		try { listener?.Stop(); } catch (Exception) { }
 		try { client?.Close(); } catch (Exception) { }
-		foreach (Peer peer in peers)
+		Peer[] peerSnapshot;
+		lock (peers)
+		{
+			peerSnapshot = peers.ToArray();
+			peers.Clear();
+		}
+		foreach (Peer peer in peerSnapshot)
 		{
 			try { peer.Client.Close(); } catch (Exception) { }
 		}
-		peers.Clear();
 	}
 
 	private static string NewCode()

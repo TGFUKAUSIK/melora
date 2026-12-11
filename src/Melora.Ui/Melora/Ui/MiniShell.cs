@@ -2856,6 +2856,7 @@ public sealed class MiniShell : UserControl
 		stackPanel.Children.Add(LyricsPreviewBox());
 		stackPanel.Children.Add(Kit.Group(look, LyricsText("Style"), LyricsText("StyleCaption"), StyleChoices()));
 		stackPanel.Children.Add(Kit.Group(look, LyricsText("Timing"), LyricsText("TimingCaption"), SyncSlider()));
+		stackPanel.Children.Add(LyricsFixGroup());
 		stackPanel.Children.Add(ShownWhen(LyricsLookGroups(), () => LyricsStyleNow != LyricsStyle.Lines));
 		stackPanel.Children.Add(Kit.Group(look, LyricsText("Where"), null, SwitchRow(LyricsText("OpenOnLock"), LyricsText("OpenOnLockDetail"), "lock.fill", () => s.LyricsOpenOnLock, delegate(bool v)
 		{
@@ -3293,9 +3294,52 @@ public sealed class MiniShell : UserControl
 		return sb.ToString();
 	}
 
+	private FrameworkElement ExcludedGroup()
+	{
+		TextBox field = new TextBox
+		{
+			PlaceholderText = L("Desktop.ExcludedPlaceholder"),
+			FontSize = 12.0,
+			FontFamily = Kit.Inter,
+			BorderThickness = new Thickness(0.5),
+			BorderBrush = look.PrimaryBrush(0.08),
+			Background = look.PrimaryBrush(0.07),
+			CornerRadius = new CornerRadius(8.0),
+			Padding = new Thickness(10.0, 7.0, 10.0, 5.0),
+			MinHeight = 32.0,
+			Text = OtherText("excludedApps", "")
+		};
+		field.LostFocus += delegate
+		{
+			string value = field.Text.Trim();
+			if (value != OtherText("excludedApps", ""))
+			{
+				Change(delegate(MeloraSettings x)
+				{
+					x.Other ??= new Dictionary<string, JsonElement>();
+					x.Other["excludedApps"] = JsonSerializer.SerializeToElement(value);
+				});
+			}
+		};
+		binds.Add(delegate
+		{
+			if (field.FocusState == FocusState.Unfocused)
+			{
+				field.Text = OtherText("excludedApps", "");
+			}
+		});
+		StackPanel inner = new StackPanel
+		{
+			Padding = new Thickness(12.0, 8.0, 12.0, 8.0)
+		};
+		inner.Children.Add(field);
+		return Kit.Group(look, L("Desktop.ExcludedTitle"), L("Desktop.ExcludedDetail"), inner);
+	}
+
 	private FrameworkElement JamGroup()
 	{
 		TextBlock status = Kit.Text(OtherText("jamStatus", L("Jam.Off")), 11.0, Kit.Regular, look.Secondary, wrap: true);
+		TextBlock membersText = Kit.Text("", 11.0, Kit.Regular, look.Secondary, wrap: true);
 		TextBlock queueText = Kit.Text("", 11.0, Kit.Regular, look.Secondary, wrap: true);
 		TextBox codeField = new TextBox
 		{
@@ -3323,6 +3367,10 @@ public sealed class MiniShell : UserControl
 		{
 			Command("jam.leave");
 		}), () => OtherText("jamRole", "").Length > 0));
+		hostRow.Children.Add(ShownWhen(Kit.Button(look, L("Jam.SuggestBtn"), delegate
+		{
+			Command("jam.vote");
+		}), () => OtherText("jamRole", "") == "follower"));
 		StackPanel joinRow = new StackPanel
 		{
 			Orientation = Orientation.Horizontal,
@@ -3349,6 +3397,9 @@ public sealed class MiniShell : UserControl
 		binds.Add(delegate
 		{
 			status.Text = OtherText("jamStatus", L("Jam.Off"));
+			string members = OtherText("jamMembers", "");
+			membersText.Text = members;
+			membersText.Visibility = (members.Length > 0) ? Visibility.Visible : Visibility.Collapsed;
 			queueText.Text = JamQueueText();
 			queueRow.Visibility = (OtherText("jamRole", "") == "leader") ? Visibility.Visible : Visibility.Collapsed;
 		});
@@ -3358,6 +3409,7 @@ public sealed class MiniShell : UserControl
 			Padding = new Thickness(12.0, 8.0, 12.0, 8.0)
 		};
 		inner.Children.Add(status);
+		inner.Children.Add(membersText);
 		inner.Children.Add(hostRow);
 		inner.Children.Add(joinRow);
 		inner.Children.Add(ShownWhen(queueRow, () => OtherText("jamRole", "") == "leader"));
@@ -3368,6 +3420,90 @@ public sealed class MiniShell : UserControl
 	// Moves every lyric surface by the same lead, in seconds: the platform's
 	// clock can run ahead or behind, so the words meet the beat anyway.
 	// Added by kausik.
+	private FrameworkElement LyricsFixGroup()
+	{
+		TextBlock status = Kit.Text("", 11.0, Kit.Regular, look.Secondary, wrap: true);
+		StackPanel rows = new StackPanel
+		{
+			Spacing = 6.0
+		};
+		TextBlock[] rowTexts = new TextBlock[8];
+		StackPanel[] rowPanels = new StackPanel[8];
+		for (int i = 0; i < 8; i++)
+		{
+			TextBlock rowText = Kit.Text("", 12.0, Kit.Regular, look.Label, wrap: true);
+			StackPanel rowPanel = new StackPanel
+			{
+				Children = { (UIElement)rowText },
+				Visibility = Visibility.Collapsed
+			};
+			int captured = i;
+			Kit.Tap(rowPanel, delegate
+			{
+				Command("lyrics.fix.pick", (double)captured);
+			});
+			rowTexts[i] = rowText;
+			rowPanels[i] = rowPanel;
+			rows.Children.Add(rowPanel);
+		}
+		StackPanel inner = new StackPanel
+		{
+			Spacing = 10.0,
+			Padding = new Thickness(12.0, 8.0, 12.0, 8.0)
+		};
+		inner.Children.Add(SwitchRow(LyricsText("Translate"), LyricsText("TranslateDetail"), "globe", () => s.TranslateLyrics, delegate(bool v)
+		{
+			s.Other ??= new Dictionary<string, JsonElement>();
+			s.Other["translateLyrics"] = JsonSerializer.SerializeToElement(v);
+		}));
+		inner.Children.Add(ShownWhen(Kit.Button(look, L("LyricsFix.SearchBtn"), delegate
+		{
+			Command("lyrics.fix.search");
+		}), () => track != null));
+		inner.Children.Add(status);
+		inner.Children.Add(rows);
+		inner.Children.Add(ShownWhen(Kit.Button(look, L("LyricsFix.ClearBtn"), delegate
+		{
+			Command("lyrics.fix.clear");
+		}), () => track != null && LyricsPins.Has(s, track.Track.Title, track.Track.Artist)));
+		binds.Add(delegate
+		{
+			string state = OtherText("lyricFixState", "");
+			string forKey = OtherText("lyricFixFor", "");
+			string currentKey = (track != null) ? LyricsFeed.KeyOf(track.Track) : "";
+			bool applies = forKey.Length > 0 && forKey == currentKey;
+			status.Text = !applies ? "" : (state switch
+			{
+				"searching" => L("LyricsFix.Searching"),
+				"none" => L("LyricsFix.None"),
+				"picked" => L("LyricsFix.Picked"),
+				"error" => L("LyricsFix.Error"),
+				_ => ""
+			});
+			string[] lines = applies ? OtherText("lyricFixResults", "").Split('\n') : Array.Empty<string>();
+			for (int i = 0; i < 8; i++)
+			{
+				bool has = i < lines.Length && lines[i].Length > 0;
+				rowPanels[i].Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+				if (has)
+				{
+					string[] parts = lines[i].Split('|');
+					string title = (parts.Length > 0) ? parts[0] : "";
+					string artist = (parts.Length > 1) ? parts[1] : "";
+					string album = (parts.Length > 2) ? parts[2] : "";
+					string durText = "";
+					if (parts.Length > 3 && int.TryParse(parts[3], out int secs) && secs > 0)
+					{
+						durText = " · " + TimeSpan.FromSeconds(secs).ToString(@"m\:ss");
+					}
+					string synced = (parts.Length > 4 && parts[4] == "1") ? " · synced" : "";
+					rowTexts[i].Text = title + " — " + artist + (album.Length > 0 ? " · " + album : "") + durText + synced;
+				}
+			}
+		});
+		return Kit.Group(look, L("LyricsFix.Title"), L("LyricsFix.Caption"), inner);
+	}
+
 	private StackPanel SyncSlider()
 	{
 		double min = MeloraSettings.LyricsSyncMin;
@@ -4562,6 +4698,11 @@ public sealed class MiniShell : UserControl
 		}, null, command: true)));
 		stackPanel.Children.Add(ScreenSaverGroup());
 		stackPanel.Children.Add(PerformanceGroup());
+		stackPanel.Children.Add(Kit.Group(look, L("General.Motion"), null, SwitchRow(L("General.ReduceMotion"), L("General.ReduceMotionDetail"), "leaf.fill", () => s.ReduceMotion, delegate(bool v)
+		{
+			s.Other ??= new Dictionary<string, JsonElement>();
+			s.Other["reduceMotion"] = JsonSerializer.SerializeToElement(v);
+		})));
 		List<UIElement> list = new List<UIElement> { ShortcutRow() };
 		if (CanHideSystemVolume)
 		{
@@ -6932,6 +7073,7 @@ public sealed class MiniShell : UserControl
 			Spacing = 14.0,
 			Children = { (UIElement)DesktopPage() }
 		};
+		obj.Children.Add(ExcludedGroup());
 		TextBlock textBlock = Kit.Text(L("Page.Taskbar"), 19.0, Kit.Bold, look.Label);
 		textBlock.Margin = new Thickness(2.0, 10.0, 0.0, 0.0);
 		obj.Children.Add(textBlock);

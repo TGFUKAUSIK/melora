@@ -142,6 +142,22 @@ public sealed class LyricsFeed
 		}
 	}
 
+	/// <summary>Drops the in-memory entry for a song (the disk cache is the
+	/// caller's to delete); pair with Refresh to refetch under a new pin.</summary>
+	public void Invalidate(string k)
+	{
+		found.Remove(k);
+	}
+
+	public void Refresh()
+	{
+		if (latest != null)
+		{
+			key = "";
+			Follow(latest, latestKnown);
+		}
+	}
+
 	private void Cancel()
 	{
 		retry?.Dispose();

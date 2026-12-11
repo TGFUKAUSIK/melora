@@ -450,7 +450,7 @@ internal sealed class WallpaperEffects : IDisposable
 		bool flag2 = weatherOn;
 		bool flag3 = spanOn;
 		double num = amount;
-		parallaxOn = s.WallpaperParallax;
+		parallaxOn = s.WallpaperParallax && !s.ReduceMotion;
 		weatherOn = s.WallpaperWeather;
 		spanOn = s.WallpaperSpan;
 		amount = Looks.ParallaxAmount(s);

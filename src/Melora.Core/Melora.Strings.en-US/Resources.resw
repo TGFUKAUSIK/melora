@@ -213,8 +213,24 @@
   <data name="Mini.General.Help" xml:space="preserve"><value>Learn Melora</value></data>
   <data name="Mini.General.HowToUse" xml:space="preserve"><value>How to Use</value></data>
   <data name="Mini.General.HowToUseDetail" xml:space="preserve"><value>The welcome and its tour again</value></data>
+  <data name="Mini.General.Motion" xml:space="preserve"><value>Motion</value><comment>Windows only: General group title for Reduce Motion</comment></data>
+  <data name="Mini.General.ReduceMotion" xml:space="preserve"><value>Reduce Motion</value><comment>Windows only: switch label</comment></data>
+  <data name="Mini.General.ReduceMotionDetail" xml:space="preserve"><value>Calms lyric scatter and tilt, and turns wallpaper parallax off</value><comment>Windows only: Reduce Motion detail</comment></data>
+  <data name="Mini.Desktop.ExcludedTitle" xml:space="preserve"><value>Apps Without Desktop Words</value><comment>Windows only: Desktop page group title</comment></data>
+  <data name="Mini.Desktop.ExcludedDetail" xml:space="preserve"><value>Comma-separated program names — desktop words hide while one is in front</value><comment>Windows only: Desktop page group caption</comment></data>
+  <data name="Mini.Desktop.ExcludedPlaceholder" xml:space="preserve"><value>Code, devenv, chrome</value><comment>Windows only: placeholder examples in the excluded-apps field</comment></data>
   <data name="Mini.General.CopyDiagnostics" xml:space="preserve"><value>Copy Diagnostics</value><comment>Windows only: Help group row, copies version/settings/log for a bug report</comment></data>
   <data name="Mini.General.CopyDiagnosticsDetail" xml:space="preserve"><value>Version, settings summary and recent log for a bug report</value><comment>Windows only: detail under Copy Diagnostics</comment></data>
+  <data name="Mini.Lyrics.Translate" xml:space="preserve"><value>Translate lyrics</value><comment>Windows only: translation toggle label</comment></data>
+  <data name="Mini.Lyrics.TranslateDetail" xml:space="preserve"><value>A quiet translated line under the words (best effort)</value><comment>Windows only: translation toggle detail</comment></data>
+  <data name="Mini.LyricsFix.Title" xml:space="preserve"><value>Wrong lyrics?</value><comment>Windows only: picker group title</comment></data>
+  <data name="Mini.LyricsFix.Caption" xml:space="preserve"><value>Pick the right version once — Melora remembers it for this song.</value><comment>Windows only: picker group caption</comment></data>
+  <data name="Mini.LyricsFix.SearchBtn" xml:space="preserve"><value>Find the right lyrics</value><comment>Windows only: picker search button</comment></data>
+  <data name="Mini.LyricsFix.ClearBtn" xml:space="preserve"><value>Use automatic match again</value><comment>Windows only: picker clear-pin button</comment></data>
+  <data name="Mini.LyricsFix.Searching" xml:space="preserve"><value>Searching lrclib…</value><comment>Windows only: picker status</comment></data>
+  <data name="Mini.LyricsFix.None" xml:space="preserve"><value>No matches found.</value><comment>Windows only: picker status</comment></data>
+  <data name="Mini.LyricsFix.Picked" xml:space="preserve"><value>Pinned — this version will be used for this song.</value><comment>Windows only: picker status</comment></data>
+  <data name="Mini.LyricsFix.Error" xml:space="preserve"><value>Search failed — check your connection.</value><comment>Windows locally only: picker status</comment></data>
   <data name="Mini.Jam.Title" xml:space="preserve"><value>Jam — Listen Together</value><comment>Windows only: Jam group title on the Now Playing page</comment></data>
   <data name="Mini.Jam.Caption" xml:space="preserve"><value>Shared listening for two Melora PCs on your network. The host leads; everyone plays from their own player.</value><comment>Windows only: Jam group caption</comment></data>
   <data name="Mini.Jam.HostBtn" xml:space="preserve"><value>Host a room</value><comment>Windows only: Jam host button</comment></data>
@@ -226,6 +242,12 @@
   <data name="Mini.Jam.NextBtn" xml:space="preserve"><value>Play next in queue</value><comment>Windows only: Jam queue next button</comment></data>
   <data name="Mini.Jam.QueueEmpty" xml:space="preserve"><value>Queue is empty — add the current track to share what's next.</value><comment>Windows only: Jam queue empty text</comment></data>
   <data name="Mini.Jam.Off" xml:space="preserve"><value>Not in a room.</value><comment>Windows only: Jam status fallback</comment></data>
+  <data name="Mini.Jam.SuggestBtn" xml:space="preserve"><value>Suggest next</value><comment>Windows only: Jam follower vote button</comment></data>
+  <data name="Jam.InSync" xml:space="preserve"><value>in sync</value><comment>Windows only: Jam member suffix</comment></data>
+  <data name="Jam.DriftN" xml:space="preserve"><value>{0:0}s drift</value><comment>Windows only: Jam member suffix with drift seconds</comment></data>
+  <data name="Jam.Needs" xml:space="preserve"><value>needs {0}</value><comment>Windows only: Jam member suffix, {0} is the leader track title</comment></data>
+  <data name="Jam.PeerConnecting" xml:space="preserve"><value>connecting</value><comment>Windows only: Jam member suffix</comment></data>
+  <data name="Jam.PausedPeer" xml:space="preserve"><value>paused</value><comment>Windows only: Jam member suffix</comment></data>
   <data name="Jam.Hosting" xml:space="preserve"><value>Room {0} open — friends join with just this code</value><comment>Windows only: Jam status while hosting, {0} is the room code</comment></data>
   <data name="Jam.Joined" xml:space="preserve"><value>Connected — syncing to the host</value><comment>Windows only: Jam status after joining</comment></data>
   <data name="Jam.Syncing" xml:space="preserve"><value>In sync with the host</value><comment>Windows only: Jam status when following</comment></data>

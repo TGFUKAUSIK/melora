@@ -147,6 +147,14 @@ public sealed class LyricsStage : IDisposable
 
 	private long cursorMovedAt;
 
+	private int rateDivisor = 1;
+
+	private int calmFrames;
+
+	private int overloadStreak;
+
+	private double lastWorkMs;
+
 	private int cursorX;
 
 	private int cursorY;
@@ -409,6 +417,7 @@ public sealed class LyricsStage : IDisposable
 					flag2 = WaitForSingleObject(frameReady, 100) == 0;
 				}
 				long timestamp = Stopwatch.GetTimestamp();
+				long workDoneAt = timestamp;
 				long num8 = refresh?.NextAfter(timestamp) ?? timestamp;
 				float num9 = ((num == 0L) ? 0f : ((float)Math.Min((double)(num8 - num) / (double)frequency, 0.1)));
 				num = num8;
@@ -441,6 +450,7 @@ public sealed class LyricsStage : IDisposable
 						Interlocked.Increment(ref skipped);
 						goto IL_039c;
 					}
+					workDoneAt = Stopwatch.GetTimestamp();
 					Result hr = swapChain.Present(1u, PresentFlags.None);
 					flag2 = false;
 					if (!Lost(hr))
@@ -479,8 +489,51 @@ public sealed class LyricsStage : IDisposable
 					}
 					num11 = Math.Max(num11, floor);
 				}
+				// Adaptive rate governor: Max asks for the full refresh rate, but
+				// presenting faster than a frame can be built reads as lag - every
+				// other frame misses its deadline. When the last frame's work ate
+				// most of its interval, present on every Nth refresh instead (which
+				// also re-enables Prepare's glyph warming below); step back up
+				// after a calm stretch.
+				if (current.LyricsAtRefresh && num11 >= 0.0 && lastWorkMs > 0.0)
+				{
+					double periodMs = (double)num7 / (double)frequency * 1000.0;
+					double effectiveMs = periodMs * rateDivisor;
+					if (lastWorkMs > 0.9 * effectiveMs)
+					{
+						calmFrames = 0;
+						if (++overloadStreak >= 3)
+						{
+							rateDivisor = Math.Min(4, rateDivisor + 1);
+							overloadStreak = 0;
+						}
+					}
+					else if (lastWorkMs < 0.45 * effectiveMs)
+					{
+						overloadStreak = 0;
+						if (++calmFrames >= 45)
+						{
+							rateDivisor = Math.Max(1, rateDivisor - 1);
+							calmFrames = 0;
+						}
+					}
+					else
+					{
+						overloadStreak = 0;
+						calmFrames = 0;
+					}
+					if (rateDivisor > 1)
+					{
+						num11 = ((num11 == 0.0) ? (periodMs / 1000.0) : num11) * rateDivisor;
+					}
+				}
 				long timestamp2 = Stopwatch.GetTimestamp();
-				Timing?.Add(timestamp2, (double)(timestamp2 - timestamp) * 1000.0 / (double)frequency, num9, (num11 < 0.0) ? (-1.0) : (num11 * 1000.0), state.Skipped);
+				// Load signal is submit time (frame fetch + render), not wall time
+				// to here: Present blocks until vsync and would always look like a
+				// full interval of "work". Skipped frames measure to timestamp2.
+				double workMs = (double)((state.Skipped ? timestamp2 : workDoneAt) - timestamp) * 1000.0 / (double)frequency;
+				lastWorkMs = workMs;
+				Timing?.Add(timestamp2, workMs, num9, (num11 < 0.0) ? (-1.0) : (num11 * 1000.0), state.Skipped);
 				if (state.Skipped && SkipIdentical)
 				{
 					double until = MotionIn(scene, scene.Position);
@@ -505,9 +558,12 @@ public sealed class LyricsStage : IDisposable
 				}
 				int num12 = ((num11 == 0.0) ? 1 : Math.Max(1, (int)Math.Round(num11 * (double)frequency / (double)num7)));
 				num2 = (refresh.HasValue ? (num8 + (num12 - 1) * num7 + num7 / 8) : (timestamp + num12 * num7 - frequency / 2000));
-				if (num12 >= 2 && num2 - timestamp2 > frequency * 8 / 1000)
+				if (num2.HasValue && num2.Value - timestamp2 > frequency * 3 / 1000)
 				{
-					engine.Prepare(scene, width, height, num2.Value - frequency * 3 / 1000);
+					// Warm upcoming glyphs whenever there's slack, including at full
+					// refresh (Max): Prepare stops at its deadline, so a creation
+					// landing here costs the slack, not the next frame's deadline.
+					engine.Prepare(scene, width, height, num2.Value - frequency * 1 / 1000);
 				}
 				end_IL_0121:;
 			}

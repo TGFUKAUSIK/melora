@@ -163,6 +163,17 @@ public sealed class LyricsCache(string folder)
 		}
 	}
 
+	public void Delete(string title, string artist)
+	{
+		try
+		{
+			File.Delete(File_(title, artist));
+		}
+		catch (Exception ex) when (((ex is IOException || ex is UnauthorizedAccessException) ? 1 : 0) != 0)
+		{
+		}
+	}
+
 	private void Trim()
 	{
 		string[] files = Directory.GetFiles(Folder, "*.json");
