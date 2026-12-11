@@ -1,34 +1,27 @@
 {
-  "version": "1.0.10",
-  "build": 12,
-  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.10",
+  "version": "1.0.11",
+  "build": 13,
+  "url": "https://github.com/TGFUKAUSIK/melora/releases/tag/v1.0.11",
   "highlights": [
     {
       "symbol": "bolt.fill",
-      "title": "No More Micro-Stutters",
-      "text": "Word glyphs now render on a worker thread instead of blocking lyric frames, with an adaptive rate governor at Max, a bigger glyph cache, and leaner glyph textures — frame work spikes at word onsets are gone."
-    },
-    {
-      "symbol": "magnifyingglass",
-      "title": "Wrong Lyrics? Pick Once",
-      "text": "When the automatic match grabs the wrong version, search the alternatives from the Lyrics page and pin your choice — Melora remembers it for that song."
+      "title": "Cursor-Smooth at Max",
+      "text": "At the Max performance stop the words now present at the full display refresh even while you move the mouse - the pointer-moving halving no longer applies there, and the rate governor can no longer compound on top of it."
     },
     {
       "symbol": "sparkles",
-      "title": "Quieter Words, Shared Songs",
-      "text": "An optional translated second line under the words, a Reduce Motion switch, per-app desktop-words exclusions, and a Jam member list with vote-to-advance."
+      "title": "Tidy Settings",
+      "text": "The Performance slider's stop labels sit inside their card again, and the Reduce Motion and Translate rows show their icons instead of blank boxes."
     }
   ],
   "added": [
-    "Wrong-lyrics picker: search alternatives and pin the right version per song",
-    "Optional translation line under the current lyric (best-effort machine translation, cached per line)",
-    "Jam member list with per-person sync status, and follower vote-to-advance",
-    "Reduce Motion switch (calms lyric scatter/tilt and wallpaper parallax)",
-    "Per-app exclusions: hide desktop words while chosen programs are in front"
+    "Max stop presents at full refresh while the pointer moves (governor remains the overload safety net)"
   ],
   "fixed": [
-    "Micro-stutters at lyric word onsets, even at Max: glyph creation moved off the stage thread",
-    "Frame pacing at the display refresh rate is now governed to a sustainable rate instead of missing deadlines"
+    "Cursor and words stepping to 72/36 fps at Max while moving the mouse: cursor halving compounding with the rate governor",
+    "Live wallpaper easing to 15 fps while the pointer moves, also at Max",
+    "Performance slider labels (Light) clipped at the card edge",
+    "Blank icons on the Reduce Motion and Translate rows"
   ],
   "date": "2026-12-11",
   "minimumSystem": "10.0.19041"
